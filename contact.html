@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | DaddyMonarch App Development</title>
-<meta name="description" content="Contact DaddyMonarch App Development to submit a project, book a free demo, or ask about websites, apps, automation, and AI tools.">
+<meta name="description" content="Contact DaddyMonarch App Development to submit a project or ask about Windows desktop apps, Google sign-in/Drive integration, and Microsoft Store publishing.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,42 +16,84 @@
 <a href="contact.html" class="active">Contact</a>
 </nav>
 <header class="page">
-<div class="crown">♛</div>
+<div class="crown" aria-hidden="true">&#9819;</div>
 <h1>Contact <span>Us</span></h1>
-<p>Tell us what you want built. We reply with next steps, timeline, and pricing.</p>
-<a class="btn" href="#contact">Submit a Project</a>
-<a class="btn secondary" href="https://calendar.app.google/fV6Qnqj8U3B1tJbE7" target="_blank" rel="noopener">Book a Free Demo</a>
+<p>Have an app idea, an integration to add, or a release to ship? Submit your project below.</p>
+<a class="btn" href="#submit">Submit Your Project</a>
 </header>
 <main>
-<section id="contact">
-<h2>Submit a Project</h2>
-<form action="https://formsubmit.co/DaddyMonarchAppDevelopment@gmail.com" method="POST">
-<input type="hidden" name="_subject" value="New DaddyMonarch Project Request">
-<input type="hidden" name="_captcha" value="false">
-<label>Your Name<input type="text" name="name" required placeholder="Your name"></label>
-<label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
-<label>What do you need?
-<select name="project_type" required>
-<option value="">Choose one</option>
-<option>Starter Website</option>
-<option>Business Website</option>
-<option>App / Tool Build</option>
-<option>AI / API Integration</option>
-<option>MCP Server Development</option>
-<option>Monthly Support</option>
-<option>Other</option>
-</select>
-</label>
-<label>Budget Range<input type="text" name="budget" placeholder="$300, $750, $1,500+, etc."></label>
-<label>Project Details<textarea name="details" rows="6" required placeholder="Tell us what you want built..."></textarea></label>
-<button type="submit">Send Project Request</button>
+<section id="submit">
+<h2>Submit Your Project</h2>
+<p>Tell me what you want built. You will get a reply by email to discuss scope, price, and timeline.</p>
+<!-- Google Sign-In live demo -->
+<div id="google-signin-demo" style="background:#111;border:1px solid #3a0000;border-top:4px solid #c40000;border-radius:12px;padding:22px;margin:0 0 18px">
+<p style="margin:0 0 6px;font-weight:800;color:#ff3b3b">Live demo: Google sign-in service</p>
+<p style="margin:0 0 16px;color:#ddd">Try the Google sign-in I can add to your app. It only prefills your name and email below, in your browser. <a href="/privacy.html">Privacy policy</a></p>
+<div id="google-signin-button"></div>
+<div id="google-signed-in" style="display:none;align-items:center;gap:14px;flex-wrap:wrap">
+<span id="google-signed-in-text" style="font-weight:700"></span>
+<button type="button" id="google-sign-out" style="padding:10px 16px;font-size:15px">Sign out</button>
+</div>
+</div>
+<script>
+function handleGoogleCredentialResponse(response) {
+  try {
+    var parts = response.credential.split('.');
+    if (parts.length < 2) return;
+    var payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (payload.length % 4) payload += '=';
+    var profile = JSON.parse(decodeURIComponent(atob(payload).split('').map(function (c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join('')));
+    if (profile.name) document.getElementById('name').value = profile.name;
+    if (profile.email) document.getElementById('email').value = profile.email;
+    document.getElementById('google-signed-in-text').textContent = 'Signed in as ' + (profile.name || profile.email || 'Google user');
+    document.getElementById('google-signin-button').style.display = 'none';
+    document.getElementById('google-signed-in').style.display = 'flex';
+  } catch (e) { /* Ignore malformed credential responses. */ }
+}
+function initGoogleSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.id) return;
+  google.accounts.id.initialize({
+    client_id: '318217716581-3lc5ffcvuqu4bq184e5i7jqbo7gcg4n4.apps.googleusercontent.com',
+    callback: handleGoogleCredentialResponse,
+    auto_select: false
+  });
+  google.accounts.id.renderButton(document.getElementById('google-signin-button'), {
+    theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'rectangular', width: 280
+  });
+}
+document.getElementById('google-sign-out').addEventListener('click', function () {
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  document.getElementById('name').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('google-signed-in').style.display = 'none';
+  document.getElementById('google-signin-button').style.display = '';
+});
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+<form action="https://formspree.io/f/xwlbwbdz" method="POST">
+<div><label for="name">Name</label><input id="name" name="name" type="text" required autocomplete="name" placeholder="Your name"></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+<div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(904) 555-0123"></div>
+<div><fieldset style="border:0;margin:0;padding:0"><legend style="font-weight:700;padding:0">Preferred method of contact</legend><div style="display:flex;gap:24px;margin-top:10px"><label for="preferred-contact-phone" style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input id="preferred-contact-phone" name="preferred_contact" type="radio" value="phone" style="width:auto;margin:0;padding:0;accent-color:#c40000">Phone</label><label for="preferred-contact-email" style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input id="preferred-contact-email" name="preferred_contact" type="radio" value="email" checked style="width:auto;margin:0;padding:0;accent-color:#c40000">Email</label></div></fieldset></div>
+<div><label for="project-type">Project Type</label><select id="project-type" name="project_type" required><option value="">Select a project type</option><option>Windows desktop app</option><option>Google sign-in / Drive integration</option><option>Microsoft Store publishing</option><option>Bug fixing</option><option>MCP server / AI integration</option><option>Other</option></select></div>
+<div><label for="budget">Budget</label><select id="budget" name="budget" required><option value="">Select a budget</option><option>Under $250</option><option>$250 - $500</option><option>$500 - $1,000</option><option>$1,000 - $2,500</option><option>$2,500+</option><option>Not sure yet</option></select></div>
+<div><label for="description">Project Description</label><textarea id="description" name="description" rows="7" required placeholder="Describe your project, must-have features, and anything it needs to connect to."></textarea></div>
+<div><label for="timeline">Timeline</label><input id="timeline" name="timeline" type="text" required placeholder="e.g. Within 1 month, no rush, specific date"></div>
+<button type="submit">Submit Project</button>
 </form>
-<p>Prefer email? <a href="mailto:DaddyMonarchAppDevelopment@gmail.com">DaddyMonarchAppDevelopment@gmail.com</a></p>
-<p>Want to talk first? <a href="https://calendar.app.google/fV6Qnqj8U3B1tJbE7" target="_blank" rel="noopener">Book a free demo</a>.</p>
+</section>
+<section id="contact">
+<h2>Contact</h2>
+<p>Email: <a href="mailto:DaddyMonarchAppDevelopment@proton.me">DaddyMonarchAppDevelopment@proton.me</a> <a href="tel:+19047013022">(904) 701-3022</a></p>
+<p>Fiverr: <a href="https://www.fiverr.com/daddymonarchdev">fiverr.com/daddymonarchdev</a></p>
+<p>Google reviews: <a href="https://g.page/r/CVQ9EAemz57vEAI/review">Leave us a review</a></p>
+<p><a href="pricing-sheet.pdf">Pricing sheet (PDF)</a></p>
 </section>
 </main>
 <footer>
-<div>♛ DaddyMonarch App Development</div>
+<div class="crown" aria-hidden="true">&#9819;</div>
 <nav aria-label="Footer navigation">
 <a href="index.html">Home</a>
 <a href="services.html">Services</a>
@@ -59,8 +101,8 @@
 <a href="products.html">Products</a>
 <a href="contact.html">Contact</a>
 </nav>
-<div>Websites • Apps • Automation • AI Tools</div>
-<div><a href="mailto:DaddyMonarchAppDevelopment@gmail.com">DaddyMonarchAppDevelopment@gmail.com</a></div>
+<p>DaddyMonarch App Development &mdash; Windows desktop apps, Google sign-in/Drive, Microsoft Store publishing.</p>
+<p><a href="mailto:DaddyMonarchAppDevelopment@proton.me">DaddyMonarchAppDevelopment@proton.me</a></p>
 </footer>
 </body>
 </html>
