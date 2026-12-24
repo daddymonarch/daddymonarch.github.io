@@ -5,71 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DaddyMonarch App Development</title>
 <meta name="description" content="DaddyMonarch app development services: Windows desktop apps in C#/.NET, Google sign-in/Drive integration, and Microsoft Store publishing.">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#050505;color:#f5f5f5;line-height:1.6}
-a{color:#ff3b3b}header{padding:80px 20px 60px;text-align:center;background:radial-gradient(circle at top,#3a0000,#050505 65%);border-bottom:3px solid #c40000}
-.crown{font-size:72px;color:#e10600;line-height:1}h1{font-size:clamp(36px,6vw,64px);margin:10px 0;color:#fff}h1 span{color:#e10600}
-.hero p{max-width:760px;margin:14px auto;font-size:20px;color:#ddd}.btn{display:inline-block;margin-top:22px;background:#c40000;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:700}
-main{max-width:1050px;margin:auto;padding:40px 20px}section{margin:55px 0}h2{font-size:34px;border-left:6px solid #c40000;padding-left:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.card{background:#111;border:1px solid #3a0000;border-top:4px solid #c40000;border-radius:12px;padding:22px}
-.price{font-size:24px;font-weight:800;color:#ff3b3b}form{background:#111;border:1px solid #3a0000;border-radius:14px;padding:26px;display:grid;gap:16px}
-label{font-weight:700}input,select,textarea{width:100%;padding:13px;margin-top:6px;border-radius:8px;border:1px solid #444;background:#050505;color:#fff;font:inherit}
-button{background:#c40000;color:#fff;border:0;padding:15px;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer}footer{text-align:center;padding:35px 20px;border-top:1px solid #330000;color:#bbb}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav class="site-nav" aria-label="Main navigation">
+<a href="index.html" class="active">Home</a>
+<a href="services.html">Services</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="products.html">Products</a>
+<a href="contact.html">Contact</a>
+</nav>
 <header class="hero">
 <div class="crown" aria-hidden="true">&#9819;</div>
 <h1>DaddyMonarch <span>App Development</span></h1>
 <p>Windows desktop apps built with C#/.NET, with Google sign-in and Google Drive integration, plus Microsoft Store publishing from build to listing.</p>
-<p>Have an app idea, an integration to add, or a release to ship? Submit your project below.</p>
-<a class="btn" href="#submit">Submit Your Project</a>
+<p>Have an app idea, an integration to add, or a release to ship?</p>
+<a class="btn" href="contact.html">Submit Your Project</a>
+<a class="btn secondary" href="services.html">View Services &amp; Pricing</a>
 </header>
 <main>
-<section id="services">
-<h2>Services &amp; Starting Prices</h2>
+<section>
+<h2>Now Live</h2>
 <div class="grid">
-<div class="card"><h3>Windows Desktop App</h3><p>Custom Windows desktop applications in C#/.NET, designed around your workflow.</p><p class="price">From $350</p></div>
-<div class="card"><h3>Google Sign-In / Drive Integration</h3><p>Add Google sign-in and Google Drive sync, backup, or file access to your app.</p><p class="price">From $250</p></div>
-<div class="card"><h3>Microsoft Store Publishing</h3><p>Packaging, listing preparation, and publishing help for the Microsoft Store.</p><p class="price">From $200</p></div>
-<div class="card"><h3>Bug Fixing</h3><p>Diagnose and fix bugs in existing Windows / C#/.NET applications.</p><p class="price">Quote on request</p></div><div class="card"><h3>Plaid Bank Integration</h3><p>Plaid Link, accounts/transactions sync, webhooks — used in MoneyPilot.</p><p class="price">From $450</p></div>
-<div class="card"><h3>MCP Server for Your App</h3><p>Let AI assistants like Claude, ChatGPT and Cursor securely use your app's data and actions through a Model Context Protocol server, permission-scoped so the AI can only do what you approve.</p><p class="price">From $275</p></div>
-</div>
- <p>Starting prices are for straightforward projects. Final pricing depends on scope and is confirmed before work begins.</p>
-</section>
-<section id="portfolio">
-<h2>Portfolio</h2>
-<div class="grid">
-<div class="card"><h3>CrownPlay — Live on itch.io</h3><p>CrownPlay is live now on itch.io — a free Windows app bringing your game library and store together. Indie developers keep 95% of their revenue.</p><p><a href="https://daddymonarchappdev.itch.io/crownplay" target="_blank" rel="noopener">Get CrownPlay free on itch.io</a></p></div> <div class="card"><h3>Save Sync — Live in the Microsoft Store</h3><p>A Windows app live in the Microsoft Store. It keeps one shared copy of each Minecraft modpack's worlds on Google Drive, so whoever hosts has the newest save. Free tier plus a Pro subscription. Pro is $24.99/year for unlimited saves — a year of Minecraft Realms is $95.88 and modded server hosting typically runs $144+/year. Your group hosts free with Essential; Pro keeps every world in sync (someone hosts, no always-online server).</p><p><a href="https://apps.microsoft.com/detail/9NBNSZP5MB2M" target="_blank" rel="noopener">View Save Sync in the Microsoft Store</a></p></div>
-<div class="card"><h3>CrownSort</h3><p>A free Windows launcher and file organizer with Google sign-in. Just 119KB — it runs on .NET Framework 4.8, which is already on Windows, so there is nothing to install. Unzip and run.</p><p><a href="CrownSort-1.1.0-win.zip" download>Download CrownSort 1.1.0 FREE (zip, 119KB)</a></p><p>Windows SmartScreen may warn because the app is not code-signed yet: click <strong>More info</strong>, then <strong>Run anyway</strong>.</p></div> <div class="card"><h3>MoneyPilot (Demo)</h3><p>Not yet published — ask for a demo. A budgeting app with Plaid bank integration and encrypted phone sync.</p><p>Ask for a demo.</p></div>
-
-<div class="card"><h3>Minecraft Mods &amp; Modpacks</h3><p>Published on CurseForge as DaddyMonarch, including Monarch's Apocalypse modpack, Monarch's Terra, Monarch's Auto Quest, Monarch's Warfare: Field Medicine, and more.</p><p><a href="https://www.curseforge.com/members/daddymonarch/projects" target="_blank" rel="noopener">View projects on CurseForge</a></p></div><div class="card"><h3>This Website</h3><p>The Google sign-in live demo above the submission form on this page — try it.</p><p><a href="#submit">Try the Google sign-in demo</a></p></div>
+<div class="card"><h3>CrownPlay — Live on itch.io</h3><p>CrownPlay is live now on itch.io — a free Windows app bringing your game library and store together. Indie developers keep 95% of their revenue.</p><p><a href="https://daddymonarchappdev.itch.io/crownplay" target="_blank" rel="noopener">Get CrownPlay free on itch.io</a></p></div>
+<div class="card"><h3>Save Sync — Live in the Microsoft Store</h3><p>A Windows app live in the Microsoft Store. It keeps one shared copy of each Minecraft modpack's worlds on Google Drive, so whoever hosts has the newest save.</p><p><a href="https://apps.microsoft.com/detail/9NBNSZP5MB2M" target="_blank" rel="noopener">View Save Sync in the Microsoft Store</a></p></div>
 </div>
 </section>
-<section id="crownplay-store" style="background:#000;border:2px solid #d4af37;border-radius:14px;padding:28px"> <h2 style="border-left-color:#d4af37;color:#d4af37">👑 CrownPlay Store — Now Live!</h2> <p>The CrownPlay Store is live now — a new home for games and apps where creators come first.</p> <p><strong>Indie developers keep 95%</strong> of their revenue, and everyone else keeps <strong>90%</strong>.</p> <p>Live now on <strong><a href="https://daddymonarchappdev.itch.io/crownplay">itch.io</a></strong>. Download CrownPlay free on itch.io today!</p> <p>— Signed, <strong>DMAD</strong> (DaddyMonarch App Development)</p> </section> <section id="submit">
-<h2>Submit Your Project</h2>
-<p>Tell me what you want built. You will get a reply by email to discuss scope, price, and timeline.</p>
-<!-- Google Sign-In live demo --> <div id="google-signin-demo" style="background:#111;border:1px solid #3a0000;border-top:4px solid #c40000;border-radius:12px;padding:22px;margin:0 0 18px"> <p style="margin:0 0 6px;font-weight:800;color:#ff3b3b">Live demo: Google sign-in service</p> <p style="margin:0 0 16px;color:#ddd">Try the Google sign-in I can add to your app. It only prefills your name and email below, in your browser. <a href="/privacy.html">Privacy policy</a></p> <div id="google-signin-button"></div> <div id="google-signed-in" style="display:none;align-items:center;gap:14px;flex-wrap:wrap"> <span id="google-signed-in-text" style="font-weight:700"></span> <button type="button" id="google-sign-out" style="padding:10px 16px;font-size:15px">Sign out</button> </div> </div> <script> function handleGoogleCredentialResponse(response) {   try {     var parts = response.credential.split('.');     if (parts.length < 2) return;     var payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');     while (payload.length % 4) payload += '=';     var profile = JSON.parse(decodeURIComponent(atob(payload).split('').map(function (c) {       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);     }).join('')));     if (profile.name) document.getElementById('name').value = profile.name;     if (profile.email) document.getElementById('email').value = profile.email;     document.getElementById('google-signed-in-text').textContent = 'Signed in as ' + (profile.name || profile.email || 'Google user');     document.getElementById('google-signin-button').style.display = 'none';     document.getElementById('google-signed-in').style.display = 'flex';   } catch (e) { /* Ignore malformed credential responses. */ } } function initGoogleSignIn() {   if (!window.google || !google.accounts || !google.accounts.id) return;   google.accounts.id.initialize({     client_id: '318217716581-3lc5ffcvuqu4bq184e5i7jqbo7gcg4n4.apps.googleusercontent.com',     callback: handleGoogleCredentialResponse,     auto_select: false   });   google.accounts.id.renderButton(document.getElementById('google-signin-button'), {     theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'rectangular', width: 280   }); } document.getElementById('google-sign-out').addEventListener('click', function () {   if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();   document.getElementById('name').value = '';   document.getElementById('email').value = '';   document.getElementById('google-signed-in').style.display = 'none';   document.getElementById('google-signin-button').style.display = ''; }); </script> <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script> <form action="https://formspree.io/f/xwlbwbdz" method="POST">
-
-
-<div><label for="name">Name</label><input id="name" name="name" type="text" required autocomplete="name" placeholder="Your name"></div>
-<div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
- <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(904) 555-0123"></div> <div><fieldset style="border:0;margin:0;padding:0"><legend style="font-weight:700;padding:0">Preferred method of contact</legend><div style="display:flex;gap:24px;margin-top:10px"><label for="preferred-contact-phone" style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input id="preferred-contact-phone" name="preferred_contact" type="radio" value="phone" style="width:auto;margin:0;padding:0;accent-color:#c40000">Phone</label><label for="preferred-contact-email" style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input id="preferred-contact-email" name="preferred_contact" type="radio" value="email" checked style="width:auto;margin:0;padding:0;accent-color:#c40000">Email</label></div></fieldset></div>
-<div><label for="project-type">Project Type</label><select id="project-type" name="project_type" required><option value="">Select a project type</option><option>Windows desktop app</option><option>Google sign-in / Drive integration</option><option>Microsoft Store publishing</option><option>Bug fixing</option><option>MCP server / AI integration</option><option>Other</option></select></div>
-<div><label for="budget">Budget</label><select id="budget" name="budget" required><option value="">Select a budget</option><option>Under $250</option><option>$250 - $500</option><option>$500 - $1,000</option><option>$1,000 - $2,500</option><option>$2,500+</option><option>Not sure yet</option></select></div>
-<div><label for="description">Project Description</label><textarea id="description" name="description" rows="7" required placeholder="Describe your project, must-have features, and anything it needs to connect to."></textarea></div>
-<div><label for="timeline">Timeline</label><input id="timeline" name="timeline" type="text" required placeholder="e.g. Within 1 month, no rush, specific date"></div>
-<button type="submit">Submit Project</button>
-</form>
-</section>
-<section id="contact">
-<h2>Contact</h2>
-<p>Email: <a href="mailto:DaddyMonarchAppDevelopment@proton.me">DaddyMonarchAppDevelopment@proton.me</a> <a href="tel:+19047013022">(904) 701-3022</a></p>
- <p>Fiverr: <a href="https://www.fiverr.com/daddymonarchdev">fiverr.com/daddymonarchdev</a></p>
- <p>Google reviews: <a href="https://g.page/r/CVQ9EAemz57vEAI/review">Leave us a review</a></p>
- <p><a href="pricing-sheet.pdf">Pricing sheet (PDF)</a></p>
+<section>
+<h2>Explore</h2>
+<div class="grid">
+<div class="card"><h3>Services</h3><p>Windows desktop apps, Google sign-in/Drive integration, Microsoft Store publishing, Plaid, MCP servers, and bug fixing — with starting prices.</p><p><a href="services.html">View services &amp; pricing</a></p></div>
+<div class="card"><h3>Portfolio</h3><p>CrownPlay, Save Sync, CrownSort, MoneyPilot, Minecraft mods, and this website.</p><p><a href="portfolio.html">View portfolio</a></p></div>
+<div class="card"><h3>Products</h3><p>Live apps you can download today: CrownPlay on itch.io, Save Sync in the Microsoft Store, and CrownSort for Windows.</p><p><a href="products.html">View products</a></p></div>
+<div class="card"><h3>Contact</h3><p>Submit your project, try the Google sign-in live demo, or reach us by email, phone, or Fiverr.</p><p><a href="contact.html">Contact us</a></p></div>
+</div>
 </section>
 </main>
-<footer><div class="crown" aria-hidden="true">&#9819;</div><p>DaddyMonarch App Development &mdash; Windows desktop apps, Google sign-in/Drive, Microsoft Store publishing.</p><p><a href="mailto:DaddyMonarchAppDevelopment@proton.me">DaddyMonarchAppDevelopment@proton.me</a></p></footer>
+<footer>
+<div class="crown" aria-hidden="true">&#9819;</div>
+<nav aria-label="Footer navigation">
+<a href="index.html">Home</a>
+<a href="services.html">Services</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="products.html">Products</a>
+<a href="contact.html">Contact</a>
+</nav>
+<p>DaddyMonarch App Development &mdash; Windows desktop apps, Google sign-in/Drive, Microsoft Store publishing.</p>
+<p><a href="mailto:DaddyMonarchAppDevelopment@proton.me">DaddyMonarchAppDevelopment@proton.me</a></p>
+</footer>
 </body>
 </html>
