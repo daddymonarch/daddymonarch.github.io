@@ -162,7 +162,7 @@
     Free already includes everything Todoist/TickTick charge for — unlimited lists, sharing, photos, invites.
     <b>Pro adds what nobody else has:</b> voice capture, re-add automations, Drive backup &amp; restore,
     custom themes, and 1&nbsp;GB attachments. Deleted-item recovery is free for everyone.
-    One-time household price, no subscription ever. <b>25% off until Microsoft To Do shuts down on June 30, 2027</b> — full price from July 1, 2027.</p>
+    One-time price, no subscription ever. <b>Share Pro with up to 3 other people</b> — they get full Pro, but can't share it further unless they buy their own. <b>25% off until Microsoft To Do shuts down on June 30, 2027</b> — full price from July 1, 2027.</p>
   <div class="row" id="proBuyRow">
     <button class="primary" onclick="upgradePro()">Upgrade to Pro — $18.74 once (25% off until June 30, 2027)</button>
   </div>
@@ -175,6 +175,7 @@
       <button onclick="backupNow(true)">☁ Back up to Drive</button>
       <button onclick="restoreBackup()">↩ Restore backup</button>
     </div>
+    <div id="shareProRow" class="row"></div>
     <div class="row"><span class="muted">Theme</span>
       <button onclick="setTheme('Crown')">Crown</button>
       <button onclick="setTheme('Royal')">Royal</button>
@@ -470,9 +471,32 @@ function upgradePro(){
   log('Pro upgrade tapped; checkout link not set yet');}
 function activatePro(){
   const key=v('licenseKey').toUpperCase();
+  if(/^CL-SHARE-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(key)){
+    SS('cl_pro',{active:true,key,source:'shared',at:Date.now()});refreshPro();syncProEntitlement();
+    toast('♛ CrownList Pro active (shared with you)');log('Pro activated via share');render();return;}
   if(!/^CL-PRO-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(key)){toast('That key does not look right');return;}
   SS('cl_pro',{active:true,key,source:'web-key',at:Date.now()});refreshPro();syncProEntitlement();
   toast('♛ CrownList Pro active');log('Pro activated');render();}
+// Pro sharing: an owner (bought/key/Store) may share with up to 3 people.
+// Shared Pro cannot be re-shared; buying their own Pro unlocks sharing.
+function proShares(){return LS('cl_pro_shares')||[];}
+function isProOwner(){const p=LS('cl_pro')||{};return !!p.active&&p.source!=='shared';}
+function sharePro(){
+  if(!isProOwner()){toast('Shared Pro can\'t be re-shared — buy Pro to share with 3 people');return;}
+  const shares=proShares();
+  if(shares.length>=3){toast('All 3 shares used');return;}
+  const hex=()=>Math.floor(Math.random()*65536).toString(16).toUpperCase().padStart(4,'0');
+  const code=`CL-SHARE-${hex()}-${hex()}-${hex()}`;
+  shares.push({code,at:Date.now()});SS('cl_pro_shares',shares);
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  toast('Share code copied: '+code);log('Pro share created ('+shares.length+'/3)');refreshPro();}
+function renderSharePro(){
+  const el=document.getElementById('shareProRow');if(!el)return;
+  if(!isPro()){el.innerHTML='';return;}
+  if(!isProOwner()){el.innerHTML='<span class="muted">♛ Pro was shared with you. Buy your own Pro to share with up to 3 people.</span>';return;}
+  const shares=proShares();
+  el.innerHTML=`<button onclick="sharePro()" ${shares.length>=3?'disabled':''}>♛ Share Pro (${3-shares.length} of 3 left)</button>`+
+    shares.map(x=>`<span class="pill">${x.code}</span>`).join('');}
 
 // Pro entitlement bridge: one purchase unlocks web + Windows. The record
 // lives in the user's Drive appdata (crownlist-pro.json). Windows writes it
@@ -509,7 +533,7 @@ function refreshPro(){
   document.getElementById('proState').textContent=pro?'♛ Pro active':'Free plan';
   document.getElementById('proTools').style.display=pro?'block':'none';
   document.getElementById('proBuyRow').style.display=pro?'none':'flex';
-  const theme=LS('cl_theme');if(theme&&pro)applyTheme(theme);}
+  const theme=LS('cl_theme');if(theme&&pro)applyTheme(theme);renderSharePro();}
 const THEMES={
  Crown:{red:'#c8102e',light:{bg:'#f7f2f3',card:'#ffffff',line:'#ecdfe2'},dark:{bg:'#140d0f',card:'#211417',line:'#3a2228'}},
  Royal:{red:'#7c3aed',light:{bg:'#f3efff',card:'#ffffff',line:'#ddd0fb'},dark:{bg:'#120c24',card:'#1e1538',line:'#37255e'}},
