@@ -65,7 +65,7 @@
 // ---------- config & state ----------
 const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
 const LS=k=>JSON.parse(localStorage.getItem(k)||'null'), SS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let cfg=LS('cl_cfg')||{client:'',key:'',app:''};
+let cfg=LS('cl_cfg')||{client:'387627365458-53409vs6g2rqjbb9a1najntmhenofa3a.apps.googleusercontent.com',key:'AIzaSyCoaK2I5GpMLNSAPAdI_jy6sem5nqngDv4',app:'387627365458'};
 let deviceId=LS('cl_device'); if(!deviceId){deviceId='d-'+Math.random().toString(36).slice(2,8); SS('cl_device',deviceId);}
 let skewMs=(LS('cl_skew')||0)*60000;
 let token=null, tokenClient=null, me='';
