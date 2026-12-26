@@ -397,7 +397,7 @@ async function syncListInner(fid){if(!token||!navigator.onLine)return;syncing[fi
 function syncAll(){Object.keys(lists).forEach(syncList);}
 
 // ---------- attachment probe ----------
-async function attachProbe(fid){const input=document.createElement('input');input.type='file';input.accept='image/*';
+async function attachProbe(fid){const input=document.createElement('input');input.type='file';/* any file: photos display inline, other files download */
   input.onchange=async()=>{const f=input.files[0];if(!f)return;
     const limit=(isPro()?1024:100)*1024*1024;
     if(f.size>limit){if(!isPro()&&f.size<=1024*1024*1024)requirePro('1 GB attachments');
@@ -410,7 +410,7 @@ async function attachProbe(fid){const input=document.createElement('input');inpu
     const perms=await api(`https://www.googleapis.com/drive/v3/files/${fid}/permissions?fields=permissions(emailAddress,role)`).catch(e=>({permissions:[]}));
     for(const p of perms.permissions||[])if(p.emailAddress&&p.emailAddress!==me&&p.role!=='owner')
       await api(`https://www.googleapis.com/drive/v3/files/${meta.id}/permissions?sendNotificationEmail=false`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:p.emailAddress})}).catch(e=>log('attach share failed: '+e.message));
-    log(`attachment uploaded ${meta.id}`);addOp(fid,'attach',null,{fileId:meta.id,name:f.name},{skipPreSync:true});}catch(e){log('attachment upload failed: '+e.message);}};input.click();}
+    log(`attachment uploaded ${meta.id}`);addOp(fid,'attach',null,{fileId:meta.id,name:f.name,mime:f.type||''},{skipPreSync:true});}catch(e){log('attachment upload failed: '+e.message);}};input.click();}
 async function probeAttachment(aid,afterPick){try{const m=await api(`https://www.googleapis.com/drive/v3/files/${aid}?fields=id,name,size`);
     log(`ATTACHMENT PROBE ${afterPick?'(after pick)':'(no pick)'}: readable, ${m.name} ${m.size} bytes`);}
   catch(e){log(`ATTACHMENT PROBE ${afterPick?'(after pick)':'(no pick)'}: NOT readable: ${e.message}`);}}
@@ -689,18 +689,29 @@ function render(){const root=document.getElementById('lists');if(!root)return;ro
       cb.onchange=()=>addOp(fid,cb.checked?'check':'uncheck',it.id);
       r.append(cb,span('',it.text),btn('✎',()=>{const t=prompt('New name',it.text);if(t)addOp(fid,'rename',it.id,{text:t});}),btn('✕',()=>confirmDeleteItem(fid,it)));c.append(r);}
     for(const a of Object.values(st.announces).filter(x=>x.attach)){
-      const ph=div('photo');const img=document.createElement('img');img.title='Tap to view full size';img.onclick=()=>{if(img.src)window.open(img.src,'_blank');};const st2=span('muted','');
-      const rmp=btn('Remove photo',()=>confirmRemovePhoto(fid,a));rmp.className='danger';
-      ph.append(span('muted',a.name||'Photo'),img,st2,
-        btn('Grant via Picker',()=>openPicker(a.fileId,'attach')),
-        btn('Probe without picking',()=>probeAttachment(a.fileId,false)),rmp);
-      c.append(ph);loadPhoto(a.fileId,img,st2);}
+      const isImg=!a.mime||a.mime.startsWith('image/');
+      const ph=div('photo');const st2=span('muted','');
+      const rmp=btn(isImg?'Remove photo':'Remove file',()=>confirmRemovePhoto(fid,a));rmp.className='danger';
+      if(isImg){const img=document.createElement('img');img.title='Tap to view full size';img.onclick=()=>{if(img.src)window.open(img.src,'_blank');};
+        ph.append(span('muted',a.name||'Photo'),img,st2,
+          btn('Grant via Picker',()=>openPicker(a.fileId,'attach')),rmp);
+        c.append(ph);loadPhoto(a.fileId,img,st2);}
+      else{ph.append(span('', '📄 '+(a.name||'File')),st2,
+          btn('Download',()=>downloadAttachment(a,st2)),
+          btn('Grant via Picker',()=>openPicker(a.fileId,'attach')),rmp);
+        c.append(ph);}}
     const row=div('row');const inp=document.createElement('input');inp.placeholder='Add an item…';
     const add=()=>{if(inp.value.trim()){addOp(fid,'add',uuid(),{text:inp.value.trim()});inp.value='';}};inp.onkeydown=e=>{if(e.key==='Enter')add();};
-    row.append(inp,btn('＋ Add',add),btn('📷 Photo',()=>attachProbe(fid)),
+    row.append(inp,btn('＋ Add',add),btn('📎 Attach',()=>attachProbe(fid)),
       btn('🎙 Voice',()=>voiceCapture(fid)),
       btn(automationDays(fid)?`♛ Re-add ${automationDays(fid)}d`:'♛ Automate',()=>toggleAutomation(fid)));
     c.append(row);root.append(c);}}
+async function downloadAttachment(a,st2){try{st2.textContent='Downloading…';
+  const r=await fetch(`https://www.googleapis.com/drive/v3/files/${a.fileId}?alt=media`,{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const url=URL.createObjectURL(await r.blob());
+  const link=document.createElement('a');link.href=url;link.download=a.name||'crownlist-file';link.click();
+  st2.textContent='';}catch(e){st2.textContent='Download failed — tap Grant via Picker, then retry.';log('download failed: '+e.message);}}
 function div(cls,txt){const d=document.createElement('div');d.className=cls;if(txt)d.textContent=txt;return d;}
 function span(cls,txt){const s=document.createElement('span');s.className=cls;s.textContent=txt;return s;}
 function h(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e;}
