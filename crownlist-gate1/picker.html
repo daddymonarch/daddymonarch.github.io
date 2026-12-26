@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrownList: pick your list</title>
+<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px}button{font-size:16px;padding:10px 14px;border-radius:8px;border:0;background:#5b2c83;color:#fff}</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+</head><body>
+<h2>Give CrownList access to your list</h2>
+<p>Sign in with the same Google account you use in the CrownList Windows app, then pick the list file. You'll be sent back to the app.</p>
+<button onclick="go()">Continue</button>
+<p id="msg"></p>
+<script>
+// Same Cloud project as the Windows app's Desktop client, so the pick grants the app drive.file access.
+const WEB_CLIENT_ID = '387627365458-53409vs6g2rqjbb9a1najntmhenofa3a.apps.googleusercontent.com';
+const API_KEY = 'AIzaSyCoaK2I5GpMLNSAPAdI_jy6sem5nqngDv4';
+const APP_ID = '387627365458';
+const q = new URLSearchParams(location.search);
+const port = q.get('port'), state = q.get('state'), file = q.get('file'), hint = q.get('hint') || '';
+if (!/^\d+$/.test(port || '')) document.getElementById('msg').textContent = 'Open this page from the CrownList app.';
+function go(){
+  const tc = google.accounts.oauth2.initTokenClient({client_id: WEB_CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file', login_hint: hint,
+    callback: r => { if (r.error) { msg(r.error); return; } openPicker(r.access_token); }});
+  tc.requestAccessToken();
+}
+function openPicker(token){
+  gapi.load('picker', () => {
+    let view = new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(false).setMimeTypes('application/json,image/jpeg,image/png');
+    if (file && view.setFileIds) view = view.setFileIds(file);
+    new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setDeveloperKey(API_KEY).setAppId(APP_ID)
+      .setCallback(d => {
+        if (d.action !== google.picker.Action.PICKED) return;
+        const ids = d.docs.map(x => x.id).join(','), names = d.docs.map(x => encodeURIComponent(x.name)).join('|');
+        location.href = `http://127.0.0.1:${port}/picked?state=${encodeURIComponent(state)}&ids=${encodeURIComponent(ids)}&names=${encodeURIComponent(names)}`;
+      }).build().setVisible(true);
+  });
+}
+function msg(t){document.getElementById('msg').textContent=t;}
+</script>
+</body></html>
