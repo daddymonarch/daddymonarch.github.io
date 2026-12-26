@@ -104,7 +104,24 @@ function localOps(fid){return LS('cl_ops_'+fid)||{};}
 function saveOps(fid,ops){SS('cl_ops_'+fid,ops);}
 function confirmed(fid){return new Set(LS('cl_conf_'+fid)||[]);}
 function saveConfirmed(fid,set){SS('cl_conf_'+fid,[...set]);}
-function addOp(fid,type,item,payload){const ops=localOps(fid);const op={id:uuid(),dev:deviceId,hlc:hlcTick(),type,item,payload:payload||{}};ops[op.id]=op;saveOps(fid,ops);log(`op ${type} ${payload&&payload.text?'"'+payload.text+'" ':''}(${op.id.slice(0,8)}) on ${lists[fid]?.name}`);render();syncList(fid);}
+// Rule (James, 2026-12-26): attempt a sync BEFORE every upload of any file or
+// text, and before every removal, automatically. Attempt = try, never block
+// forever and never lose the change: offline/failed/timed-out pre-sync still
+// records the op locally and the post-sync (plus the 15s loop) pushes it.
+const opQueues={};
+async function attemptSync(fid,reason){
+  if(!token||!navigator.onLine){log(`pre-sync before ${reason} on "${lists[fid]?.name}": ${!token?'not signed in':'offline'}, proceeding locally`);return;}
+  log(`pre-sync before ${reason} on "${lists[fid]?.name}"…`);
+  await Promise.race([syncList(fid),new Promise(r=>setTimeout(()=>{log(`pre-sync before ${reason} timed out after 15s, proceeding`);r();},15000))]);}
+function addOp(fid,type,item,payload,opts={}){
+  const run=async()=>{
+    if(!opts.skipPreSync)await attemptSync(fid,type==='delete'?'removal':'upload ('+type+')');
+    const ops=localOps(fid);const op={id:uuid(),dev:deviceId,hlc:hlcTick(),type,item,payload:payload||{}};
+    ops[op.id]=op;saveOps(fid,ops);
+    log(`op ${type} ${payload&&payload.text?'"'+payload.text+'" ':''}(${op.id.slice(0,8)}) on ${lists[fid]?.name}`);
+    render();await syncList(fid);};
+  opQueues[fid]=(opQueues[fid]||Promise.resolve()).then(run,run);
+  return opQueues[fid];}
 
 // ---------- fold: LWW per field, tombstone always wins ----------
 function fold(fid){const ops=Object.values(localOps(fid)).sort(cmpOp);const items={},dead=new Set(),announces={};
@@ -147,7 +164,8 @@ async function shareTo(fid,email,name){const link=location.origin+location.pathn
 
 // ---------- create / join ----------
 async function createList(){const name=v('newName')||'Groceries',email=v('newEmail');
-  try{const f=await uploadNew('CrownList - '+name+'.json',{crownlist:1,name,ops:[]});
+  try{await Promise.all(Object.keys(lists).map(fid=>attemptSync(fid,'new list file upload')));
+    const f=await uploadNew('CrownList - '+name+'.json',{crownlist:1,name,ops:[]});
     lists[f.id]={name};SS('cl_lists',lists);log(`created list "${name}" file ${f.id}`);
     // announce in every other list this device has, so members get a one-tap grant prompt
     for(const other of Object.keys(lists))if(other!==f.id)addOp(other,'announce',null,{fileId:f.id,name});
@@ -169,7 +187,11 @@ function openPicker(fileId,purpose){if(!token){alert('Sign in first');return;}
         syncList(doc.id);}render();}).build();p.setVisible(true);});}
 
 // ---------- sync loop: union of FULL local log, write, verify, retry ----------
-async function syncList(fid){if(!token||!navigator.onLine||syncing[fid])return;syncing[fid]=true;const t0=performance.now();let attempt=0;
+const syncPromises={};
+function syncList(fid){if(syncPromises[fid])return syncPromises[fid];
+  syncPromises[fid]=syncListInner(fid).finally(()=>delete syncPromises[fid]);
+  return syncPromises[fid];}
+async function syncListInner(fid){if(!token||!navigator.onLine)return;syncing[fid]=true;const t0=performance.now();let attempt=0;
   try{while(true){attempt++;
       const remote=await readFile(fid);const ops=localOps(fid);let gotNew=0;
       for(const o of (remote.ops||[])){if(!ops[o.id]){ops[o.id]=o;gotNew++;}hlcRecv(o.hlc);}
@@ -196,13 +218,14 @@ function syncAll(){Object.keys(lists).forEach(syncList);}
 // ---------- attachment probe ----------
 async function attachProbe(fid){const input=document.createElement('input');input.type='file';input.accept='image/*';
   input.onchange=async()=>{const f=input.files[0];if(!f)return;try{
+    await attemptSync(fid,'photo upload');
     const meta=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=media&fields=id',{method:'POST',headers:{'Content-Type':f.type||'image/jpeg'},body:f});
     await api(`https://www.googleapis.com/drive/v3/files/${meta.id}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'CrownList attachment - '+f.name})});
     // share photo with everyone the list file is shared with
     const perms=await api(`https://www.googleapis.com/drive/v3/files/${fid}/permissions?fields=permissions(emailAddress,role)`).catch(e=>({permissions:[]}));
     for(const p of perms.permissions||[])if(p.emailAddress&&p.emailAddress!==me&&p.role!=='owner')
       await api(`https://www.googleapis.com/drive/v3/files/${meta.id}/permissions?sendNotificationEmail=false`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:p.emailAddress})}).catch(e=>log('attach share failed: '+e.message));
-    log(`attachment uploaded ${meta.id}`);addOp(fid,'attach',null,{fileId:meta.id,name:f.name});}catch(e){log('attachment upload failed: '+e.message);}};input.click();}
+    log(`attachment uploaded ${meta.id}`);addOp(fid,'attach',null,{fileId:meta.id,name:f.name},{skipPreSync:true});}catch(e){log('attachment upload failed: '+e.message);}};input.click();}
 async function probeAttachment(aid,afterPick){try{const m=await api(`https://www.googleapis.com/drive/v3/files/${aid}?fields=id,name,size`);
     log(`ATTACHMENT PROBE ${afterPick?'(after pick)':'(no pick)'}: readable, ${m.name} ${m.size} bytes`);}
   catch(e){log(`ATTACHMENT PROBE ${afterPick?'(after pick)':'(no pick)'}: NOT readable: ${e.message}`);}}
