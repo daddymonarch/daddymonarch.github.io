@@ -190,12 +190,40 @@ function fold(fid){const ops=Object.values(localOps(fid)).sort(cmpOp);const item
   return{items:Object.values(items).sort((a,b)=>a.text.localeCompare(b.text)),announces,opCount:ops.length};}
 
 // ---------- Google auth ----------
+// Home-screen (standalone) app: sign-in must open Google in a browser
+// sheet/tab and return to the app. Google Identity Services does that with
+// its popup, but only if requestAccessToken runs inside the tap gesture —
+// so the token client is created up front, not on first tap (creating it
+// on tap can get the popup blocked / swallowed in standalone mode).
+// The access token is remembered until it expires (~1h) so relaunching the
+// home-screen app does not demand sign-in every time.
+async function onSignedIn(){
+  try{const a=await api('https://www.googleapis.com/drive/v3/about?fields=user');
+    me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
+  document.getElementById('signin').textContent='Signed in';
+  handleJoinHash();syncAll();checkInvites(true);}
+function initTokenClient(){
+  if(tokenClient||!cfg.client||!(window.google&&google.accounts&&google.accounts.oauth2))return false;
+  tokenClient=google.accounts.oauth2.initTokenClient({client_id:cfg.client,scope:SCOPES,
+    callback:r=>{
+      if(r.error){log('sign-in error '+r.error);return;}
+      token=r.access_token;
+      SS('cl_token',{token,exp:Date.now()+((r.expires_in||3600)-60)*1000});
+      log('signed in');onSignedIn();},
+    error_callback:e=>{log('sign-in popup '+(e.type||'error')+
+      (isStandalone()?' — if no browser sheet opened, tap Sign in again':'') );}});
+  return true;}
+(function waitForGis(n){ if(initTokenClient()||n>50)return;
+  setTimeout(()=>waitForGis(n+1),200); })(0);
 function signIn(){if(!cfg.client){alert('Fill in setup first');return;}
-  if(!tokenClient){tokenClient=google.accounts.oauth2.initTokenClient({client_id:cfg.client,scope:SCOPES,callback:async r=>{
-    if(r.error){log('sign-in error '+r.error);return;}token=r.access_token;log('signed in');
-    try{const a=await api('https://www.googleapis.com/drive/v3/about?fields=user');me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
-    document.getElementById('signin').textContent='Signed in';handleJoinHash();syncAll();checkInvites(true);}});}
+  if(!initTokenClient()){log('Google sign-in still loading, tap again in a second');return;}
+  if(isStandalone())log('opening Google sign-in in browser sheet…');
   tokenClient.requestAccessToken({prompt:token?'':'consent'});}
+// restore a still-valid token on launch (home-screen app especially)
+(function restoreToken(){const saved=LS('cl_token');
+  if(saved&&saved.token&&saved.exp>Date.now()){token=saved.token;
+    log('sign-in restored');onSignedIn();}
+  else if(saved)localStorage.removeItem('cl_token');})();
 
 async function api(url,opt={}){if(!token)throw new Error('not signed in');
   const r=await fetch(url,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+token,...(opt.headers||{})}});
@@ -261,7 +289,7 @@ async function syncListInner(fid){if(!token||!navigator.onLine)return;syncing[fi
       log(`sync "${lists[fid]?.name}" COLLISION: ${lost.length} ops overwritten, retrying (attempt ${attempt})`);
       if(attempt>=8){log(`sync "${lists[fid]?.name}" ERROR: gave up after 8 attempts, ${lost.length} ops still unconfirmed (kept locally, will retry next sync)`);break;}
       await new Promise(r=>setTimeout(r,Math.min(4000,200*2**attempt)+Math.random()*300));}
-  }catch(e){log(`sync "${lists[fid]?.name}" failed: ${e.message}`);if(e.status===401){token=null;document.getElementById('signin').textContent='Sign in again';}
+  }catch(e){log(`sync "${lists[fid]?.name}" failed: ${e.message}`);if(e.status===401){token=null;localStorage.removeItem('cl_token');document.getElementById('signin').textContent='Sign in again';}
     if(e.status===404||e.status===403)log('-> this account cannot see the file yet (needs Picker grant?)');}
   finally{syncing[fid]=false;render();}}
 function syncAll(){Object.keys(lists).forEach(syncList);}
