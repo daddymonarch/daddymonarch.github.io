@@ -162,9 +162,9 @@
     Free already includes everything Todoist/TickTick charge for — unlimited lists, sharing, photos, invites.
     <b>Pro adds what nobody else has:</b> voice capture, re-add automations, Drive backup &amp; restore,
     custom themes, and 1&nbsp;GB attachments. Deleted-item recovery is free for everyone.
-    One-time household price, no subscription ever.</p>
+    One-time household price, no subscription ever. <b>25% off until Microsoft To Do shuts down on June 30, 2027</b> — full price from July 1, 2027.</p>
   <div class="row" id="proBuyRow">
-    <button class="primary" onclick="upgradePro()">Upgrade to Pro — $24.99 once</button>
+    <button class="primary" onclick="upgradePro()">Upgrade to Pro — $18.74 once (25% off until June 30, 2027)</button>
   </div>
   <div class="row">
     <input id="licenseKey" placeholder="License key (CL-PRO-…)" autocomplete="off">
@@ -456,7 +456,7 @@ function signOut(){token=null;me='';localStorage.removeItem('cl_token');
 // Free = everything rivals charge Pro for. Pro = capability they don't offer.
 // License check is a local format gate for now; server-side verification
 // against the Stripe purchase lands with the payment link (see README).
-const PRO_PRICE='$24.99 once, household included';
+const PRO_PRICE='$18.74 once (25% off until June 30, 2027; $24.99 from July 1, 2027), household included';
 let proCheckoutUrl=LS('cl_pro_checkout')||''; // Stripe Payment Link, set at go-live
 function isPro(){return !!(LS('cl_pro')||{}).active;}
 function requirePro(feature){if(isPro())return true;
