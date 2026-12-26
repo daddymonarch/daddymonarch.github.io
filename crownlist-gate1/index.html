@@ -139,8 +139,10 @@
     <button class="primary" id="signin" onclick="signIn()">Signed in</button>
     <button onclick="syncAll()">↻ Sync now</button>
     <button onclick="checkInvites(true)">✉ Check invites</button>
+    <button onclick="showTrash()">🗑 Deleted items</button>
   </div>
   <div id="banners"></div>
+  <div id="trashBox"></div>
 </div>
 
 <div class="card app-only">
@@ -159,7 +161,7 @@
   <p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 10px">
     Free already includes everything Todoist/TickTick charge for — unlimited lists, sharing, photos, invites.
     <b>Pro adds what nobody else has:</b> voice capture, re-add automations, Drive backup &amp; restore,
-    deleted-item recovery, custom themes, and 1&nbsp;GB attachments.
+    custom themes, and 1&nbsp;GB attachments. Deleted-item recovery is free for everyone.
     One-time household price, no subscription ever.</p>
   <div class="row" id="proBuyRow">
     <button class="primary" onclick="upgradePro()">Upgrade to Pro — $24.99 once</button>
@@ -172,7 +174,6 @@
     <div class="row">
       <button onclick="backupNow(true)">☁ Back up to Drive</button>
       <button onclick="restoreBackup()">↩ Restore backup</button>
-      <button onclick="showTrash()">🗑 Deleted items</button>
     </div>
     <div class="row"><span class="muted">Theme</span>
       <button onclick="setTheme('#c8102e')">Crown</button>
@@ -181,7 +182,6 @@
       <button onclick="setTheme('#15803d')">Forest</button>
       <button onclick="setTheme('#b45309')">Gold</button>
     </div>
-    <div id="trashBox"></div>
   </div>
 </div>
 <div id="lists" class="app-only"></div>
@@ -555,8 +555,7 @@ async function restoreBackup(){
     toast('↩ Backup restored');log('Pro backup restored from '+data.at);
   }catch(e){log('restore failed: '+e.message);toast('Restore failed — see Advanced log');}}
 // deleted-item recovery: tombstoned items can come back as fresh copies
-function showTrash(){
-  if(!requirePro('Deleted-item recovery'))return;
+function showTrash(){ // base feature, free for everyone (James, 2026-12-26)
   const box=document.getElementById('trashBox');box.innerHTML='';
   let count=0;
   for(const fid of Object.keys(lists)){
