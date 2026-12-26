@@ -20,6 +20,7 @@
   .ok{color:#137333}.err{color:#b3261e}
   #log{font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:260px;overflow:auto;background:#111;color:#ddd;padding:8px;border-radius:8px}
   .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;background:#eee;margin-left:4px}
+  button.danger{color:#b3261e;border-color:#b3261e}
   .photo{margin:6px 0}.photo img{max-width:100%;max-height:420px;border-radius:8px;border:1px solid #ddd;display:block}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -119,7 +120,7 @@ async function attemptSync(fid,reason){
   await Promise.race([syncList(fid),new Promise(r=>setTimeout(()=>{log(`pre-sync before ${reason} timed out after 15s, proceeding`);r();},15000))]);}
 function addOp(fid,type,item,payload,opts={}){
   const run=async()=>{
-    if(!opts.skipPreSync)await attemptSync(fid,type==='delete'?'removal':'upload ('+type+')');
+    if(!opts.skipPreSync)await attemptSync(fid,(type==='delete'||type==='detach')?'removal':'upload ('+type+')');
     const ops=localOps(fid);const op={id:uuid(),dev:deviceId,hlc:hlcTick(),type,item,payload:payload||{}};
     ops[op.id]=op;saveOps(fid,ops);
     log(`op ${type} ${payload&&payload.text?'"'+payload.text+'" ':''}(${op.id.slice(0,8)}) on ${lists[fid]?.name}`);
@@ -129,10 +130,12 @@ function addOp(fid,type,item,payload,opts={}){
 
 // ---------- fold: LWW per field, tombstone always wins ----------
 function fold(fid){const ops=Object.values(localOps(fid)).sort(cmpOp);const items={},dead=new Set(),announces={};
+  const detached=new Set(ops.filter(o=>o.type==='detach').map(o=>o.payload.fileId));
   for(const o of ops){
     if(o.type==='delete'){dead.add(o.item);continue;}
+    if(o.type==='detach'){continue;}
     if(o.type==='announce'){announces[o.payload.fileId]=o.payload;continue;}
-    if(o.type==='attach'){announces['att:'+o.payload.fileId]={...o.payload,attach:true};continue;}
+    if(o.type==='attach'){if(!detached.has(o.payload.fileId))announces['att:'+o.payload.fileId]={...o.payload,attach:true};continue;}
     const it=items[o.item]||(items[o.item]={id:o.item,text:'',checked:false});
     if(o.type==='add'){it.text=o.payload.text;}
     else if(o.type==='rename'){it.text=o.payload.text;}
@@ -236,6 +239,23 @@ async function probeAttachment(aid,afterPick){try{const m=await api(`https://www
 
 
 
+
+// ---------- removals: always confirmed, always pre-synced ----------
+async function removeList(fid){
+  const name=lists[fid]?.name||'this list';
+  if(!confirm(`Remove "${name}" from this device?\n\nThe shared list itself is not deleted and other members keep it. Your pending changes sync first. You can rejoin later with Join a list (Picker).`))return;
+  await attemptSync(fid,'list removal');
+  delete lists[fid];SS('cl_lists',lists);
+  localStorage.removeItem('cl_ops_'+fid);localStorage.removeItem('cl_conf_'+fid);
+  declined.add(fid);SS('cl_declined',[...declined]);
+  invites=invites.filter(i=>i.fileId!==fid);
+  log(`list "${name}" removed from this device`);render();}
+function confirmDeleteItem(fid,it){
+  if(confirm(`Delete "${it.text}" for everyone on this list?`))addOp(fid,'delete',it.id);}
+function confirmRemovePhoto(fid,a){
+  if(confirm(`Remove photo "${a.name||'attached photo'}" from this list for everyone?\n\nThe photo file stays in Google Drive; it just leaves the list.`))
+    addOp(fid,'detach',null,{fileId:a.fileId,name:a.name});}
+
 // ---------- email invites: Gmail (readonly) -> Accept / Decline ----------
 // Invite emails are the Drive share notifications our shareTo() sends; they
 // carry the join link with the list file ID. Accept still needs one Picker
@@ -307,14 +327,16 @@ function render(){const root=document.getElementById('lists');root.innerHTML='';
       if(!a.attach&&!lists[a.fileId]){const b=div('banner',`New shared list "${a.name}". `);b.append(btn('Tap to grant',()=>openPicker(a.fileId)));banners.append(b);}}
     const c=div('card');c.append(h('h2',`${lists[fid].name} `));
     c.lastChild.append(span('pill',`${st.opCount} ops`),span('pill',pending?`${pending} pending`:'synced'),span('pill',syncing[fid]?'syncing…':''));
+    const rm=btn('Remove list',()=>removeList(fid));rm.className='danger';c.append(rm);
     for(const it of st.items){const r=div('item'+(it.checked?' done':''));const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.checked;
       cb.onchange=()=>addOp(fid,cb.checked?'check':'uncheck',it.id);
-      r.append(cb,span('',it.text),btn('Rename',()=>{const t=prompt('New name',it.text);if(t)addOp(fid,'rename',it.id,{text:t});}),btn('Delete',()=>addOp(fid,'delete',it.id)));c.append(r);}
+      r.append(cb,span('',it.text),btn('Rename',()=>{const t=prompt('New name',it.text);if(t)addOp(fid,'rename',it.id,{text:t});}),btn('Delete',()=>confirmDeleteItem(fid,it)));c.append(r);}
     for(const a of Object.values(st.announces).filter(x=>x.attach)){
       const ph=div('photo');const img=document.createElement('img');const st2=span('muted','');
+      const rmp=btn('Remove photo',()=>confirmRemovePhoto(fid,a));rmp.className='danger';
       ph.append(span('muted',a.name||'Photo'),img,st2,
         btn('Grant via Picker',()=>openPicker(a.fileId,'attach')),
-        btn('Probe without picking',()=>probeAttachment(a.fileId,false)));
+        btn('Probe without picking',()=>probeAttachment(a.fileId,false)),rmp);
       c.append(ph);loadPhoto(a.fileId,img,st2);}
     const row=div('row');const inp=document.createElement('input');inp.placeholder='Add item';
     const add=()=>{if(inp.value.trim()){addOp(fid,'add',uuid(),{text:inp.value.trim()});inp.value='';}};inp.onkeydown=e=>{if(e.key==='Enter')add();};
