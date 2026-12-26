@@ -339,7 +339,7 @@ async function uploadNew(name,obj){const boundary='cl'+Math.random().toString(36
   return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});}
 async function readFile(fid){const t=await api(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media&_=${Date.now()}`);return typeof t==='string'?JSON.parse(t||'{}'):t;}
 async function writeFile(fid,obj){return api(`https://www.googleapis.com/upload/drive/v3/files/${fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});}
-async function shareTo(fid,email,name){const link=location.origin+location.pathname+'#join='+fid;
+async function shareTo(fid,email,name){const link='https://daddymonarch.github.io/crownlist-gate1/#join='+fid;
   return api(`https://www.googleapis.com/drive/v3/files/${fid}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent('Join my CrownList "'+name+'": '+link)}`,
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'writer',emailAddress:email})});}
 
