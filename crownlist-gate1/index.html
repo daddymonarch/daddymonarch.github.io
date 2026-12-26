@@ -63,6 +63,15 @@
 </head>
 <body>
 <header><span class="crown">♛</span><h1>CrownList</h1><span class="pill" id="net">online</span></header>
+<div class="row" id="installRow" style="display:none">
+  <button class="primary" id="installBtn" onclick="installApp()">Add to Home Screen</button>
+</div>
+<div class="card" id="installHelp" style="display:none">
+  <h2>Add CrownList to your Home Screen</h2>
+  <p style="margin:0 0 10px;line-height:1.5">Tap the <b>Share</b> button in Safari, scroll down, tap
+  <b>Add to Home Screen</b>, then <b>Add</b>. CrownList will open full-screen, with no browser bar.</p>
+  <button onclick="document.getElementById('installHelp').style.display='none'">Got it</button>
+</div>
 <p class="sub">Gate #1 sync prototype · Device <b id="dev"></b> · <span id="who">signed out</span></p>
 
 <div class="card" id="cfgCard">
@@ -386,6 +395,28 @@ function netState(){document.getElementById('net').textContent=navigator.onLine?
 window.addEventListener('online',netState);window.addEventListener('offline',netState);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll();});
 setInterval(()=>{if(!document.hidden){syncAll();checkInvites(false);}},15000);
+
+// ---------- Add to Home Screen: button hides itself in the installed app ----------
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+function refreshInstallBtn(){
+  document.getElementById('installRow').style.display=isStandalone()?'none':'flex';
+  if(isStandalone())document.getElementById('installHelp').style.display='none';}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstallBtn();});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;log('app installed to home screen');refreshInstallBtn();});
+async function installApp(){
+  if(deferredInstall){ // Chrome/Android: real install prompt
+    deferredInstall.prompt();
+    const choice=await deferredInstall.userChoice;
+    log('install prompt: '+choice.outcome);
+    if(choice.outcome==='accepted'){deferredInstall=null;
+      document.getElementById('installRow').style.display='none';}
+    return;}
+  // iOS Safari has no install API: show the Share-sheet steps
+  const help=document.getElementById('installHelp');
+  help.style.display=help.style.display==='none'?'block':'none';}
+refreshInstallBtn();
+
 render();
 </script>
 </body>
