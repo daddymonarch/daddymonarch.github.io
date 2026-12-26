@@ -57,6 +57,50 @@
   details{margin-top:18px}summary{font-weight:700;font-size:15px;cursor:pointer;padding:6px 2px}
   label.muted{display:flex;align-items:center;gap:6px}
   label.muted input{width:64px;flex:none;padding:6px 8px}
+
+  /* polish pass 2026-12-26 */
+  body{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(48px + env(safe-area-inset-bottom));
+       background:radial-gradient(900px 420px at 85% -80px,rgba(200,16,46,.14),transparent 60%),var(--bg)}
+  header{position:sticky;top:0;z-index:5;padding:10px 2px;margin:-6px -2px 4px;
+         background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  header .crown{font-size:28px;filter:drop-shadow(0 2px 6px rgba(200,16,46,.45))}
+  h1{font-size:27px;background:linear-gradient(92deg,var(--text) 55%,var(--red));
+     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .card{border-radius:20px;padding:18px;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  button{transition:transform .12s ease,box-shadow .12s ease}
+  button.primary{background:linear-gradient(135deg,#23232b,#16161a);box-shadow:0 6px 16px rgba(16,16,26,.22)}
+  @media (prefers-color-scheme:dark){button.primary{background:linear-gradient(135deg,#fff,#dcdce4)}}
+  button.primary:active{transform:scale(.97)}
+  .welcome{text-align:center;padding:34px 22px}
+  .welcome .bigcrown{font-size:54px;color:var(--red);line-height:1;filter:drop-shadow(0 6px 18px rgba(200,16,46,.4))}
+  .welcome h2{font-size:23px;margin:12px 0 6px}
+  .welcome p{color:var(--muted);line-height:1.55;margin:0 auto 18px;max-width:420px}
+  .welcome button.primary{font-size:16px;padding:13px 26px}
+  body:not(.signed-in) .app-only{display:none!important}
+  body.signed-in .welcome{display:none}
+  .listcard{position:relative;overflow:hidden}
+  .listcard::before{content:'';position:absolute;inset:0 auto 0 0;width:5px;background:var(--list-accent,var(--red))}
+  .progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+  .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff5a3c);
+              transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .item{animation:rise .25s ease both}
+  .item span{transition:color .2s}
+  .item button{border-color:transparent;background:transparent;font-size:15px;padding:6px 8px}
+  .empty{text-align:center;color:var(--muted);padding:20px 8px;line-height:1.5}
+  .empty .big{font-size:30px;display:block;margin-bottom:6px}
+  .photo img{box-shadow:var(--shadow);cursor:zoom-in}
+  #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,80px);
+         background:#16161a;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;
+         box-shadow:0 12px 32px rgba(0,0,0,.3);opacity:0;transition:all .35s cubic-bezier(.2,.8,.2,1);
+         z-index:50;max-width:88vw;text-align:center;pointer-events:none}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px;
+            animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--red);
+        border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+  @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
@@ -72,7 +116,7 @@
   <b>Add to Home Screen</b>, then <b>Add</b>. CrownList will open full-screen, with no browser bar.</p>
   <button onclick="document.getElementById('installHelp').style.display='none'">Got it</button>
 </div>
-<p class="sub">Gate #1 sync prototype · Device <b id="dev"></b> · <span id="who">signed out</span></p>
+<p class="sub"><span id="who">Shared lists, synced through your own Google Drive</span></p>
 
 <div class="card" id="cfgCard">
   <h2>Setup (once per browser)</h2>
@@ -82,18 +126,25 @@
   <button class="primary" onclick="saveCfg()">Save</button>
 </div>
 
-<div class="card">
+<div class="card welcome">
+  <div class="bigcrown">♛</div>
+  <h2>Your lists, your Drive, your people</h2>
+  <p>CrownList keeps shared lists in sync through your own Google Drive — no CrownList server,
+     no subscription to keep your own lists. Sign in to get started.</p>
+  <button class="primary" onclick="signIn()">Sign in with Google</button>
+</div>
+
+<div class="card app-only">
   <div class="row">
-    <button class="primary" id="signin" onclick="signIn()">Sign in with Google</button>
-    <button onclick="syncAll()">Sync now</button>
-    <button onclick="checkInvites(true)">Check email for invites</button>
-    <label class="muted">Clock skew (min) <input id="skew" type="number" value="0" style="width:60px" onchange="setSkew()"></label>
+    <button class="primary" id="signin" onclick="signIn()">Signed in</button>
+    <button onclick="syncAll()">↻ Sync now</button>
+    <button onclick="checkInvites(true)">✉ Check invites</button>
   </div>
   <div id="banners"></div>
 </div>
 
-<div class="card">
-  <h2>New shared list</h2>
+<div class="card app-only">
+  <h2>＋ New shared list</h2>
   <div class="row">
     <input id="newName" placeholder="List name, e.g. Groceries">
     <input id="newEmail" placeholder="Share with email" type="email">
@@ -102,11 +153,17 @@
   <div class="row"><button onclick="pickAny()">Join a list (open Picker)</button></div>
 </div>
 
-<div id="lists"></div>
+<div id="lists" class="app-only"></div>
 
-<details open><summary>Test log</summary>
-<div class="row"><button onclick="copyReport()">Copy report</button><button onclick="clearLog()">Clear log</button></div>
-<div id="log"></div></details>
+<details><summary>Advanced · test tools</summary>
+<div class="card">
+  <div class="row"><span class="muted">Device <b id="dev"></b></span>
+  <label class="muted">Clock skew (min) <input id="skew" type="number" value="0" style="width:60px" onchange="setSkew()"></label>
+  <button onclick="signOut()">Sign out</button></div>
+  <div class="row"><button onclick="copyReport()">Copy report</button><button onclick="clearLog()">Clear log</button></div>
+  <div id="log"></div>
+</div></details>
+<div id="toast"></div>
 
 <script>
 // ---------- config & state ----------
@@ -199,11 +256,12 @@ function fold(fid){const ops=Object.values(localOps(fid)).sort(cmpOp);const item
 async function onSignedIn(){
   try{const a=await api('https://www.googleapis.com/drive/v3/about?fields=user');
     me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
-  document.getElementById('signin').textContent='Signed in';
+  document.body.classList.add('signed-in');
+  document.getElementById('signin').textContent='✓ Signed in';
   handleJoinHash();syncAll();checkInvites(true);}
 function acceptToken(t,expiresIn){
   token=t;SS('cl_token',{token,exp:Date.now()+(((expiresIn||3600)-60)*1000)});
-  log('signed in');onSignedIn();}
+  log('signed in');toast('Welcome to CrownList ♛');onSignedIn();}
 function signIn(){if(!cfg.client){alert('Fill in setup first');return;}
   const state=uuid();SS('cl_auth_state',state);
   const redirect=location.origin+location.pathname;
@@ -332,12 +390,29 @@ async function removeList(fid){
   localStorage.removeItem('cl_ops_'+fid);localStorage.removeItem('cl_conf_'+fid);
   declined.add(fid);SS('cl_declined',[...declined]);
   invites=invites.filter(i=>i.fileId!==fid);
-  log(`list "${name}" removed from this device`);render();}
+  log(`list "${name}" removed from this device`);toast(`"${name}" removed`);render();}
 function confirmDeleteItem(fid,it){
   if(confirm(`Delete "${it.text}" for everyone on this list?`))addOp(fid,'delete',it.id);}
 function confirmRemovePhoto(fid,a){
   if(confirm(`Remove photo "${a.name||'attached photo'}" from this list for everyone?\n\nThe photo file stays in Google Drive; it just leaves the list.`))
     addOp(fid,'detach',null,{fileId:a.fileId,name:a.name});}
+
+
+// ---------- polish: toasts + celebration ----------
+let toastTimer=null;
+function toast(msg){const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+function confetti(){const colors=['#c8102e','#ff5a3c','#f5c542','#16161a','#ffffff'];
+  for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.35)+'s';
+    document.body.append(c);setTimeout(()=>c.remove(),3400);}}
+const wasComplete={};
+function signOut(){token=null;me='';localStorage.removeItem('cl_token');
+  document.body.classList.remove('signed-in');
+  document.getElementById('who').textContent='Shared lists, synced through your own Google Drive';
+  log('signed out');toast('Signed out');render();}
 
 // ---------- email invites: Gmail (readonly) -> Accept / Decline ----------
 // Invite emails are the Drive share notifications our shareTo() sends; they
@@ -369,6 +444,7 @@ async function checkInvites(manual){
       if(inv&&!lists[inv.fileId]&&!declined.has(inv.fileId))found.set(inv.fileId,inv);}
     invites=[...found.values()];
     log(`email invite check: ${invites.length} pending invite(s)${invites.length?' — '+invites.map(i=>'"'+i.name+'"').join(', '):''}`);
+    if(invites.length)toast(`You're invited to "${invites[0].name}" ✉`);
     render();
   }catch(e){
     if(/SERVICE_DISABLED|has not been used|is disabled/i.test(e.message))
@@ -379,7 +455,7 @@ async function checkInvites(manual){
 function acceptInvite(inv){log(`invite accepted for "${inv.name}" — opening Picker to grant access`);openPicker(inv.fileId);}
 function declineInvite(inv){declined.add(inv.fileId);SS('cl_declined',[...declined]);
   invites=invites.filter(i=>i.fileId!==inv.fileId);
-  log(`invite declined for "${inv.name}" (hidden on this device; sender's share is not revoked)`);render();}
+  log(`invite declined for "${inv.name}" (hidden on this device; sender's share is not revoked)`);toast('Invite declined');render();}
 
 // ---------- photo display: fetch the actual image bytes from Drive ----------
 const photoCache={}; // fileId -> objectURL | 'loading' | 'error'
@@ -408,23 +484,35 @@ function render(){const root=document.getElementById('lists');if(!root)return;ro
   for(const fid of Object.keys(lists)){const st=fold(fid);const conf=confirmed(fid);const pending=Object.keys(localOps(fid)).filter(id=>!conf.has(id)).length;
     for(const [k,a] of Object.entries(st.announces)){
       if(!a.attach&&!lists[a.fileId]){const b=div('banner',`New shared list "${a.name}". `);b.append(btn('Tap to grant',()=>openPicker(a.fileId)));banners.append(b);}}
-    const c=div('card');c.append(h('h2',`${lists[fid].name} `));
-    c.lastChild.append(span('pill',`${st.opCount} ops`),span('pill',pending?`${pending} pending`:'synced'),span('pill',syncing[fid]?'syncing…':''));
+    const c=div('card listcard');
+    const accents=['#c8102e','#7c3aed','#0e7490','#b45309','#15803d','#be185d'];
+    c.style.setProperty('--list-accent',accents[[...fid].reduce((a,ch)=>a+ch.charCodeAt(0),0)%accents.length]);
+    c.append(h('h2',`${lists[fid].name} `));
+    const doneCount=st.items.filter(i=>i.checked).length;
+    c.lastChild.append(span('pill',st.items.length?`${doneCount}/${st.items.length} done`:'empty'),
+      span('pill',pending?`${pending} pending`:'✓ synced'));
+    if(syncing[fid]){const sp=span('pill','');sp.innerHTML='<span class="spin"></span> syncing';c.lastChild.append(sp);}
+    if(st.items.length){const bar=div('progress');const fill=document.createElement('i');
+      fill.style.width=Math.round(doneCount/st.items.length*100)+'%';bar.append(fill);c.append(bar);}
+    const complete=st.items.length>0&&doneCount===st.items.length;
+    if(complete&&wasComplete[fid]===false){confetti();toast(`"${lists[fid].name}" complete ♛`);}
+    wasComplete[fid]=complete;
+    if(!st.items.length){const e=div('empty');e.innerHTML='<span class="big">♛</span>Nothing here yet.<br>Add the first item below.';c.append(e);}
     const rm=btn('Remove list',()=>removeList(fid));rm.className='danger';c.append(rm);
     for(const it of st.items){const r=div('item'+(it.checked?' done':''));const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.checked;
       cb.onchange=()=>addOp(fid,cb.checked?'check':'uncheck',it.id);
-      r.append(cb,span('',it.text),btn('Rename',()=>{const t=prompt('New name',it.text);if(t)addOp(fid,'rename',it.id,{text:t});}),btn('Delete',()=>confirmDeleteItem(fid,it)));c.append(r);}
+      r.append(cb,span('',it.text),btn('✎',()=>{const t=prompt('New name',it.text);if(t)addOp(fid,'rename',it.id,{text:t});}),btn('✕',()=>confirmDeleteItem(fid,it)));c.append(r);}
     for(const a of Object.values(st.announces).filter(x=>x.attach)){
-      const ph=div('photo');const img=document.createElement('img');const st2=span('muted','');
+      const ph=div('photo');const img=document.createElement('img');img.title='Tap to view full size';img.onclick=()=>{if(img.src)window.open(img.src,'_blank');};const st2=span('muted','');
       const rmp=btn('Remove photo',()=>confirmRemovePhoto(fid,a));rmp.className='danger';
       ph.append(span('muted',a.name||'Photo'),img,st2,
         btn('Grant via Picker',()=>openPicker(a.fileId,'attach')),
         btn('Probe without picking',()=>probeAttachment(a.fileId,false)),rmp);
       c.append(ph);loadPhoto(a.fileId,img,st2);}
-    const row=div('row');const inp=document.createElement('input');inp.placeholder='Add item';
+    const row=div('row');const inp=document.createElement('input');inp.placeholder='Add an item…';
     const add=()=>{if(inp.value.trim()){addOp(fid,'add',uuid(),{text:inp.value.trim()});inp.value='';}};inp.onkeydown=e=>{if(e.key==='Enter')add();};
-    row.append(inp,btn('Add',add),btn('Sync',()=>syncList(fid)),btn('Attach photo',()=>attachProbe(fid)));
-    c.append(row,span('muted','file '+fid));root.append(c);}}
+    row.append(inp,btn('＋ Add',add),btn('📷 Photo',()=>attachProbe(fid)));
+    c.append(row);root.append(c);}}
 function div(cls,txt){const d=document.createElement('div');d.className=cls;if(txt)d.textContent=txt;return d;}
 function span(cls,txt){const s=document.createElement('span');s.className=cls;s.textContent=txt;return s;}
 function h(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e;}
