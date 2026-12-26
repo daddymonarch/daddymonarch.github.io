@@ -41,6 +41,7 @@
   <div class="row">
     <button class="primary" id="signin" onclick="signIn()">Sign in with Google</button>
     <button onclick="syncAll()">Sync now</button>
+    <button onclick="checkInvites(true)">Check email for invites</button>
     <label class="muted">Clock skew (min) <input id="skew" type="number" value="0" style="width:60px" onchange="setSkew()"></label>
   </div>
   <div id="banners"></div>
@@ -64,13 +65,16 @@
 
 <script>
 // ---------- config & state ----------
-const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
+const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/gmail.readonly';
 const LS=k=>JSON.parse(localStorage.getItem(k)||'null'), SS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let cfg=LS('cl_cfg')||{client:'387627365458-53409vs6g2rqjbb9a1najntmhenofa3a.apps.googleusercontent.com',key:'AIzaSyCoaK2I5GpMLNSAPAdI_jy6sem5nqngDv4',app:'387627365458'};
 let deviceId=LS('cl_device'); if(!deviceId){deviceId='d-'+Math.random().toString(36).slice(2,8); SS('cl_device',deviceId);}
 let skewMs=(LS('cl_skew')||0)*60000;
 let token=null, tokenClient=null, me='';
 let lists=LS('cl_lists')||{};             // fileId -> {name}
+let invites=[];                            // [{fileId,name,from}] from email, not yet accepted/declined
+let declined=new Set(LS('cl_declined')||[]);
+let lastInviteCheck=0;
 let syncing={};
 const logLines=LS('cl_log')||[];
 document.getElementById('dev').textContent=deviceId;
@@ -143,7 +147,7 @@ function signIn(){if(!cfg.client){alert('Fill in setup first');return;}
   if(!tokenClient){tokenClient=google.accounts.oauth2.initTokenClient({client_id:cfg.client,scope:SCOPES,callback:async r=>{
     if(r.error){log('sign-in error '+r.error);return;}token=r.access_token;log('signed in');
     try{const a=await api('https://www.googleapis.com/drive/v3/about?fields=user');me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
-    document.getElementById('signin').textContent='Signed in';handleJoinHash();syncAll();}});}
+    document.getElementById('signin').textContent='Signed in';handleJoinHash();syncAll();checkInvites(true);}});}
   tokenClient.requestAccessToken({prompt:token?'':'consent'});}
 
 async function api(url,opt={}){if(!token)throw new Error('not signed in');
@@ -231,6 +235,49 @@ async function probeAttachment(aid,afterPick){try{const m=await api(`https://www
   catch(e){log(`ATTACHMENT PROBE ${afterPick?'(after pick)':'(no pick)'}: NOT readable: ${e.message}`);}}
 
 
+
+// ---------- email invites: Gmail (readonly) -> Accept / Decline ----------
+// Invite emails are the Drive share notifications our shareTo() sends; they
+// carry the join link with the list file ID. Accept still needs one Picker
+// tap (that is the drive.file grant). Decline hides the invite on this
+// device only: readonly email cannot revoke the sender's share.
+function b64urlDecode(t){try{return decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));}catch(e){try{return atob(t.replace(/-/g,'+').replace(/_/g,'/'));}catch(_){return '';}}}
+function msgText(payload){let out='';const walk=pt=>{if(!pt)return;
+    if(pt.body&&pt.body.data)out+=b64urlDecode(pt.body.data)+'\n';
+    (pt.parts||[]).forEach(walk);};walk(payload);return out;}
+function parseInvite(msg){
+  const headers={};(msg.payload?.headers||[]).forEach(h=>headers[h.name.toLowerCase()]=h.value);
+  const text=(headers.subject||'')+'\n'+(msg.snippet||'')+'\n'+msgText(msg.payload);
+  const idm=text.match(/#join=([\w-]+)/)||text.match(/\/file\/d\/([\w-]+)/);
+  if(!idm)return null;
+  const nm=text.match(/Join my CrownList "([^"]+)"/)||text.match(/CrownList - (.+?)\.json/);
+  return{fileId:idm[1],name:nm?nm[1]:'a shared list',from:headers.from||'someone'};}
+async function checkInvites(manual){
+  if(!token){if(manual)alert('Sign in first');return;}
+  if(!manual&&Date.now()-lastInviteCheck<5*60000)return;
+  lastInviteCheck=Date.now();
+  try{
+    const q=encodeURIComponent('"Join my CrownList" OR subject:CrownList');
+    const list=await api(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=20`);
+    const found=new Map();
+    for(const m of (list.messages||[])){
+      const msg=await api(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`);
+      const inv=parseInvite(msg);
+      if(inv&&!lists[inv.fileId]&&!declined.has(inv.fileId))found.set(inv.fileId,inv);}
+    invites=[...found.values()];
+    log(`email invite check: ${invites.length} pending invite(s)${invites.length?' — '+invites.map(i=>'"'+i.name+'"').join(', '):''}`);
+    render();
+  }catch(e){
+    if(/SERVICE_DISABLED|has not been used|is disabled/i.test(e.message))
+      log('email invite check failed: Gmail API is not enabled in the CrownList Gate1 Google Cloud project yet (console.cloud.google.com/apis/library/gmail.googleapis.com?project=387627365458)');
+    else if(/insufficient|ACCESS_TOKEN_SCOPE/i.test(e.message))
+      log('email invite check failed: Gmail read permission not granted yet — sign in again and approve the Gmail checkbox');
+    else log('email invite check failed: '+e.message);}}
+function acceptInvite(inv){log(`invite accepted for "${inv.name}" — opening Picker to grant access`);openPicker(inv.fileId);}
+function declineInvite(inv){declined.add(inv.fileId);SS('cl_declined',[...declined]);
+  invites=invites.filter(i=>i.fileId!==inv.fileId);
+  log(`invite declined for "${inv.name}" (hidden on this device; sender's share is not revoked)`);render();}
+
 // ---------- photo display: fetch the actual image bytes from Drive ----------
 const photoCache={}; // fileId -> objectURL | 'loading' | 'error'
 async function loadPhoto(aid,img,status){
@@ -250,6 +297,11 @@ async function loadPhoto(aid,img,status){
 
 // ---------- UI ----------
 function render(){const root=document.getElementById('lists');root.innerHTML='';const banners=document.getElementById('banners');banners.innerHTML='';
+  for(const inv of invites){if(lists[inv.fileId])continue;
+    const b=div('banner',`You're invited to "${inv.name}" by ${inv.from}. `);
+    b.append(btn('Accept',()=>acceptInvite(inv)),btn('Decline',()=>declineInvite(inv)),
+      span('muted',' Accept opens Google Picker once to grant access.'));
+    banners.append(b);}
   for(const fid of Object.keys(lists)){const st=fold(fid);const conf=confirmed(fid);const pending=Object.keys(localOps(fid)).filter(id=>!conf.has(id)).length;
     for(const [k,a] of Object.entries(st.announces)){
       if(!a.attach&&!lists[a.fileId]){const b=div('banner',`New shared list "${a.name}". `);b.append(btn('Tap to grant',()=>openPicker(a.fileId)));banners.append(b);}}
@@ -276,7 +328,7 @@ function btn(txt,fn){const b=document.createElement('button');b.textContent=txt;
 function netState(){document.getElementById('net').textContent=navigator.onLine?'online':'OFFLINE';log(navigator.onLine?'back online':'went offline');if(navigator.onLine)syncAll();}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll();});
-setInterval(()=>{if(!document.hidden)syncAll();},15000);
+setInterval(()=>{if(!document.hidden){syncAll();checkInvites(false);}},15000);
 render();
 </script>
 </body>
