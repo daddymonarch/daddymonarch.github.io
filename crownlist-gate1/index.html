@@ -290,7 +290,7 @@ async function onSignedIn(){
     me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
   document.body.classList.add('signed-in');
   document.getElementById('signin').textContent='✓ Signed in';
-  handleJoinHash();syncAll();checkInvites(true);refreshPro();runAutomations();
+  handleJoinHash();syncAll();checkInvites(true);refreshPro();syncProEntitlement();runAutomations();
   if(isPro()&&Date.now()-(LS('cl_last_backup')||0)>86400000)backupNow(false);}
 function acceptToken(t,expiresIn){
   token=t;SS('cl_token',{token,exp:Date.now()+(((expiresIn||3600)-60)*1000)});
@@ -470,8 +470,39 @@ function upgradePro(){
 function activatePro(){
   const key=v('licenseKey').toUpperCase();
   if(!/^CL-PRO-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(key)){toast('That key does not look right');return;}
-  SS('cl_pro',{active:true,key,at:Date.now()});refreshPro();
+  SS('cl_pro',{active:true,key,source:'web-key',at:Date.now()});refreshPro();syncProEntitlement();
   toast('♛ CrownList Pro active');log('Pro activated');render();}
+
+// Pro entitlement bridge: one purchase unlocks web + Windows. The record
+// lives in the user's Drive appdata (crownlist-pro.json). Windows writes it
+// after a Microsoft Store purchase; web writes it after key/Stripe
+// activation; both read it on sign-in. Server-side verification of the
+// Store purchase (collections API) replaces trust in this file at scale.
+async function findAppData(name){
+  const r=await api(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D'${name}'&fields=files(id)`);
+  return r.files?.[0]?.id||null;}
+async function writeAppData(name,data){
+  const id=await findAppData(name);
+  if(id)return writeFile(id,data);
+  const boundary='cl'+Math.random().toString(36).slice(2);
+  const meta={name,parents:['appDataFolder'],mimeType:'application/json'};
+  const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${boundary}--`;
+  return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});}
+async function syncProEntitlement(){
+  if(!token)return;
+  try{
+    const id=await findAppData('crownlist-pro.json');
+    const remote=id?await readFile(id):null;
+    if(remote?.active&&!isPro()){
+      SS('cl_pro',{active:true,source:remote.source||'drive',at:remote.at||Date.now()});
+      refreshPro();toast('♛ CrownList Pro active ('+(remote.source||'synced')+')');
+      log('Pro entitlement synced from Drive ('+(remote.source||'?')+')');}
+    else if(isPro()&&!remote?.active){
+      await writeAppData('crownlist-pro.json',
+        {active:true,source:(LS('cl_pro')||{}).source||'web-key',at:Date.now()});
+      log('Pro entitlement written to Drive for Windows app');}
+  }catch(e){log('Pro entitlement sync failed: '+e.message);}}
 function refreshPro(){
   const pro=isPro();
   document.getElementById('proState').textContent=pro?'♛ Pro active':'Free plan';
