@@ -201,7 +201,7 @@
 
 <script>
 // ---------- config & state ----------
-const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
+const SCOPES='openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
 const LS=k=>JSON.parse(localStorage.getItem(k)||'null'), SS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let cfg=LS('cl_cfg')||{client:'387627365458-53409vs6g2rqjbb9a1najntmhenofa3a.apps.googleusercontent.com',key:'AIzaSyCoaK2I5GpMLNSAPAdI_jy6sem5nqngDv4',app:'387627365458'};
 let deviceId=LS('cl_device'); if(!deviceId){deviceId='d-'+Math.random().toString(36).slice(2,8); SS('cl_device',deviceId);}
@@ -292,7 +292,7 @@ async function onSignedIn(){
     me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
   document.body.classList.add('signed-in');
   document.getElementById('signin').textContent='✓ Signed in';
-  handleJoinHash();syncAll();checkInvites(true);refreshPro();syncProEntitlement();runAutomations();
+  handleJoinHash();syncAll();checkInvites(true);refreshPro();syncProEntitlement();checkProServer();runAutomations();
   if(isPro()&&Date.now()-(LS('cl_last_backup')||0)>86400000)backupNow(false);}
 function acceptToken(t,expiresIn){
   token=t;SS('cl_token',{token,exp:Date.now()+(((expiresIn||3600)-60)*1000)});
@@ -477,6 +477,35 @@ function activatePro(){
   if(!/^CL-PRO-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(key)){toast('That key does not look right');return;}
   SS('cl_pro',{active:true,key,source:'web-key',at:Date.now()});refreshPro();syncProEntitlement();
   toast('♛ CrownList Pro active');log('Pro activated');render();}
+// Pro server: purchase auto-redeems to the Google account that bought it.
+const PRO_SERVER='https://crownlist-pro.monarchsmaze.workers.dev';
+async function proApi(path,body){
+  const r=await fetch(PRO_SERVER+path,{method:body?'POST':'GET',
+    headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('Pro server '+r.status));
+  return d;}
+async function checkProServer(){
+  if(!token)return;
+  try{const d=await proApi('/api/me');
+    SS('cl_pro_server',d);
+    if(d.pro&&!isPro()){SS('cl_pro',{active:true,source:d.owner?'server':'shared',at:Date.now()});
+      toast('♛ CrownList Pro active on your account');}
+    if(!d.pro&&(LS('cl_pro')||{}).source==='server'){localStorage.removeItem('cl_pro');}
+    refreshPro();render();
+  }catch(e){log('Pro server check: '+e.message);}}
+async function shareProEmail(){
+  const email=v('shareEmail').trim();
+  if(!email){toast('Enter their email');return;}
+  try{const d=await proApi('/api/share',{email});SS('cl_pro_server',d);
+    toast('♛ Pro shared with '+email+' — it turns on when they sign in');
+    document.getElementById('shareEmail').value='';refreshPro();
+  }catch(e){toast(e.message);}}
+async function unshareProEmail(email){
+  try{const d=await proApi('/api/unshare',{email});SS('cl_pro_server',d);
+    toast('Share removed for '+email);refreshPro();
+  }catch(e){toast(e.message);}}
 // Pro sharing: an owner (bought/key/Store) may share with up to 3 people.
 // Shared Pro cannot be re-shared; buying their own Pro unlocks sharing.
 function proShares(){return LS('cl_pro_shares')||[];}
@@ -492,11 +521,13 @@ function sharePro(){
   toast('Share code copied: '+code);log('Pro share created ('+shares.length+'/3)');refreshPro();}
 function renderSharePro(){
   const el=document.getElementById('shareProRow');if(!el)return;
+  const srv=LS('cl_pro_server')||{};
   if(!isPro()){el.innerHTML='';return;}
-  if(!isProOwner()){el.innerHTML='<span class="muted">♛ Pro was shared with you. Buy your own Pro to share with up to 3 people.</span>';return;}
-  const shares=proShares();
-  el.innerHTML=`<button onclick="sharePro()" ${shares.length>=3?'disabled':''}>♛ Share Pro (${3-shares.length} of 3 left)</button>`+
-    shares.map(x=>`<span class="pill">${x.code}</span>`).join('');}
+  if(srv.pro&&!srv.owner){el.innerHTML='<span class="muted">♛ Pro was shared with you'+(srv.shared_by?' by '+srv.shared_by:'')+'. Buy your own Pro to share with up to 3 people.</span>';return;}
+  const shares=srv.shares||proShares().map(x=>x.code);
+  el.innerHTML=`<input id="shareEmail" type="email" placeholder="Share Pro with (their Google email)" style="flex:1;min-width:180px">
+    <button onclick="shareProEmail()" ${shares.length>=3?'disabled':''}>♛ Share (${3-shares.length} of 3 left)</button>`+
+    shares.map(x=>`<span class="pill">${x} <a href="#" onclick="unshareProEmail('${x}');return false" title="Remove share">✕</a></span>`).join('');}
 
 // Pro entitlement bridge: one purchase unlocks web + Windows. The record
 // lives in the user's Drive appdata (crownlist-pro.json). Windows writes it
