@@ -176,11 +176,12 @@
       <button onclick="restoreBackup()">↩ Restore backup</button>
     </div>
     <div class="row"><span class="muted">Theme</span>
-      <button onclick="setTheme('#c8102e')">Crown</button>
-      <button onclick="setTheme('#7c3aed')">Royal</button>
-      <button onclick="setTheme('#0e7490')">Ocean</button>
-      <button onclick="setTheme('#15803d')">Forest</button>
-      <button onclick="setTheme('#b45309')">Gold</button>
+      <button onclick="setTheme('Crown')">Crown</button>
+      <button onclick="setTheme('Royal')">Royal</button>
+      <button onclick="setTheme('Ocean')">Ocean</button>
+      <button onclick="setTheme('Forest')">Forest</button>
+      <button onclick="setTheme('Gold')">Gold</button>
+      <button onclick="setTheme('Midnight')">Midnight</button>
     </div>
   </div>
 </div>
@@ -457,7 +458,7 @@ function signOut(){token=null;me='';localStorage.removeItem('cl_token');
 // License check is a local format gate for now; server-side verification
 // against the Stripe purchase lands with the payment link (see README).
 const PRO_PRICE='$18.74 once (25% off until June 30, 2027; $24.99 from July 1, 2027), household included';
-let proCheckoutUrl=LS('cl_pro_checkout')||''; // Stripe Payment Link, set at go-live
+let proCheckoutUrl=LS('cl_pro_checkout')||'https://buy.stripe.com/3cI7sFbKy54dbuR6QfdfG00'; // CrownList Pro, $18.74 until 2027-06-30
 function isPro(){return !!(LS('cl_pro')||{}).active;}
 function requirePro(feature){if(isPro())return true;
   toast(`♛ ${feature} is a Pro feature`);
@@ -508,10 +509,22 @@ function refreshPro(){
   document.getElementById('proState').textContent=pro?'♛ Pro active':'Free plan';
   document.getElementById('proTools').style.display=pro?'block':'none';
   document.getElementById('proBuyRow').style.display=pro?'none':'flex';
-  const theme=LS('cl_theme');if(theme&&pro)document.documentElement.style.setProperty('--red',theme);}
-function setTheme(color){if(!requirePro('Custom themes'))return;
-  SS('cl_theme',color);document.documentElement.style.setProperty('--red',color);
-  toast('Theme applied ♛');}
+  const theme=LS('cl_theme');if(theme&&pro)applyTheme(theme);}
+const THEMES={
+ Crown:{red:'#c8102e',light:{bg:'#f7f2f3',card:'#ffffff',line:'#ecdfe2'},dark:{bg:'#140d0f',card:'#211417',line:'#3a2228'}},
+ Royal:{red:'#7c3aed',light:{bg:'#f3efff',card:'#ffffff',line:'#ddd0fb'},dark:{bg:'#120c24',card:'#1e1538',line:'#37255e'}},
+ Ocean:{red:'#0891b2',light:{bg:'#e8f6fa',card:'#ffffff',line:'#c3e4ee'},dark:{bg:'#06181f',card:'#0d2733',line:'#1d4454'}},
+ Forest:{red:'#16a34a',light:{bg:'#edf7ee',card:'#ffffff',line:'#cbe6cf'},dark:{bg:'#0a1710',card:'#12261a',line:'#22452e'}},
+ Gold:{red:'#d97706',light:{bg:'#fdf6e3',card:'#fffdf4',line:'#f0dfae'},dark:{bg:'#1c1405',card:'#2b1f0a',line:'#4d3a14'}},
+ Midnight:{red:'#38bdf8',light:{bg:'#e9eef7',card:'#ffffff',line:'#c9d6ea'},dark:{bg:'#050914',card:'#0d1526',line:'#1e2c47'}}};
+function applyTheme(name){const t=THEMES[name];if(!t)return;
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;const v=dark?t.dark:t.light;
+  const r=document.documentElement.style;
+  r.setProperty('--red',t.red);r.setProperty('--bg',v.bg);r.setProperty('--card',v.card);r.setProperty('--line',v.line);
+  document.querySelector('meta[name=theme-color]').setAttribute('content',v.bg);}
+function setTheme(name){if(!requirePro('Custom themes'))return;
+  SS('cl_theme',name);applyTheme(name);
+  toast(name+' theme applied ♛');}
 // voice quick capture: speak, items split on commas / "and"
 function voiceCapture(fid){
   if(!requirePro('Voice capture'))return;
