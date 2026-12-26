@@ -153,6 +153,37 @@
   <div class="row"><button onclick="pickAny()">Join a list (open Picker)</button></div>
 </div>
 
+
+<div class="card app-only" id="proCard">
+  <h2><span style="color:var(--red)">♛</span> CrownList Pro <span class="pill" id="proState">Free plan</span></h2>
+  <p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 10px">
+    Free already includes everything Todoist/TickTick charge for — unlimited lists, sharing, photos, invites.
+    <b>Pro adds what nobody else has:</b> voice capture, re-add automations, Drive backup &amp; restore,
+    deleted-item recovery, custom themes, and 1&nbsp;GB attachments.
+    One-time household price, no subscription ever.</p>
+  <div class="row" id="proBuyRow">
+    <button class="primary" onclick="upgradePro()">Upgrade to Pro — $24.99 once</button>
+  </div>
+  <div class="row">
+    <input id="licenseKey" placeholder="License key (CL-PRO-…)" autocomplete="off">
+    <button onclick="activatePro()">Activate</button>
+  </div>
+  <div id="proTools" style="display:none">
+    <div class="row">
+      <button onclick="backupNow(true)">☁ Back up to Drive</button>
+      <button onclick="restoreBackup()">↩ Restore backup</button>
+      <button onclick="showTrash()">🗑 Deleted items</button>
+    </div>
+    <div class="row"><span class="muted">Theme</span>
+      <button onclick="setTheme('#c8102e')">Crown</button>
+      <button onclick="setTheme('#7c3aed')">Royal</button>
+      <button onclick="setTheme('#0e7490')">Ocean</button>
+      <button onclick="setTheme('#15803d')">Forest</button>
+      <button onclick="setTheme('#b45309')">Gold</button>
+    </div>
+    <div id="trashBox"></div>
+  </div>
+</div>
 <div id="lists" class="app-only"></div>
 
 <p class="muted" style="text-align:center;margin-top:26px"><a href="privacy.html" style="color:inherit">Privacy</a> · <a href="terms.html" style="color:inherit">Terms</a> · DaddyMonarch App Development</p>
@@ -259,7 +290,8 @@ async function onSignedIn(){
     me=a.user.emailAddress;document.getElementById('who').textContent=me;}catch(e){}
   document.body.classList.add('signed-in');
   document.getElementById('signin').textContent='✓ Signed in';
-  handleJoinHash();syncAll();checkInvites(true);}
+  handleJoinHash();syncAll();checkInvites(true);refreshPro();runAutomations();
+  if(isPro()&&Date.now()-(LS('cl_last_backup')||0)>86400000)backupNow(false);}
 function acceptToken(t,expiresIn){
   token=t;SS('cl_token',{token,exp:Date.now()+(((expiresIn||3600)-60)*1000)});
   log('signed in');toast('Welcome to CrownList ♛');onSignedIn();}
@@ -366,7 +398,11 @@ function syncAll(){Object.keys(lists).forEach(syncList);}
 
 // ---------- attachment probe ----------
 async function attachProbe(fid){const input=document.createElement('input');input.type='file';input.accept='image/*';
-  input.onchange=async()=>{const f=input.files[0];if(!f)return;try{
+  input.onchange=async()=>{const f=input.files[0];if(!f)return;
+    const limit=(isPro()?1024:100)*1024*1024;
+    if(f.size>limit){if(!isPro()&&f.size<=1024*1024*1024)requirePro('1 GB attachments');
+      else toast(`Photo is over the ${isPro()?'1 GB':'100 MB'} limit`);return;}
+    try{
     await attemptSync(fid,'photo upload');
     const meta=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=media&fields=id',{method:'POST',headers:{'Content-Type':f.type||'image/jpeg'},body:f});
     await api(`https://www.googleapis.com/drive/v3/files/${meta.id}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'CrownList attachment - '+f.name})});
@@ -414,6 +450,125 @@ function signOut(){token=null;me='';localStorage.removeItem('cl_token');
   document.body.classList.remove('signed-in');
   document.getElementById('who').textContent='Shared lists, synced through your own Google Drive';
   log('signed out');toast('Signed out');render();}
+
+
+// ---------- CrownList Pro ----------
+// Free = everything rivals charge Pro for. Pro = capability they don't offer.
+// License check is a local format gate for now; server-side verification
+// against the Stripe purchase lands with the payment link (see README).
+const PRO_PRICE='$24.99 once, household included';
+let proCheckoutUrl=LS('cl_pro_checkout')||''; // Stripe Payment Link, set at go-live
+function isPro(){return !!(LS('cl_pro')||{}).active;}
+function requirePro(feature){if(isPro())return true;
+  toast(`♛ ${feature} is a Pro feature`);
+  document.getElementById('proCard')?.scrollIntoView({behavior:'smooth',block:'center'});
+  log(`Pro gate: ${feature}`);return false;}
+function upgradePro(){
+  if(proCheckoutUrl){window.open(proCheckoutUrl,'_blank');return;}
+  toast('Pro checkout opens at public launch — founding households get a key from James');
+  log('Pro upgrade tapped; checkout link not set yet');}
+function activatePro(){
+  const key=v('licenseKey').toUpperCase();
+  if(!/^CL-PRO-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(key)){toast('That key does not look right');return;}
+  SS('cl_pro',{active:true,key,at:Date.now()});refreshPro();
+  toast('♛ CrownList Pro active');log('Pro activated');render();}
+function refreshPro(){
+  const pro=isPro();
+  document.getElementById('proState').textContent=pro?'♛ Pro active':'Free plan';
+  document.getElementById('proTools').style.display=pro?'block':'none';
+  document.getElementById('proBuyRow').style.display=pro?'none':'flex';
+  const theme=LS('cl_theme');if(theme&&pro)document.documentElement.style.setProperty('--red',theme);}
+function setTheme(color){if(!requirePro('Custom themes'))return;
+  SS('cl_theme',color);document.documentElement.style.setProperty('--red',color);
+  toast('Theme applied ♛');}
+// voice quick capture: speak, items split on commas / "and"
+function voiceCapture(fid){
+  if(!requirePro('Voice capture'))return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice capture is not supported in this browser');return;}
+  const rec=new SR();rec.lang='en-US';rec.interimResults=false;
+  toast('🎙 Listening… say your items');
+  rec.onresult=e=>{const text=e.results[0][0].transcript;
+    const parts=text.split(/,|\band\b/i).map(x=>x.trim()).filter(Boolean);
+    log(`voice capture: "${text}" -> ${parts.length} item(s)`);
+    parts.forEach(t=>addOp(fid,'add',uuid(),{text:t[0].toUpperCase()+t.slice(1)}));
+    toast(`Added ${parts.length} item(s) 🎙`);};
+  rec.onerror=e=>toast('Voice capture stopped: '+e.error);
+  rec.start();}
+// automations: re-add checked items after N days (per list, local rule)
+function automationDays(fid){return (LS('cl_auto')||{})[fid]||0;}
+function toggleAutomation(fid){
+  if(!requirePro('Automations'))return;
+  const all=LS('cl_auto')||{};const cur=all[fid]||0;
+  const next=cur===0?7:cur===7?30:0;
+  if(next)all[fid]=next;else delete all[fid];
+  SS('cl_auto',all);
+  toast(next?`♛ Checked items re-add after ${next} days`:'Automation off');
+  log(`automation for "${lists[fid]?.name}": ${next?next+'d':'off'}`);render();}
+function runAutomations(){
+  if(!isPro())return;
+  const seen=LS('cl_checked_at')||{};let changed=false;
+  for(const fid of Object.keys(lists)){
+    const days=automationDays(fid);const st=fold(fid);
+    for(const it of st.items){
+      const k=fid+':'+it.id;
+      if(it.checked&&!seen[k]){seen[k]=Date.now();changed=true;}
+      if(!it.checked&&seen[k]){delete seen[k];changed=true;}
+      if(days&&it.checked&&seen[k]&&Date.now()-seen[k]>days*86400000){
+        log(`automation: re-adding "${it.text}" on "${lists[fid].name}"`);
+        delete seen[k];changed=true;addOp(fid,'uncheck',it.id);}}}
+  if(changed)SS('cl_checked_at',seen);}
+// backup & restore via Drive appdata
+async function backupNow(manual){
+  if(!requirePro('Drive backup'))return;
+  if(!token){toast('Sign in first');return;}
+  try{
+    const data={crownlistBackup:1,at:new Date().toISOString(),lists,
+      ops:Object.fromEntries(Object.keys(lists).map(fid=>[fid,localOps(fid)]))};
+    const existing=await api("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D'crownlist-backup.json'&fields=files(id)");
+    let id=existing.files?.[0]?.id;
+    if(id)await writeFile(id,data);
+    else{const boundary='cl'+Math.random().toString(36).slice(2);
+      const meta={name:'crownlist-backup.json',parents:['appDataFolder'],mimeType:'application/json'};
+      const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${boundary}--`;
+      const made=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+        {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+      id=made.id;}
+    SS('cl_last_backup',Date.now());
+    log('Pro backup saved to Drive appdata');if(manual)toast('☁ Backed up to your Drive');
+  }catch(e){log('backup failed: '+e.message);if(manual)toast('Backup failed — see Advanced log');}}
+async function restoreBackup(){
+  if(!requirePro('Drive restore'))return;
+  if(!token){toast('Sign in first');return;}
+  if(!confirm('Restore lists from your Drive backup? Current lists merge with the backup — nothing is deleted.'))return;
+  try{
+    const found=await api("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D'crownlist-backup.json'&fields=files(id,modifiedTime)");
+    const id=found.files?.[0]?.id;
+    if(!id){toast('No backup found in your Drive');return;}
+    const data=await readFile(id);
+    for(const [fid,meta] of Object.entries(data.lists||{})){
+      if(!lists[fid])lists[fid]=meta;
+      const ops=localOps(fid);
+      for(const [oid,op] of Object.entries(data.ops?.[fid]||{}))if(!ops[oid])ops[oid]=op;
+      saveOps(fid,ops);}
+    SS('cl_lists',lists);render();syncAll();
+    toast('↩ Backup restored');log('Pro backup restored from '+data.at);
+  }catch(e){log('restore failed: '+e.message);toast('Restore failed — see Advanced log');}}
+// deleted-item recovery: tombstoned items can come back as fresh copies
+function showTrash(){
+  if(!requirePro('Deleted-item recovery'))return;
+  const box=document.getElementById('trashBox');box.innerHTML='';
+  let count=0;
+  for(const fid of Object.keys(lists)){
+    const ops=Object.values(localOps(fid)).sort(cmpOp);
+    const dead=new Set(ops.filter(o=>o.type==='delete').map(o=>o.item));
+    const texts={};
+    for(const o of ops)if((o.type==='add'||o.type==='rename')&&o.item)texts[o.item]=o.payload.text;
+    for(const id of dead){if(!texts[id])continue;count++;
+      const row=div('row');row.append(span('',`"${texts[id]}" · ${lists[fid].name}`),
+        btn('Restore',()=>{addOp(fid,'add',uuid(),{text:texts[id]});toast('Item restored');showTrash();}));
+      box.append(row);}}
+  if(!count)box.append(span('muted','No deleted items to recover.'));}
 
 // ---------- email invites: Gmail (readonly) -> Accept / Decline ----------
 // Invite emails are the Drive share notifications our shareTo() sends; they
@@ -512,7 +667,9 @@ function render(){const root=document.getElementById('lists');if(!root)return;ro
       c.append(ph);loadPhoto(a.fileId,img,st2);}
     const row=div('row');const inp=document.createElement('input');inp.placeholder='Add an item…';
     const add=()=>{if(inp.value.trim()){addOp(fid,'add',uuid(),{text:inp.value.trim()});inp.value='';}};inp.onkeydown=e=>{if(e.key==='Enter')add();};
-    row.append(inp,btn('＋ Add',add),btn('📷 Photo',()=>attachProbe(fid)));
+    row.append(inp,btn('＋ Add',add),btn('📷 Photo',()=>attachProbe(fid)),
+      btn('🎙 Voice',()=>voiceCapture(fid)),
+      btn(automationDays(fid)?`♛ Re-add ${automationDays(fid)}d`:'♛ Automate',()=>toggleAutomation(fid)));
     c.append(row);root.append(c);}}
 function div(cls,txt){const d=document.createElement('div');d.className=cls;if(txt)d.textContent=txt;return d;}
 function span(cls,txt){const s=document.createElement('span');s.className=cls;s.textContent=txt;return s;}
@@ -530,8 +687,8 @@ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||
 function refreshInstallBtn(){const row=document.getElementById('installRow');if(!row)return;
   row.style.display=isStandalone()?'none':'flex';
   if(isStandalone())document.getElementById('installHelp').style.display='none';}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstallBtn();});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;log('app installed to home screen');refreshInstallBtn();});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstallBtn();refreshPro();});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;log('app installed to home screen');refreshInstallBtn();refreshPro();});
 async function installApp(){
   if(deferredInstall){ // Chrome/Android: real install prompt
     deferredInstall.prompt();
@@ -543,7 +700,7 @@ async function installApp(){
   // iOS Safari has no install API: show the Share-sheet steps
   const help=document.getElementById('installHelp');
   help.style.display=help.style.display==='none'?'block':'none';}
-refreshInstallBtn();
+refreshInstallBtn();refreshPro();
 
 render();
 </script>
