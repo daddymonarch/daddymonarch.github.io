@@ -1433,9 +1433,9 @@ $("btnCode").onclick=function(e){writeCode(e.clientX,e.clientY)};
 $("btnTalk").onclick=function(){
   devChat(teamTotal()?1+Math.floor(Math.random()*Math.min(5,teamTotal())):0);
 };
-$("btnFix").onclick=function(){if(!S.project.started)return;S.project.bugs=Math.max(0,S.project.bugs-(1+S.upgrades.qaTools));sfx("fix");render()};
-$("btnPolish").onclick=function(){var c=polishCost();if(!S.project.started||S.coins<c||S.project.quality>=100)return;S.coins-=c;S.project.quality=Math.min(100,S.project.quality+4);sfx("polish");render()};
-$("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=HYPE_MAX)return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35));sfx("market");render()};
+$("btnFix").onclick=function(){if(!S.project.started)return;S.project.bugs=Math.max(0,S.project.bugs-(1+S.upgrades.qaTools));sfx("fix");render();autosave(true)};
+$("btnPolish").onclick=function(){var c=polishCost();if(!S.project.started||S.coins<c||S.project.quality>=100)return;S.coins-=c;S.project.quality=Math.min(100,S.project.quality+4);sfx("polish");render();autosave(true)};
+$("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=HYPE_MAX)return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35));sfx("market");render();autosave(true)};
 $("reroll").onclick=function(){titleDirty=false;S.project.title=makeTitle(genre());render();autosave(true)};
 $("btnStudioName").onclick=function(){
   var name=(pendingStudioName||$("studioName").value).trim().slice(0,32);
