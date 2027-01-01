@@ -123,6 +123,11 @@ details.fold[open]>summary::before{content:"▾"}
 .item b{font-size:16px}.item p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.35}
 .owned{display:inline-block;margin-left:7px;color:var(--gold);font-weight:800}
 .buy{min-width:112px}
+.buy-qty{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.buy-qty>span{font-weight:800;font-size:14px;white-space:nowrap}
+.buy-qty-btns{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.buy-qty-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:11px;padding:8px 4px;font-weight:800;min-height:44px}
+.buy-qty-btn.sel{background:var(--gold);color:#241a03;border-color:var(--gold2)}
 .catalog{display:grid;gap:9px}
 .game{display:grid;grid-template-columns:1fr auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
 .game b{display:block}.game span{color:var(--muted);font-size:13px}
@@ -323,6 +328,15 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
       </div>
       <aside class="shop-col" aria-label="Shop: hire help, upgrades, office and decor">
+    <div class="card buy-qty" role="group" aria-label="Buy amount for hires and upgrades">
+        <span>Buy</span>
+        <div class="buy-qty-btns">
+          <button type="button" class="buy-qty-btn sel" data-buyqty="1" aria-pressed="true">1x</button>
+          <button type="button" class="buy-qty-btn" data-buyqty="10" aria-pressed="false">10x</button>
+          <button type="button" class="buy-qty-btn" data-buyqty="100" aria-pressed="false">100x</button>
+          <button type="button" class="buy-qty-btn" data-buyqty="max" aria-pressed="false">Max</button>
+        </div>
+      </div>
     <section class="card">
         <h2>Hire help</h2>
         <p class="sub">They work automatically. Salaries come out every second.</p>
@@ -616,6 +630,38 @@ function polishCost(){return Math.ceil(20*Math.pow(1.28,S.games)*(1+S.project.qu
 function marketCost(){return Math.ceil(28*Math.pow(1.28,S.games)*(1+S.project.hype/40))}
 function teamCost(t){return Math.ceil(t.base*Math.pow(t.growth,S.team[t.id]))}
 function upCost(u){return Math.ceil(u.base*Math.pow(u.growth,S.upgrades[u.id]))}
+var buyQty=1;
+function bulkCost(base,growth,owned,qty){
+  var total=0;
+  for(var i=0;i<qty;i++)total+=Math.ceil(base*Math.pow(growth,owned+i));
+  return total;
+}
+function maxAffordable(base,growth,owned){
+  var qty=0,total=0;
+  while(qty<10000){
+    var next=Math.ceil(base*Math.pow(growth,owned+qty));
+    if(!isFinite(next)||total+next>S.coins)break;
+    total+=next;qty++;
+  }
+  return qty;
+}
+function buyPlan(base,growth,owned){
+  var qty=buyQty==="max"?maxAffordable(base,growth,owned):buyQty;
+  var cost=qty>0?bulkCost(base,growth,owned,qty):Math.ceil(base*Math.pow(growth,owned));
+  return{qty:qty,cost:cost,afford:qty>0&&S.coins>=cost};
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-buyqty]"),function(b){
+  b.onclick=function(){
+    var v=b.getAttribute("data-buyqty");
+    buyQty=v==="max"?"max":+v;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-buyqty]"),function(x){
+      var on=x===b;
+      x.classList.toggle("sel",on);
+      x.setAttribute("aria-pressed",on?"true":"false");
+    });
+    sfx("pop");render();
+  };
+});
 var PRESTIGE_DIV=6000;
 function prestigeGain(){return Math.floor(Math.sqrt(S.runCoins/PRESTIGE_DIV))}
 function fmtRate(n){
@@ -1167,10 +1213,18 @@ function buildShops(){
     return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>'+d.desc+'</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
   }).join("");
   TEAM.forEach(function(t){$("buy-"+t.id).onclick=function(){
-    var c=teamCost(t);if(S.coins<c)return;S.coins-=c;S.team[t.id]++;toast(t.name+" hired!");sfx("buy");render();autosave(true);
+    var plan=buyPlan(t.base,t.growth,S.team[t.id]);
+    if(!plan.afford)return;
+    S.coins-=plan.cost;S.team[t.id]+=plan.qty;
+    toast(plan.qty>1?t.name+" x"+plan.qty+" hired!":t.name+" hired!");
+    sfx("buy");render();autosave(true);
   }});
   UPGRADES.forEach(function(u){$("buyu-"+u.id).onclick=function(){
-    var c=upCost(u);if(S.coins<c)return;S.coins-=c;S.upgrades[u.id]++;toast(u.name+" → Lv "+S.upgrades[u.id]);sfx("buy");render();autosave(true);
+    var plan=buyPlan(u.base,u.growth,S.upgrades[u.id]);
+    if(!plan.afford)return;
+    S.coins-=plan.cost;S.upgrades[u.id]+=plan.qty;
+    toast(u.name+" → Lv "+S.upgrades[u.id]+(plan.qty>1?" (x"+plan.qty+")":""));
+    sfx("buy");render();autosave(true);
   }});
   DECOR.forEach(function(d){$("buyd-"+d.id).onclick=function(){
     if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=true;
@@ -1365,12 +1419,20 @@ function render(){
   refreshEventChoices();
   TEAM.forEach(function(t){
     $("own-"+t.id).textContent=S.team[t.id]?"× "+S.team[t.id]:"";
-    var b=$("buy-"+t.id);b.textContent="Hire · "+fmt(teamCost(t));b.disabled=S.coins<teamCost(t);
+    var b=$("buy-"+t.id),plan=buyPlan(t.base,t.growth,S.team[t.id]);
+    b.textContent="Hire x"+plan.qty+" · "+fmt(plan.cost);
+    b.disabled=!plan.afford;
+    b.title=plan.qty>0?"Hire "+plan.qty+" "+t.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins to hire a "+t.name;
+    b.setAttribute("aria-label",b.title);
     b.closest(".item").classList.toggle("owned-item",S.team[t.id]>0);
   });
   UPGRADES.forEach(function(u){
     $("ownu-"+u.id).textContent=S.upgrades[u.id]?"Lv "+S.upgrades[u.id]:"";
-    var b=$("buyu-"+u.id);b.textContent="Upgrade · "+fmt(upCost(u));b.disabled=S.coins<upCost(u);
+    var b=$("buyu-"+u.id),plan=buyPlan(u.base,u.growth,S.upgrades[u.id]);
+    b.textContent="Upgrade x"+plan.qty+" · "+fmt(plan.cost);
+    b.disabled=!plan.afford;
+    b.title=plan.qty>0?"Buy "+plan.qty+" level"+(plan.qty>1?"s":"")+" of "+u.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins for the next "+u.name+" level";
+    b.setAttribute("aria-label",b.title);
     b.closest(".item").classList.toggle("owned-item",S.upgrades[u.id]>0);
   });
   DECOR.forEach(function(d){
