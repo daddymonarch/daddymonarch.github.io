@@ -1,6 +1,6 @@
 // App shell only. API + Google sign-in always go to the network; messages are never cached.
-const CACHE = "crownplay-mobile-v1";
-const SHELL = ["./", "index.html", "style.css", "app.js", "logic.js", "manifest.webmanifest",
+const CACHE = "crownplay-mobile-v3";
+const SHELL = ["./", "index.html", "style.css", "app.js", "logic.js", "crypto.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

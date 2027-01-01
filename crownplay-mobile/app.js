@@ -1,15 +1,31 @@
 import { ensureDeviceKey, encryptMessage, decryptMessage } from "./crypto.js";
 import { API_BASE, GOOGLE_CLIENT_ID, STRINGS, decodeJwt, tokenFresh, sortFriends,
-  threadsMap, totalUnread, initials, fmtTime, preview, inviteTokenFromUrl, MOBILE_URL } from "./logic.js";
+  threadsMap, totalUnread, initials, fmtTime, preview, inviteTokenFromUrl, MOBILE_URL,
+  sortGroups, totalGroupUnread, eligibleToAdd, groupMemberNames } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let lang = localStorage.getItem("cp-lang") || (navigator.language?.startsWith("es") ? "es" : "en");
 const t = () => STRINGS[lang];
-let token = localStorage.getItem("cp-token") || "";
+// Persistent CrownPlay session (90-day, rotating) — Google token used once to mint it.
+let sess = JSON.parse(localStorage.getItem("cp-session") || "null");
+let token = sess?.sessionToken || "";
+function saveSession(s){ sess=s; token=s?.sessionToken||"";
+  if(s) localStorage.setItem("cp-session",JSON.stringify(s)); else localStorage.removeItem("cp-session");
+  localStorage.removeItem("cp-token"); }
+async function exchangeSession(googleToken){
+  const r=await fetch(API_BASE+"/auth/session",{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${googleToken}`},body:JSON.stringify({device:"phone"})});
+  const d=await r.json().catch(()=>({})); if(!r.ok||!d.sessionToken) throw new Error(d.error||"Sign-in failed.");
+  saveSession(d); }
+async function rotateSession(){ if(!sess) return false;
+  try{ const r=await fetch(API_BASE+"/auth/refresh",{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${token}`},body:"{}"});
+    const d=await r.json().catch(()=>({})); if(r.ok&&d.sessionToken){ saveSession(d); return true; } }catch{}
+  return false; }
 let me = null, friends = [], threads = [], privacy = null;
+let groups = [], groupsError = false;
 let current = null; // friend in open chat
+let currentGroup = null; // group in open group chat
 let deviceKey = null, friendKeys = [], myKeys = [], keyWarning = "";
 const keyStorage = { get: async () => JSON.parse(localStorage.getItem("cp-device-key") || "null"),
   set: async (o) => localStorage.setItem("cp-device-key", JSON.stringify(o)) };
@@ -19,15 +35,16 @@ async function setupEncryption() {
 }
 let timers = [];
 
-function sessionClaims() { const c = decodeJwt(token); return tokenFresh(c) ? c : null; }
+function sessionClaims() { return sess && Date.parse(sess.expiresAt) > Date.now() ? sess : null; }
 function show(view) {
-  for (const v of ["signin", "friends", "chat"]) $(`#${v}-view`).hidden = v !== view;
+  for (const v of ["signin", "friends", "chat", "group"]) $(`#${v}-view`).hidden = v !== view;
 }
 async function api(path, opts = {}) {
   const r = await fetch(API_BASE + path, { ...opts,
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: opts.body ? JSON.stringify(opts.body) : undefined });
   const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && !opts._retried && await rotateSession()) return api(path,{...opts,_retried:true});
   if (r.status === 401) { signOut(t().sessionExpired); throw new Error(t().sessionExpired); }
   if (!r.ok) throw new Error(data.error || `CrownPlay server ${r.status}`);
   return data;
@@ -59,26 +76,36 @@ function applyLang() {
   $("#share-invite").textContent = t().shareInvite;
   $("#redeem-input").placeholder = t().pasteInvite;
   $("#redeem-btn").textContent = t().redeem;
+  $("#groups-heading").textContent = t().groups;
+  $("#create-group-label").textContent = t().createGroup;
+  $("#group-name").placeholder = t().groupName;
+  $("#pick-friends-label").textContent = t().pickFriends;
+  $("#create-group-btn").textContent = t().createGroup;
+  $("#group-draft").placeholder = t().message;
+  $("#group-send-btn").textContent = t().send;
+  $("#group-leave-btn").textContent = t().leaveGroup;
+  $("#group-encryption").textContent = "⚠ " + t().groupNotEncrypted;
   if (me) renderFriends();
+  if (currentGroup) renderGroupHead();
 }
 $("#lang-btn").onclick = () => { lang = lang === "es" ? "en" : "es"; localStorage.setItem("cp-lang", lang); applyLang(); };
 
-// ---- Google sign-in (GIS). Token lasts ~1h; re-sign-in after expiry. ----
+// ---- Google sign-in (GIS) once -> 90-day CrownPlay session, rotated before expiry. ----
 function initGoogle() {
   if (!window.google?.accounts?.id) { setTimeout(initGoogle, 300); return; }
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, auto_select: true,
-    callback: (resp) => {
+    callback: async (resp) => {
       if (!resp.credential) return;
-      token = resp.credential; localStorage.setItem("cp-token", token);
-      $("#signin-error").textContent = ""; start();
+      try { await exchangeSession(resp.credential); $("#signin-error").textContent = ""; start(); }
+      catch(e){ $("#signin-error").textContent = e.message; }
     } });
   google.accounts.id.renderButton($("#google-btn"),
     { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", width: 280 });
   if (!sessionClaims()) google.accounts.id.prompt();
 }
 function signOut(msg = "") {
-  token = ""; me = null; current = null;
-  localStorage.removeItem("cp-token");
+  if (token) fetch(API_BASE+"/auth/logout",{method:"POST",headers:{authorization:`Bearer ${token}`}}).catch(()=>{});
+  saveSession(null); me = null; current = null; currentGroup = null; groups = [];
   timers.forEach(clearInterval); timers = [];
   window.google?.accounts?.id?.disableAutoSelect();
   $("#signin-error").textContent = msg;
@@ -88,13 +115,16 @@ $("#signout-btn").onclick = () => signOut();
 
 // ---- Friends ----
 async function refresh() {
-  const [fr, th] = await Promise.all([api("/friends"), api("/messages/threads").catch(() => ({ threads: [] }))]);
+  const [fr, th, gr] = await Promise.all([api("/friends"), api("/messages/threads").catch(() => ({ threads: [] })),
+    api("/groups").then(d => ({ groups: d.groups || [], error: false })).catch(() => ({ groups: null, error: true }))]);
   me = fr.me; friends = fr.friends || []; privacy = fr.privacy; threads = th.threads || [];
-  const unread = totalUnread(threads);
+  if (gr.groups) { groups = gr.groups; groupsError = false; } else groupsError = true;
+  const unread = totalUnread(threads) + totalGroupUnread(groups);
   $("#unread-badge").hidden = !unread;
   $("#unread-badge").textContent = unread > 99 ? "99+" : String(unread);
   if (navigator.setAppBadge) (unread ? navigator.setAppBadge(unread) : navigator.clearAppBadge?.()).catch?.(() => {});
   if (current) { const f = friends.find(x => x.sub === current.sub); if (f) { current = f; renderChatHead(); } }
+  if (currentGroup) { const g = groups.find(x => x.id === currentGroup.id); if (g) { currentGroup = g; renderGroupHead(); } }
   renderFriends();
 }
 function avatar(f) {
@@ -140,6 +170,30 @@ function renderFriends() {
   }).join("") : `<div class="card sub">${t().noFriends}</div>`;
   document.querySelectorAll("#friends-list .friend-row").forEach(b =>
     b.onclick = () => openChat(friends.find(f => f.sub === b.dataset.sub)));
+  renderGroups();
+}
+function renderGroups() {
+  const list = sortGroups(groups);
+  $("#groups-list").innerHTML = groupsError && !list.length
+    ? `<div class="card sub">${t().groupsUnavailable}</div>`
+    : list.length ? list.map(g => {
+      const senderName = g.last ? (g.members.find(m => m.sub === g.last.sender)?.name || "") : "";
+      const lastText = g.last ? preview((g.last.sender === me.sub ? t().you : senderName) + ": " + g.last.body) : "";
+      return `<button class="friend-row card" data-group="${esc(g.id)}">
+        <span class="avatar">${esc(initials(g.name))}</span>
+        <div class="grow"><strong>${esc(g.name)}</strong>
+        <div class="sub">${g.members.length} ${t().members}${lastText ? " · " + esc(lastText) : ""}</div></div>
+        ${g.last ? `<span class="sub time">${esc(fmtTime(g.last.createdAt, Date.now(), lang))}</span>` : ""}
+        ${g.unread ? `<span class="badge">${g.unread}</span>` : ""}</button>`;
+    }).join("") : `<div class="card sub">${t().noGroups}</div>`;
+  document.querySelectorAll("#groups-list [data-group]").forEach(b =>
+    b.onclick = () => openGroup(groups.find(g => g.id === b.dataset.group)));
+  const accepted = friends.filter(f => f.status === "accepted");
+  const checked = new Set([...document.querySelectorAll("#group-pick input:checked")].map(i => i.value));
+  $("#group-pick").innerHTML = accepted.length ? accepted.map(f => `
+    <label class="pick-row"><input type="checkbox" value="${esc(f.sub)}"${checked.has(f.sub) ? " checked" : ""}>
+    ${avatar(f)}<span class="grow"><strong>${esc(f.name)}${f.pro ? " 👑" : ""}</strong></span></label>`).join("")
+    : `<p class="sub">${t().needFriendFirst}</p>`;
 }
 $("#search").oninput = renderFriends;
 async function friendAction(sub, action) {
@@ -239,7 +293,7 @@ async function loadMessages(scroll = true) {
 }
 async function openChat(friend) {
   if (!friend) return;
-  current = friend; friendKeys = []; myKeys = []; keyWarning = ""; renderChatHead(); show("chat");
+  current = friend; currentGroup = null; friendKeys = []; myKeys = []; keyWarning = ""; renderChatHead(); show("chat");
   try {
     const [fk, mk] = await Promise.all([api(`/keys/${encodeURIComponent(friend.sub)}`),
       api(`/keys/${encodeURIComponent(me.sub)}`)]);
@@ -272,6 +326,87 @@ $("#send-form").onsubmit = async (e) => {
   catch (err) { $("#chat-error").textContent = err.message; $("#draft").value = text; }
 };
 
+// ---- Group chat (same groups as desktop; NOT end-to-end encrypted) ----
+$("#create-group-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $("#group-name").value.trim(); if (!name) return;
+  const members = [...document.querySelectorAll("#group-pick input:checked")].map(i => i.value);
+  try {
+    const r = await api("/groups", { method: "POST", body: { name, members } });
+    $("#group-name").value = ""; $("#group-status").textContent = "";
+    await refresh();
+    openGroup(groups.find(g => g.id === r.group.id) || r.group);
+  } catch (err) { $("#group-status").textContent = err.message; }
+};
+function renderGroupHead() {
+  if (!currentGroup) return;
+  $("#group-name-head").textContent = currentGroup.name;
+  $("#group-members").textContent = `${currentGroup.members.length} ${t().members} · ${groupMemberNames(currentGroup, me?.sub, t().you)}`;
+  $("#group-encryption").textContent = "⚠ " + t().groupNotEncrypted;
+  const isOwner = currentGroup.ownerSub === me?.sub;
+  $("#group-leave-btn").hidden = isOwner;
+  $("#group-member-list").innerHTML = currentGroup.members.map(m => `
+    <div class="member-row">${avatar(m)}<div class="grow"><strong>${esc(m.sub === me?.sub ? t().you : m.name)}${m.pro ? " 👑" : ""}</strong>
+    <div class="sub">${m.role === "owner" ? t().owner : ""}</div></div>
+    ${isOwner && m.sub !== me?.sub ? `<button class="ghost remove-member" data-sub="${esc(m.sub)}" type="button">${t().remove}</button>` : ""}</div>`).join("");
+  document.querySelectorAll(".remove-member").forEach(b => b.onclick = async () => {
+    try { await api(`/groups/${encodeURIComponent(currentGroup.id)}/members/${encodeURIComponent(b.dataset.sub)}`, { method: "DELETE" });
+      await refresh(); } catch (err) { $("#group-error").textContent = err.message; }
+  });
+  if (!isOwner) { $("#group-add").innerHTML = `<p class="sub">${t().ownerOnlyAdd}</p>`; return; }
+  const eligible = eligibleToAdd(friends, currentGroup);
+  $("#group-add").innerHTML = eligible.length ? `
+    <label for="group-add-select">${t().pickFriends}</label>
+    <div class="row"><select id="group-add-select">${eligible.map(f =>
+      `<option value="${esc(f.sub)}">${esc(f.name)}</option>`).join("")}</select>
+    <button id="group-add-btn" type="button">${t().addToGroup}</button></div>`
+    : `<p class="sub">${t().noOneToAdd}</p>`;
+  const addBtn = $("#group-add-btn");
+  if (addBtn) addBtn.onclick = async () => {
+    try { await api(`/groups/${encodeURIComponent(currentGroup.id)}/members`,
+      { method: "POST", body: { sub: $("#group-add-select").value } });
+      await refresh(); } catch (err) { $("#group-error").textContent = err.message; }
+  };
+}
+async function loadGroupMessages(scroll = true) {
+  if (!currentGroup) return;
+  const d = await api(`/groups/${encodeURIComponent(currentGroup.id)}/messages?limit=100`);
+  if (d.group) { currentGroup = d.group; renderGroupHead(); }
+  const box = $("#group-msgs");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  const messages = d.messages || [];
+  box.innerHTML = messages.length ? messages.map(m => `
+    <div class="msg ${m.fromMe ? "me" : "them"}">${m.fromMe ? "" : `<span class="sender">${esc(m.name || "Player")}</span>`}${esc(m.body)}
+    <span class="msg-time">${t().notEncrypted} · ${esc(fmtTime(m.createdAt, Date.now(), lang))}</span></div>`).join("")
+    : `<p class="sub center">${t().noMessages}</p>`;
+  if (scroll || nearBottom) box.scrollTop = box.scrollHeight;
+}
+async function openGroup(group) {
+  if (!group) return;
+  currentGroup = group; current = null; renderGroupHead(); show("group");
+  $("#group-error").textContent = "";
+  try { await loadGroupMessages(); refresh().catch(() => {}); }
+  catch (e) { $("#group-error").textContent = e.message; }
+  $("#group-draft").focus();
+}
+$("#group-back-btn").onclick = () => { currentGroup = null; show("friends"); refresh().catch(() => {}); };
+$("#group-send-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("#group-draft").value.trim(); if (!text || !currentGroup) return;
+  $("#group-draft").value = "";
+  try {
+    await api(`/groups/${encodeURIComponent(currentGroup.id)}/messages`, { method: "POST", body: { body: text } });
+    await loadGroupMessages();
+  } catch (err) { $("#group-error").textContent = err.message; $("#group-draft").value = text; }
+};
+$("#group-leave-btn").onclick = async () => {
+  if (!currentGroup || !me) return;
+  try {
+    await api(`/groups/${encodeURIComponent(currentGroup.id)}/members/${encodeURIComponent(me.sub)}`, { method: "DELETE" });
+    currentGroup = null; show("friends"); await refresh();
+  } catch (err) { $("#group-error").textContent = err.message; }
+};
+
 // ---- Install prompt ----
 let installEvent = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -282,6 +417,7 @@ $("#install-btn").onclick = async () => { if (installEvent) { installEvent.promp
 // ---- Boot ----
 async function start() {
   if (!sessionClaims()) { show("signin"); return; }
+  if (Date.parse(sess.expiresAt) - Date.now() < 45*86400_000) rotateSession();
   show("friends");
   $("#friends-list").innerHTML = `<div class="card sub">${t().loading}</div>`;
   try { await refresh(); setupEncryption().catch(() => {});
@@ -294,7 +430,8 @@ async function start() {
   timers = [
     setInterval(heartbeat, 45_000),
     setInterval(() => { if (!document.hidden && sessionClaims()) refresh().catch(() => {}); }, 20_000),
-    setInterval(() => { if (!document.hidden && current) loadMessages(false).catch(() => {}); }, 5_000),
+    setInterval(() => { if (!document.hidden && current) loadMessages(false).catch(() => {});
+      if (!document.hidden && currentGroup) loadGroupMessages(false).catch(() => {}); }, 5_000),
   ];
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && sessionClaims()) { heartbeat(); refresh().catch(() => {}); } });

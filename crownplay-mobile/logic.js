@@ -29,6 +29,24 @@ export function threadsMap(threads) {
 export function totalUnread(threads) {
   return (threads || []).reduce((n, t) => n + (t.unread || 0), 0);
 }
+/** Groups: unread first, then most recent message, then name. Same groups as desktop. */
+export function sortGroups(groups) {
+  return [...(groups || [])].sort((a, b) =>
+    ((b.unread || 0) - (a.unread || 0))
+    || String(b.last?.createdAt || b.createdAt || "").localeCompare(String(a.last?.createdAt || a.createdAt || ""))
+    || String(a.name || "").localeCompare(String(b.name || "")));
+}
+export function totalGroupUnread(groups) {
+  return (groups || []).reduce((n, g) => n + (g.unread || 0), 0);
+}
+/** Accepted friends the owner can still add (server: owner-only, owner's friends only). */
+export function eligibleToAdd(friends, group) {
+  const inGroup = new Set((group?.members || []).map(m => m.sub));
+  return (friends || []).filter(f => f.status === "accepted" && !inGroup.has(f.sub));
+}
+export function groupMemberNames(group, meSub, youLabel = "You") {
+  return (group?.members || []).map(m => m.sub === meSub ? youLabel : (m.name || "Player")).join(", ");
+}
 export function initials(name) {
   const parts = String(name || "Player").trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || "P") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
@@ -61,7 +79,12 @@ export const STRINGS = {
     noPlayers: "No players match. Check the spelling, or use their friend code.",
     inviteLink: "Invite link", shareInvite: "Share invite link", inviteHint: "Anyone with the link becomes your friend. Expires in 7 days.",
     pasteInvite: "Paste an invite link", redeem: "Use invite", inviteAccepted: "You're friends now.",
-    searching: "Searching…", encrypted: "Encrypted", notEncrypted: "not encrypted", cantDecrypt: "Encrypted for another device — open it there.", keyChanged: "⚠ This friend's device keys changed. If they didn't get a new device, be careful." },
+    searching: "Searching…", encrypted: "Encrypted", notEncrypted: "not encrypted", cantDecrypt: "Encrypted for another device — open it there.", keyChanged: "⚠ This friend's device keys changed. If they didn't get a new device, be careful.",
+    groups: "Groups", noGroups: "No groups yet. Create one below.", createGroup: "Create group", groupName: "Group name",
+    pickFriends: "Add friends", members: "members", addToGroup: "Add", leaveGroup: "Leave group", remove: "Remove",
+    owner: "owner", ownerOnlyAdd: "Only the group owner can add people.", groupNotEncrypted: "Group chat is not end-to-end encrypted.",
+    groupsUnavailable: "Groups couldn't load. Try again in a bit.", noOneToAdd: "All your friends are already in this group.",
+    needFriendFirst: "Add a friend first — groups are made of your friends." },
   es: { friends: "Amigos", online: "En línea", offline: "Desconectado", signIn: "Inicia sesión con Google — la misma cuenta que CrownPlay en PC.",
     noFriends: "Aún no tienes amigos. Agrega uno con su código.", addFriend: "Agregar amigo", friendCode: "Código de amigo",
     yourCode: "Tu código de amigo", copy: "Copiar", copied: "Copiado", requests: "Solicitudes", wants: "quiere ser tu amigo",
@@ -75,7 +98,12 @@ export const STRINGS = {
     noPlayers: "Ningún jugador coincide. Revisa el nombre o usa su código.",
     inviteLink: "Enlace de invitación", shareInvite: "Compartir enlace", inviteHint: "Quien tenga el enlace será tu amigo. Vence en 7 días.",
     pasteInvite: "Pega un enlace de invitación", redeem: "Usar invitación", inviteAccepted: "Ya son amigos.",
-    searching: "Buscando…", encrypted: "Cifrado", notEncrypted: "sin cifrar", cantDecrypt: "Cifrado para otro dispositivo: ábrelo ahí.", keyChanged: "⚠ Las claves de este amigo cambiaron. Si no tiene un dispositivo nuevo, ten cuidado." },
+    searching: "Buscando…", encrypted: "Cifrado", notEncrypted: "sin cifrar", cantDecrypt: "Cifrado para otro dispositivo: ábrelo ahí.", keyChanged: "⚠ Las claves de este amigo cambiaron. Si no tiene un dispositivo nuevo, ten cuidado.",
+    groups: "Grupos", noGroups: "Aún no tienes grupos. Crea uno abajo.", createGroup: "Crear grupo", groupName: "Nombre del grupo",
+    pickFriends: "Agregar amigos", members: "miembros", addToGroup: "Agregar", leaveGroup: "Salir del grupo", remove: "Quitar",
+    owner: "dueño", ownerOnlyAdd: "Solo el dueño del grupo puede agregar personas.", groupNotEncrypted: "El chat de grupo no tiene cifrado de extremo a extremo.",
+    groupsUnavailable: "No se pudieron cargar los grupos. Inténtalo en un rato.", noOneToAdd: "Todos tus amigos ya están en este grupo.",
+    needFriendFirst: "Agrega un amigo primero: los grupos se forman con tus amigos." },
 };
 
 export function inviteTokenFromUrl(raw) {

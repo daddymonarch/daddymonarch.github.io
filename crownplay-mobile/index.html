@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta name="robots" content="noindex, nofollow">
+<head><meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
@@ -18,7 +17,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<header id="topbar">
+<header id="topbar"><meta name="robots" content="noindex, nofollow">
   <img src="icons/icon-192.png" alt="" width="34" height="34">
   <div class="brand"><strong>CrownPlay</strong><span id="subtitle">Friends &amp; Chat</span></div>
   <span id="unread-badge" class="badge" hidden></span>
@@ -41,6 +40,18 @@
     <div id="requests"></div>
     <input id="search" type="search" autocomplete="off">
     <div id="friends-list"></div>
+    <h2 id="groups-heading"></h2>
+    <div id="groups-list"></div>
+    <div class="card">
+      <form id="create-group-form">
+        <label id="create-group-label" for="group-name"></label>
+        <input id="group-name" autocomplete="off" maxlength="60">
+        <label id="pick-friends-label"></label>
+        <div id="group-pick"></div>
+        <div class="row"><button id="create-group-btn" type="submit"></button></div>
+      </form>
+      <p id="group-status" class="sub" role="status"></p>
+    </div>
     <div class="card">
       <label id="search-players-label" for="search-players"></label>
       <input id="search-players" type="search" autocomplete="off">
@@ -83,6 +94,26 @@
       <button id="send-btn" type="submit"></button>
     </form>
     <p id="chat-error" class="err" role="alert"></p>
+  </section>
+
+  <section id="group-view" hidden>
+    <div class="chat-head">
+      <button id="group-back-btn" class="ghost" type="button">←</button>
+      <strong id="group-name-head"></strong>
+    </div>
+    <p id="group-members" class="sub"></p>
+    <p id="group-encryption" class="sub"></p>
+    <div id="group-msgs" aria-live="polite"></div>
+    <form id="group-send-form">
+      <input id="group-draft" autocomplete="off" maxlength="2000">
+      <button id="group-send-btn" type="submit"></button>
+    </form>
+    <p id="group-error" class="err" role="alert"></p>
+    <div class="card">
+      <div id="group-member-list"></div>
+      <div id="group-add"></div>
+      <div class="row"><button id="group-leave-btn" class="ghost" type="button"></button></div>
+    </div>
   </section>
 </main>
 <script type="module" src="app.js"></script>
