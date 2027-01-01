@@ -381,7 +381,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Prestige</h2>
-        <p class="sub">Restart for Shards, earned from <b>lifetime coins</b> — repeating the same run won't farm more. Each <b>unspent</b> Shard gives <b>+8% to everything</b>. Awards and Shard Shop perks stay. Office resets to the garage.</p>
+        <p class="sub">Restart for Shards, earned from <b>lifetime (all-time) coins</b> — repeating a run doesn't re-earn Shards you've already earned. Each <b>unspent</b> Shard gives <b>+8% code &amp; sales</b>. Awards and Shard Shop perks stay. Office resets to the garage.</p>
         <div class="notice" id="prestigeInfo">Earn more to unlock prestige.</div>
         <button class="btn purpleb" id="btnPrestige" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Prestige</button>
       </section>
@@ -471,10 +471,10 @@ var TEAM=[
  {id:"qa",name:"QA Tester",desc:"Fixes bugs on their own",base:950,growth:1.22,salary:0.55},
  {id:"marketer",name:"Marketer",desc:"Slowly builds hype while you build",base:1600,growth:1.22,salary:0.90},
  {id:"designer",name:"Game Designer",desc:"+18 code every second, raises quality",base:5200,growth:1.23,salary:2.6},
- {id:"producer",name:"Producer",desc:"+75 code every second, team works 10% faster",base:32000,growth:1.24,salary:14},
+ {id:"producer",name:"Producer",desc:"+50 code every second, team works 2% faster each (max +50% from Producers)",base:32000,growth:1.24,salary:14},
  {id:"studio",name:"Whole Studio Wing",desc:"+450 code every second, raises quality and hype",base:260000,growth:1.26,salary:110},
  {id:"division",name:"Global Division",desc:"+2,400 code every second, raises quality and hype, fixes bugs",base:3200000,growth:1.27,salary:1300},
- {id:"empire",name:"Crown Empire",desc:"+14,000 code every second, team works 15% faster, raises quality and hype, fixes bugs",base:42000000,growth:1.28,salary:16000}
+ {id:"empire",name:"Crown Empire",desc:"+14,000 code every second, team works 15% faster each (max +50% from Crown Empires), raises quality and hype, fixes bugs",base:42000000,growth:1.28,salary:16000}
 ];
 var UPGRADES=[
  {id:"keyboard",name:"Better Keyboards",desc:"+1 code per tap, each level",base:75,growth:1.75},
@@ -634,8 +634,9 @@ function rent(){return OFFICES[S.office].rent||0}
 function upkeep(){return payroll()+rent()}
 function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
 function autoCode(){
-  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*75+S.team.studio*450+(S.team.division||0)*2400+(S.team.empire||0)*14000;
-  return base*(1+S.team.producer*0.10+(S.team.empire||0)*0.15)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
+  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*50+S.team.studio*450+(S.team.division||0)*2400+(S.team.empire||0)*14000;
+  var speedBonus=Math.min(0.50,S.team.producer*0.02)+Math.min(0.50,(S.team.empire||0)*0.15);
+  return base*(1+speedBonus)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
 }
 function salesDecay(g){return Math.max(0.2,Math.pow(0.5,(g.age||0)/900))}
 function effectiveIncome(g){return g.income*salesDecay(g)}
@@ -1549,10 +1550,10 @@ function render(){
   var pg=prestigeGain(),needNext=nextShardNeed();
   var keepBits="Awards and Shard Shop perks stay. Office resets to the garage"+(S.shardPerks.decorVault?" (your decor stays, thanks to Decor Vault)":", decor clears")+".";
   $("prestigeInfo").innerHTML=pg>=1
-    ?"Prestige now for <b>"+fmt(pg)+" Shards</b>. Shards come from lifetime coins ("+fmt(S.lifetimeCoins)+" so far); the Shard after those needs <b>"+fmt(needNext)+" more lifetime coins</b>. "+keepBits
+    ?"Prestige now for <b>"+fmt(pg)+" Shards</b>. Shards come from lifetime (all-time) coins ("+fmt(S.lifetimeCoins)+" so far) — repeating a run doesn't re-earn Shards; the Shard after those needs <b>"+fmt(needNext)+" more lifetime coins</b>. Each unspent Shard gives +8% code &amp; sales. "+keepBits
     :(S.prestiges>=1||S.shards>0||S.shardsSpent>0
-      ?"No new Shards yet — earn <b>"+fmt(needNext)+" more lifetime coins</b> for your next Shard. Your "+fmt(S.shards)+" Shards stay yours, and Shards you spend in the Shard Shop can't be re-earned. You can still prestige to restart the run. "+keepBits
-      :"Earn <b>"+fmt(needNext)+" more lifetime coins</b> to unlock your first Shard. "+keepBits);
+      ?"No new Shards yet — earn <b>"+fmt(needNext)+" more lifetime (all-time) coins</b> for your next Shard; repeating a run doesn't re-earn Shards. Your "+fmt(S.shards)+" Shards stay yours (+8% code &amp; sales each while unspent), and Shards you spend in the Shard Shop can't be re-earned. You can still prestige to restart the run. "+keepBits
+      :"Earn <b>"+fmt(needNext)+" more lifetime (all-time) coins</b> to unlock your first Shard. Each unspent Shard gives +8% code &amp; sales. "+keepBits);
   $("btnPrestige").disabled=pg<1&&S.prestiges<1;
   if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":(S.prestiges>=1?"Prestige (0 new Shards)":"Prestige locked");
   $("shardBalance").innerHTML="You have <b>"+fmt(S.shards)+" Shards</b> · unspent Shards give <b>×"+fmt(shardMult())+"</b>"+(perkMult()>1?" · perks multiply that by <b>×"+fmt(perkMult())+"</b>":"")+" · effective boost <b>×"+fmt(mult())+"</b>. Spending Shards lowers the ×"+fmt(shardMult())+" — perks are permanent.";
