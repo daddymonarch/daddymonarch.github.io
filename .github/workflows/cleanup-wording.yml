@@ -1,0 +1,58 @@
+name: cleanup-wording
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/cleanup-wording.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cleanup wording artifacts
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          DED='windows-app-development-jacksonville.html'
+          BS=chr(92)
+          for p in sorted(pathlib.Path('.').rglob('*')):
+              if not p.is_file() or '.git' in p.parts or p.suffix.lower() not in ('.html','.txt','.md'): continue
+              if p.name.startswith('google'): continue
+              orig=p.read_text(encoding='utf-8',errors='ignore'); s=orig
+              s=s.replace(BS+'1\n<div style=','<div style=')
+              s=re.sub(r'(?m)^'+BS+BS+r'1\s*$','',s)
+              if p.name==DED:
+                  s=s.replace('How do Jacksonville clients start a project?','How do clients anywhere start a project?')
+                  s=s.replace('Windows app development in Jacksonville, Florida:','Windows app development in Jacksonville and nationwide:')
+              else:
+                  s=s.replace('anywhere, Florida','anywhere')
+                  s=s.replace('by DaddyMonarch in.','by DaddyMonarch.')
+                  s=re.sub(r',\s*Florida\b','',s)
+                  s=re.sub(r'\bin Florida\b','anywhere',s)
+                  s=re.sub(r'\bFlorida\b','nationwide',s)
+                  s=re.sub(r'\bFL\b(?=["<.,;:])','U.S.',s)
+              if s!=orig:
+                  p.write_text(s,encoding='utf-8'); print('CHANGED',p)
+          bad=[]
+          for p in sorted(pathlib.Path('.').rglob('*')):
+              if not p.is_file() or '.git' in p.parts or p.suffix.lower() not in ('.html','.txt','.md','.xml','.webmanifest','.css','.js'): continue
+              for i,line in enumerate(p.read_text(encoding='utf-8',errors='ignore').splitlines(),1):
+                  for w in ('Jacksonville','Florida'):
+                      if w in line:
+                          print('REMAIN',w,p,i,line.strip()[:200])
+                          if p.name not in (DED,'sitemap.xml') and DED not in line: bad.append((w,str(p),i))
+                  if BS+'1' in line and p.suffix=='.html': print('BS1',p,i,line.strip()[:200])
+          assert not bad, bad
+          d=pathlib.Path(DED).read_text(encoding='utf-8')
+          assert 'Serving clients NATIONWIDE' in d and (BS+'1') not in d
+          print('AUDIT OK')
+          PY
+      - name: Commit and push
+        run: |
+          rm .github/workflows/cleanup-wording.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Cleanup nationwide wording artifacts; Florida/Jacksonville only on local SEO page"
+          git push
