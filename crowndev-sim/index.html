@@ -240,6 +240,15 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
   .play-layout{grid-template-columns:1fr}
   .shop-col{position:static;max-height:none;overflow:visible}
 }
+.dev-gate{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dev-gate input{flex:1;min-width:180px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-weight:700;min-height:48px}
+.dev-gate input::placeholder{color:var(--muted);font-weight:600}
+.dev-msg{min-height:20px;margin:8px 0 0;font-weight:750;color:var(--red)}
+.dev-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dev-head b{font-size:17px}
+.dev-label{font-weight:800;margin:14px 0 7px;font-size:13.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.dev-grid .btn{min-height:46px;padding:8px 10px;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -411,6 +420,49 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
           <button class="btn danger" id="btnReset" type="button">Start over</button>
         </div>
         <div class="notice" id="saveStatus">Your game saves automatically in this browser. Grab a save code to move it to another device.</div></details>
+      </section>
+    <section class="card" id="devCard">
+        <h2>Settings</h2>
+        <div id="devGate">
+          <div class="dev-gate">
+            <input id="devCode" type="password" placeholder="Developer code" aria-label="Developer code" autocomplete="off">
+            <button class="btn" id="btnDevUnlock" type="button">Unlock</button>
+          </div>
+          <p class="dev-msg" id="devMsg" role="status" aria-live="polite"></p>
+        </div>
+        <div id="devPanel" hidden>
+          <div class="dev-head"><b>Developer options</b><button class="btn small" id="btnDevLock" type="button">Lock</button></div>
+          <p class="sub" style="margin:6px 0 0">Testing tools. Coins added here don't count toward lifetime coins or Shards. Every change autosaves instantly.</p>
+          <div class="dev-label">Coins</div>
+          <div class="dev-grid">
+            <button class="btn" type="button" data-dev="coins10k">+10K coins</button>
+            <button class="btn" type="button" data-dev="coins1m">+1M coins</button>
+            <button class="btn" type="button" data-dev="coins1b">+1B coins</button>
+          </div>
+          <div class="dev-label">Shards &amp; fans</div>
+          <div class="dev-grid">
+            <button class="btn" type="button" data-dev="shards10">+10 Shards</button>
+            <button class="btn" type="button" data-dev="shards100">+100 Shards</button>
+            <button class="btn" type="button" data-dev="fans10k">+10K fans</button>
+          </div>
+          <div class="dev-label">Unlocks &amp; office</div>
+          <div class="dev-grid">
+            <button class="btn" type="button" data-dev="sizes">Unlock all game sizes</button>
+            <button class="btn" type="button" data-dev="officeMax">Office: max</button>
+            <button class="btn" type="button" data-dev="officeGarage">Office: Garage</button>
+          </div>
+          <div class="dev-label">Current project</div>
+          <div class="dev-grid">
+            <button class="btn" type="button" data-dev="complete">Complete instantly</button>
+            <button class="btn" type="button" data-dev="quality">Max quality</button>
+            <button class="btn" type="button" data-dev="bugs">Clear bugs</button>
+            <button class="btn" type="button" data-dev="hype">Max hype</button>
+          </div>
+          <div class="dev-label">Danger zone</div>
+          <div class="dev-grid">
+            <button class="btn danger" type="button" id="btnDevReset">Reset save</button>
+          </div>
+        </div>
       </section>
   </div>
 <footer style="text-align:center;color:var(--muted);font-size:14px;padding:18px 8px 4px">
@@ -586,7 +638,7 @@ function freshProject(num){
 function defaultState(){
   var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
     team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0],savedAt:Date.now(),
-    sound:true,dayNight:"auto",decorPos:{}};
+    sound:true,dayNight:"auto",decorPos:{},devUnlocked:false};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
   DECOR.forEach(function(d){s.decor[d.id]=false});
   GENRES.forEach(function(g){s.trends[g.id]=+(0.85+Math.random()*0.6).toFixed(2)});
@@ -982,6 +1034,7 @@ function ensureState(){
   GENRES.forEach(function(g){if(typeof S.trends[g.id]!=="number"||!isFinite(S.trends[g.id]))S.trends[g.id]=1});
   if(typeof S.studioName!=="string")S.studioName="";
   if(typeof S.sound!=="boolean")S.sound=true;
+  S.devUnlocked=S.devUnlocked===true;
   if(["auto","day","night"].indexOf(S.dayNight)<0)S.dayNight="auto";
   S.office=Math.max(0,Math.min(OFFICES.length-1,Math.floor(+S.office)||0));
   S.fanTier=Math.max(0,Math.min(FAN_TIERS.length-1,Math.floor(+S.fanTier)||0));
@@ -1484,6 +1537,7 @@ function render(){
   $("btnSound").textContent=S.sound?"🔊 Sound on":"🔇 Sound off";
   $("btnSound").setAttribute("aria-pressed",S.sound?"true":"false");
   $("btnDayNight").textContent="Day / night: "+(S.dayNight==="auto"?"Auto ("+officePhase()+")":S.dayNight==="day"?"Day":"Night");
+  if($("devGate")){$("devGate").hidden=S.devUnlocked===true;$("devPanel").hidden=S.devUnlocked!==true}
   var badge=$("sequelBadge");
   if(p.sequelOf){
     badge.className="sequel-badge show";
@@ -1701,7 +1755,7 @@ $("btnPrestige").onclick=function(){
   var perks=S.shardPerks||{};
   var keep={shards:S.shards+pg,shardsSpent:S.shardsSpent||0,shardPerks:perks,eternalCrowns:S.eternalCrowns||0,
     prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
-    studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight,
+    studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight,devUnlocked:S.devUnlocked===true,
     keepCoins:perks.parachute?Math.floor(Math.max(0,S.coins)*0.10):0,
     keepFans:perks.fanMemory?Math.floor(Math.max(0,S.fans)*0.25):0,
     decor:perks.decorVault?S.decor:null,decorPos:perks.decorVault?S.decorPos:null};
@@ -1709,7 +1763,7 @@ $("btnPrestige").onclick=function(){
   S.shards=keep.shards;S.shardsSpent=keep.shardsSpent;S.shardPerks=keep.shardPerks;S.eternalCrowns=keep.eternalCrowns;
   S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
   S.studioName=keep.studioName;S.awards=keep.awards;
-  S.sound=keep.sound;S.dayNight=keep.dayNight;
+  S.sound=keep.sound;S.dayNight=keep.dayNight;S.devUnlocked=keep.devUnlocked;
   S.coins=(perks.headStart?1000:50)+keep.keepCoins;
   S.fans=keep.keepFans;S.fanTier=fanTierIndex();
   if(perks.loyalTeam){S.team.junior+=3;S.team.artist+=1}
@@ -1857,6 +1911,7 @@ function decodeSave(text){
   UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
   DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
   base.sound=obj.sound!==false;
+  base.devUnlocked=obj.devUnlocked===true;
   base.dayNight=["auto","day","night"].indexOf(obj.dayNight)>-1?obj.dayNight:"auto";
   DECOR.forEach(function(d){
     var pos=obj.decorPos&&obj.decorPos[d.id];
@@ -1942,6 +1997,69 @@ $("btnReset").onclick=function(){
   S=defaultState();$("saveBox").value="";clearAutosave();autosave();clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
   addLog("Fresh start. Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
+};
+
+function devDone(msg){toast(msg);sfx("coin");buildChips();render();autosave(true)}
+$("btnDevUnlock").onclick=function(){
+  if($("devCode").value.trim()==="monarchdev"){
+    S.devUnlocked=true;
+    $("devCode").value="";$("devMsg").textContent="";
+    devDone("Developer options unlocked");
+  }else{
+    $("devMsg").textContent="Wrong code";
+    sfx("error");
+  }
+};
+$("devCode").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("btnDevUnlock").click()}});
+$("btnDevLock").onclick=function(){
+  S.devUnlocked=false;
+  $("devMsg").textContent="";
+  toast("Developer options locked");sfx("pop");
+  render();autosave(true);
+};
+var DEV_ACTIONS={
+  coins10k:function(){S.coins+=10000;return "+10K coins (testing)"},
+  coins1m:function(){S.coins+=1000000;return "+1M coins (testing)"},
+  coins1b:function(){S.coins+=1000000000;return "+1B coins (testing)"},
+  shards10:function(){S.shards+=10;return "+10 Shards (testing)"},
+  shards100:function(){S.shards+=100;return "+100 Shards (testing)"},
+  fans10k:function(){S.fans+=10000;checkFanTier();return "+10K fans (testing)"},
+  sizes:function(){
+    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+    for(var i=0;i<SCOPES.length-1;i++)S.scopeCounts[i]=Math.max(S.scopeCounts[i]||0,SCOPES[i+1].need);
+    return "All game sizes unlocked this run";
+  },
+  officeMax:function(){S.office=OFFICES.length-1;return "Office set to "+OFFICES[S.office].name},
+  officeGarage:function(){S.office=0;return "Office reset to the Garage"},
+  complete:function(){
+    if(!S.project.started)return null;
+    S.project.progress=required();
+    return "“"+S.project.title+"” development complete — ready to launch";
+  },
+  quality:function(){S.project.quality=100;return "Quality maxed at 100"},
+  bugs:function(){S.project.bugs=0;return "Bugs cleared"},
+  hype:function(){S.project.hype=HYPE_MAX;return "Hype maxed at "+HYPE_MAX}
+};
+Array.prototype.forEach.call(document.querySelectorAll("[data-dev]"),function(b){
+  b.onclick=function(){
+    if(S.devUnlocked!==true)return;
+    var fn=DEV_ACTIONS[b.getAttribute("data-dev")];
+    if(!fn)return;
+    var msg=fn();
+    if(msg===null){toast("Start development first, then complete it instantly.");sfx("error");return}
+    devDone(msg);
+  };
+});
+var devResetArmed=false;
+$("btnDevReset").onclick=function(){
+  if(S.devUnlocked!==true)return;
+  if(!devResetArmed){devResetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){devResetArmed=false;$("btnDevReset").textContent="Reset save"},3500);return}
+  devResetArmed=false;this.textContent="Reset save";
+  S=defaultState();S.devUnlocked=true;
+  $("saveBox").value="";clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;
+  addLog("Fresh start (developer reset). Name your studio above to begin.");
+  buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
+  toast("Save reset — developer options stay unlocked");
 };
 
 var SAVE_KEY="crowndev-sim-save-v1",SAVE_BAK="crowndev-sim-save-bak-v1",saveWarned=false;
