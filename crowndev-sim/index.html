@@ -341,7 +341,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <h2>Hire help</h2>
         <p class="sub">They work automatically. Salaries come out every second.</p>
         <div class="notice" id="upkeepInfo" style="margin:0 0 12px">No payroll or rent yet.</div>
-        <div class="shop" id="teamShop"></div><button type="button" class="btn small showmore" data-showmore="teamShop" aria-expanded="false">Show all roles</button>
+        <div class="shop" id="teamShop"></div><button type="button" class="btn small showmore" data-showmore="teamShop" aria-expanded="false">Show all 10 roles</button>
       </section>
     <section class="card">
         <h2>Upgrades</h2>
@@ -351,7 +351,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <h2>Office &amp; decor</h2>
         <p class="sub">Bigger office, faster everything. Decor is draggable in the scene.</p>
         <button class="btn primary" id="btnOffice" type="button" style="width:100%;min-height:54px">Upgrade office</button>
-        <details class="fold"><summary>Office decor</summary><div class="shop" id="decorShop"></div></details>
+        <details class="fold"><summary>Office decor</summary><div class="shop expanded" id="decorShop"></div></details>
       </section>
       </aside>
     </div>
@@ -381,9 +381,15 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Prestige</h2>
-        <p class="sub">Restart for Shards — <b>+8% to everything</b> each, forever. Awards stay. Office resets to the garage.</p>
-        <div class="notice" id="prestigeInfo">Earn more this run to unlock prestige.</div>
+        <p class="sub">Restart for Shards, earned from <b>lifetime coins</b> — repeating the same run won't farm more. Each <b>unspent</b> Shard gives <b>+8% to everything</b>. Awards and Shard Shop perks stay. Office resets to the garage.</p>
+        <div class="notice" id="prestigeInfo">Earn more to unlock prestige.</div>
         <button class="btn purpleb" id="btnPrestige" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Prestige</button>
+      </section>
+    <section class="card">
+        <h2>Shard Shop</h2>
+        <p class="sub">Spend Shards on <b>permanent perks</b> coins can't buy. Tradeoff: spent Shards stop giving their +8% each, so you trade raw multiplier for perks that stay forever, through every prestige.</p>
+        <div class="notice" id="shardBalance" style="margin:0 0 12px"></div>
+        <div class="shop expanded" id="shardShop"></div>
       </section>
     <section class="card">
         <h2>Awards shelf</h2>
@@ -451,12 +457,12 @@ var GENRES=[
  {id:"sandbox",name:"Sandbox",fans:150000,mult:1.9,words:["Infinite","Crown","Worldforge","Realm","Creator","Odyssey"]}
 ];
 var SCOPES=[
- {name:"Small",req:50,reward:1,unlock:0,devCost:8},
- {name:"Medium",req:170,reward:2.6,unlock:1,devCost:25},
- {name:"Large",req:560,reward:6.5,unlock:3,devCost:110},
- {name:"Huge",req:1900,reward:17,unlock:6,devCost:450},
- {name:"AAA",req:6500,reward:45,unlock:10,devCost:2000},
- {name:"Mega",req:23000,reward:130,unlock:16,devCost:7500}
+ {name:"Small",req:50,reward:1,need:0,devCost:8},
+ {name:"Medium",req:170,reward:2.6,need:1,devCost:25},
+ {name:"Large",req:560,reward:6.5,need:2,devCost:110},
+ {name:"Huge",req:1900,reward:17,need:2,devCost:450},
+ {name:"AAA",req:6500,reward:45,need:3,devCost:2000},
+ {name:"Mega",req:23000,reward:130,need:3,devCost:7500}
 ];
 var TEAM=[
  {id:"junior",name:"Junior Dev",desc:"+1 code every second",base:60,growth:1.20,salary:0.04},
@@ -466,7 +472,9 @@ var TEAM=[
  {id:"marketer",name:"Marketer",desc:"Slowly builds hype while you build",base:1600,growth:1.22,salary:0.90},
  {id:"designer",name:"Game Designer",desc:"+18 code every second, raises quality",base:5200,growth:1.23,salary:2.6},
  {id:"producer",name:"Producer",desc:"+75 code every second, team works 10% faster",base:32000,growth:1.24,salary:14},
- {id:"studio",name:"Whole Studio Wing",desc:"+450 code every second, raises quality and hype",base:260000,growth:1.26,salary:110}
+ {id:"studio",name:"Whole Studio Wing",desc:"+450 code every second, raises quality and hype",base:260000,growth:1.26,salary:110},
+ {id:"division",name:"Global Division",desc:"+2,400 code every second, raises quality and hype, fixes bugs",base:3200000,growth:1.27,salary:1300},
+ {id:"empire",name:"Crown Empire",desc:"+14,000 code every second, team works 15% faster, raises quality and hype, fixes bugs",base:42000000,growth:1.28,salary:16000}
 ];
 var UPGRADES=[
  {id:"keyboard",name:"Better Keyboards",desc:"+1 code per tap, each level",base:75,growth:1.75},
@@ -484,7 +492,9 @@ var OFFICES=[
  {name:"Small Office",cost:1500,rent:0.2,wall:"#2a2f52",floor:"#1b1f38",blurb:"Real chairs. A door that closes."},
  {name:"Studio Floor",cost:18000,rent:1.5,wall:"#31376a",floor:"#20244a",blurb:"Neon sign, couch, actual meetings."},
  {name:"Crown HQ",cost:180000,rent:12,wall:"#3a2f63",floor:"#261e4d",blurb:"Skyline views and a trophy shelf."},
- {name:"Crown Tower",cost:1800000,rent:90,wall:"#4a3560",floor:"#2e2148",blurb:"Your name on the building. Gold crown on top."}
+ {name:"Crown Tower",cost:1800000,rent:90,wall:"#4a3560",floor:"#2e2148",blurb:"Your name on the building. Gold crown on top."},
+ {name:"Crown Campus",cost:18000000,rent:700,wall:"#2f4a5e",floor:"#1e3342",blurb:"A whole campus. Cafeteria, arcade, nap pods."},
+ {name:"Crown Spire",cost:180000000,rent:5250,wall:"#5e2f4a",floor:"#3d1e33",blurb:"A spire above the clouds. The crown glows for miles."}
 ];
 var DECOR=[
  {id:"plant",name:"Office Plant",desc:"Slowly raises quality. It believes in you.",cost:350},
@@ -492,8 +502,20 @@ var DECOR=[
  {id:"neon",name:"Neon Crown Sign",desc:"Slowly builds hype while you build.",cost:3000},
  {id:"arcade",name:"Arcade Cabinet",desc:"Win 15% more fans from everything.",cost:9000},
  {id:"server",name:"Server Rack",desc:"Your games earn 12% more.",cost:25000},
- {id:"goldcrown",name:"Solid Gold Crown",desc:"Everything earns 10% more. Pure flex.",cost:120000}
+ {id:"goldcrown",name:"Solid Gold Crown",desc:"Everything earns 10% more. Pure flex.",cost:120000},
+ {id:"hologram",name:"Hologram Playtester",desc:"Slowly raises quality and builds hype. It never sleeps.",cost:1500000},
+ {id:"vault",name:"Fan Vault",desc:"Win 25% more fans from everything.",cost:12000000},
+ {id:"throne",name:"Crown Throne",desc:"Everything earns 20% more. Sit like royalty.",cost:90000000}
 ];
+var SHARD_PERKS=[
+ {id:"headStart",name:"Head Start",desc:"Start every run with 1,000 coins. Also grants 1,000 coins right now.",cost:5},
+ {id:"loyalTeam",name:"Loyal Team",desc:"Start every run with 3 Junior Devs and an Artist already hired. They join right now too.",cost:12},
+ {id:"fanMemory",name:"Fan Memory",desc:"Keep 25% of your fans through prestige — genres stay unlocked way sooner.",cost:35},
+ {id:"parachute",name:"Golden Parachute",desc:"Keep 10% of your coins through prestige, on top of your starting coins.",cost:75},
+ {id:"decorVault",name:"Decor Vault",desc:"Your office decor survives prestige, bonuses and all. The office still resets.",cost:150},
+ {id:"crownLegacy",name:"Crown Legacy",desc:"+50% to everything, forever, on top of your Shard multiplier.",cost:300}
+];
+var ETERNAL_BASE=20,ETERNAL_GROWTH=1.65,ETERNAL_BONUS=0.12;
 var FAN_TIERS=[
  {fans:0,name:"Unknown Studio"},{fans:100,name:"Getting Noticed"},{fans:1000,name:"Indie Darling"},
  {fans:10000,name:"Rising Studio"},{fans:100000,name:"Fan Favorite"},{fans:1000000,name:"Household Name"},
@@ -562,8 +584,8 @@ function freshProject(num){
   return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1};
 }
 function defaultState(){
-  var s={v:2,studioName:"",coins:50,fans:0,shards:0,prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
-    team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,savedAt:Date.now(),
+  var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
+    team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0],savedAt:Date.now(),
     sound:true,dayNight:"auto",decorPos:{}};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
   DECOR.forEach(function(d){s.decor[d.id]=false});
@@ -588,17 +610,23 @@ function fmt(n){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function genre(){return GENRES.filter(function(g){return g.id===S.project.genre})[0]||GENRES[0]}
 function scope(){return SCOPES[S.project.scope]}
+function scopeCount(i){return (S.scopeCounts&&S.scopeCounts[i])||0}
+function scopeUnlocked(i){return i<=0||scopeCount(i-1)>=SCOPES[i].need}
+function scopeRemaining(i){return Math.max(0,SCOPES[i].need-scopeCount(i-1))}
+function highestUnlockedScope(){var h=0;for(var i=1;i<SCOPES.length;i++){if(scopeUnlocked(i))h=i}return h}
 function marketTrend(id){var v=S.trends&&S.trends[id];return (typeof v==="number"&&isFinite(v))?v:1}
 function trendWord(v){return v>=1.3?"Hot":v>=1.05?"Rising":v>=0.9?"Steady":"Cold"}
 function lockTrend(){if(!S.project.trendLocked){S.project.trend=marketTrend(S.project.genre);S.project.trendLocked=true}}
 function salesMult(){return genre().mult*S.project.trend*(S.project.sequelBonus||1)}
 function required(){return Math.ceil(scope().req*Math.pow(1.17,S.games))}
 function devCost(){return Math.ceil(scope().devCost*Math.pow(1.10,S.games))}
-function mult(){return 1+S.shards*0.08}
+function shardMult(){return 1+S.shards*0.08}
+function perkMult(){return ((S.shardPerks&&S.shardPerks.crownLegacy)?1.5:1)*Math.pow(1+ETERNAL_BONUS,S.eternalCrowns||0)}
+function mult(){return shardMult()*perkMult()}
 function officeMult(){return 1+S.office*0.10}
-function codeFactor(){return officeMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.training||0)*0.05)}
-function incomeFactor(){return officeMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.research||0)*0.05)}
-function fansFactor(){return (S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.brand||0)*0.08)}
+function codeFactor(){return officeMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(1+(S.upgrades.training||0)*0.05)}
+function incomeFactor(){return officeMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(1+(S.upgrades.research||0)*0.05)}
+function fansFactor(){return (S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(S.decor.vault?1.25:1)*(S.decor.throne?1.20:1)*(1+(S.upgrades.brand||0)*0.08)}
 function clickPower(){return (1+S.upgrades.keyboard)*mult()*codeFactor()}
 function teamTotal(){return TEAM.reduce(function(a,t){return a+S.team[t.id]},0)}
 function payroll(){return TEAM.reduce(function(a,t){return a+S.team[t.id]*(t.salary||0)},0)}
@@ -606,8 +634,8 @@ function rent(){return OFFICES[S.office].rent||0}
 function upkeep(){return payroll()+rent()}
 function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
 function autoCode(){
-  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*75+S.team.studio*450;
-  return base*(1+S.team.producer*0.10)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
+  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*75+S.team.studio*450+(S.team.division||0)*2400+(S.team.empire||0)*14000;
+  return base*(1+S.team.producer*0.10+(S.team.empire||0)*0.15)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
 }
 function salesDecay(g){return Math.max(0.2,Math.pow(0.5,(g.age||0)/900))}
 function effectiveIncome(g){return g.income*salesDecay(g)}
@@ -663,7 +691,14 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-buyqty]"),function
   };
 });
 var PRESTIGE_DIV=6000;
-function prestigeGain(){return Math.floor(Math.sqrt(S.runCoins/PRESTIGE_DIV))}
+function lifetimeShardTotal(){return Math.floor(Math.sqrt(Math.max(0,S.lifetimeCoins)/PRESTIGE_DIV))}
+function shardsAccounted(){return S.shards+(S.shardsSpent||0)}
+function prestigeGain(){return Math.max(0,lifetimeShardTotal()-shardsAccounted())}
+function nextShardNeed(){
+  var target=shardsAccounted()+prestigeGain()+1;
+  return Math.max(0,PRESTIGE_DIV*target*target-S.lifetimeCoins);
+}
+function eternalCost(){return Math.ceil(ETERNAL_BASE*Math.pow(ETERNAL_GROWTH,S.eternalCrowns||0))}
 function fmtRate(n){
   n=Math.abs(n);
   if(n>0&&n<0.01)return "0.01";
@@ -839,7 +874,10 @@ var DECOR_FLAVOR={
   neon:"Your name in lights. Drag it to the perfect spot on the wall.",
   arcade:"High score holder: Maya. Nobody talks about it. Drag it anywhere.",
   server:"It hums the song of your people (and your sales). Drag with care.",
-  goldcrown:"Solid gold. Pure flex. Drag your crown wherever it shines best."
+  goldcrown:"Solid gold. Pure flex. Drag your crown wherever it shines best.",
+  hologram:"It playtests at 3am and never complains. Drag it to a good vantage point.",
+  vault:"Every fan letter, ever, kept safe. Drag it somewhere the team can see it.",
+  throne:"Solid comfort, royal posture. Drag your throne to its rightful place."
 };
 function decorChat(id){
   var d=DECOR.filter(function(x){return x.id===id})[0];
@@ -926,6 +964,16 @@ function ensureState(){
       S.decorPos[x.id]={x:isFinite(px)?Math.max(-280,Math.min(280,px)):0,y:isFinite(py)?Math.max(-170,Math.min(90,py)):0};
     }else delete S.decorPos[x.id];
   });
+  if(typeof S.shardsSpent!=="number"||!isFinite(S.shardsSpent)||S.shardsSpent<0)S.shardsSpent=0;
+  if(typeof S.eternalCrowns!=="number"||!isFinite(S.eternalCrowns)||S.eternalCrowns<0)S.eternalCrowns=0;
+  S.eternalCrowns=Math.floor(S.eternalCrowns);
+  if(!S.shardPerks||typeof S.shardPerks!=="object")S.shardPerks={};
+  SHARD_PERKS.forEach(function(pk){S.shardPerks[pk.id]=!!S.shardPerks[pk.id]});
+  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+  for(var sci=0;sci<SCOPES.length;sci++){
+    var scv=+S.scopeCounts[sci];
+    S.scopeCounts[sci]=(isFinite(scv)&&scv>0)?Math.floor(scv):0;
+  }
   if(!Array.isArray(S.awards))S.awards=[];
   if(!Array.isArray(S.catalog))S.catalog=[];
   if(!Array.isArray(S.log))S.log=[];
@@ -1105,6 +1153,22 @@ function renderOffice(){
     for(var sy=208;sy<308;sy+=20)serverInner+='<rect x="597" y="'+sy+'" width="28" height="11" rx="2" fill="#232945"/><circle cx="603" cy="'+(sy+5.5)+'" r="2.8" fill="#43d68a"/><circle cx="612" cy="'+(sy+5.5)+'" r="2.8" fill="#f2c14e"/>';
     s+=decorG("server",serverInner);
   }
+  if(S.decor.hologram){
+    s+=decorG("hologram",'<g opacity=".85"><circle cx="438" cy="188" r="17" fill="#54b9ff" opacity=".55"/><path d="M416 246 a22 30 0 0 1 44 0 Z" fill="#54b9ff" opacity=".45"/><circle cx="432" cy="186" r="2.6" fill="#dff4ff"/><circle cx="444" cy="186" r="2.6" fill="#dff4ff"/><ellipse cx="438" cy="252" rx="26" ry="6" fill="#54b9ff" opacity=".35"/><text x="438" y="162" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#54b9ff">PLAYTESTING</text></g>');
+  }
+  if(S.decor.vault){
+    s+=decorG("vault",'<rect x="186" y="292" width="58" height="52" rx="8" fill="#2b3468" stroke="#f2c14e" stroke-width="3"/><circle cx="215" cy="318" r="14" fill="none" stroke="#f2c14e" stroke-width="4"/><circle cx="215" cy="318" r="4" fill="#f2c14e"/><path d="M215 304 v-6 M215 338 v-6 M201 318 h-6 M235 318 h-6" stroke="#f2c14e" stroke-width="3"/>');
+  }
+  if(S.decor.throne){
+    s+=decorG("throne",'<path d="M24 306 v-58 a10 10 0 0 1 20 0 v58 Z M64 306 v-58 a10 10 0 0 1 20 0 v58 Z" fill="#5b3df0"/><rect x="20" y="238" width="68" height="72" rx="14" fill="#4a2fd0" stroke="#f2c14e" stroke-width="3"/><path d="M38 262 L44 248 L52 258 L54 244 L60 258 L68 248 L70 262 Z" fill="#f2c14e"/><rect x="16" y="302" width="76" height="16" rx="7" fill="#8b6cff"/><rect x="24" y="318" width="10" height="22" fill="#3a2d12"/><rect x="74" y="318" width="10" height="22" fill="#3a2d12"/>');
+  }
+  if(lvl>=5){
+    s+='<rect x="0" y="0" width="640" height="10" fill="#f2c14e" opacity=".8"/>';
+    s+='<circle cx="70" cy="330" r="18" fill="#43d68a" opacity=".5"/><circle cx="580" cy="330" r="18" fill="#43d68a" opacity=".5"/>';
+  }
+  if(lvl>=6){
+    s+='<path d="M292 34 L306 12 L320 28 L334 12 L348 34 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="2" stroke-linejoin="round"/>';
+  }
   var deskW=116,gap=10,totalW=desks*deskW+(desks-1)*gap,startX=Math.round((640-totalW)/2);
   for(var d=0;d<desks;d++){
     var dx=startX+d*(deskW+gap), cx=dx+58;
@@ -1156,7 +1220,7 @@ function renderOffice(){
   var phaseLabel=phase==="night"?"🌙 night shift":phase==="dusk"?"🌇 golden hour":"☀️ daytime";
   $("officeBonus").textContent=phaseLabel+" · ×"+officeMult().toFixed(2)+" code & sales · "+teamTotal()+" team"+(rent()>0?" · rent "+fmtRate(rent())+"/sec":"");
   var btn=$("btnOffice");
-  if(lvl>=OFFICES.length-1){btn.disabled=true;btn.textContent="Crown Tower — the top floor is yours"}
+  if(lvl>=OFFICES.length-1){btn.disabled=true;btn.textContent=OFFICES[OFFICES.length-1].name+" — the top floor is yours"}
   else{
     var next=OFFICES[lvl+1];
     btn.disabled=S.coins<next.cost;
@@ -1183,12 +1247,13 @@ function buildChips(){
   }).join("");
   var seenLockedScope=false;
   var scopeList=SCOPES.map(function(sc,i){return{sc:sc,i:i}}).filter(function(x){
-    if(S.games>=x.sc.unlock||S.project.scope===x.i)return true;
+    if(scopeUnlocked(x.i)||S.project.scope===x.i)return true;
     if(seenLockedScope)return false;seenLockedScope=true;return true;
   });
   $("scopes").innerHTML=scopeList.map(function(x){
-    var locked=S.games<x.sc.unlock;
-    return '<button type="button" class="chip'+(S.project.scope===x.i?" sel":"")+'" data-scope="'+x.i+'" '+(locked||S.project.started?"disabled":"")+'>'+x.sc.name+(locked?" · after "+x.sc.unlock+(x.sc.unlock===1?" game":" games"):"")+'</button>';
+    var locked=!scopeUnlocked(x.i);
+    var rem=locked?scopeRemaining(x.i):0;
+    return '<button type="button" class="chip'+(S.project.scope===x.i?" sel":"")+'" data-scope="'+x.i+'" '+(locked||S.project.started?"disabled":"")+'>'+x.sc.name+(locked?" · ship "+rem+" more "+SCOPES[x.i-1].name:"")+'</button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
     b.onclick=function(){
@@ -1230,6 +1295,45 @@ function buildShops(){
     if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=true;
     toast(d.name+" added to the office — drag it into place!");sfx("buy");addLog("Office upgrade: "+d.name+" installed.");render();autosave(true);
   }});
+  buildShardShop();
+}
+var armedPerk=null,armedPerkTimer=null;
+function buildShardShop(){
+  $("shardShop").innerHTML=SHARD_PERKS.map(function(pk){
+    return '<div class="item"><div><b>'+pk.name+'</b><span class="owned" id="ownp-'+pk.id+'"></span><p>'+pk.desc+'</p></div><button type="button" class="btn buy purpleb" id="buyp-'+pk.id+'"></button></div>';
+  }).join("")+'<div class="item"><div><b>Eternal Crown</b><span class="owned" id="own-eternal"></span><p id="eternalDesc">Repeatable: +12% to everything per level, forever. Cost rises each level — always somewhere to put spare Shards.</p></div><button type="button" class="btn buy purpleb" id="buy-eternal"></button></div>';
+  SHARD_PERKS.forEach(function(pk){$("buyp-"+pk.id).onclick=function(){buyPerk(pk)}});
+  $("buy-eternal").onclick=function(){buyEternal()};
+}
+function armPerk(id,cost){
+  if(cost<50)return true;
+  if(armedPerk===id){armedPerk=null;clearTimeout(armedPerkTimer);return true}
+  armedPerk=id;
+  clearTimeout(armedPerkTimer);
+  armedPerkTimer=setTimeout(function(){armedPerk=null;render()},4000);
+  sfx("pop");render();
+  return false;
+}
+function buyPerk(pk){
+  if(S.shardPerks[pk.id])return;
+  if(S.shards<pk.cost){toast("Need "+fmt(pk.cost)+" Shards — you have "+fmt(S.shards)+".");sfx("error");return}
+  if(!armPerk(pk.id,pk.cost))return;
+  S.shards-=pk.cost;S.shardsSpent=(S.shardsSpent||0)+pk.cost;S.shardPerks[pk.id]=true;
+  var extra="";
+  if(pk.id==="headStart"){S.coins+=1000;extra=" +1,000 coins right now."}
+  if(pk.id==="loyalTeam"){S.team.junior+=3;S.team.artist+=1;extra=" 3 Junior Devs and an Artist just joined."}
+  addLog("Shard Shop: "+pk.name+" unlocked for "+fmt(pk.cost)+" Shards. Permanent, through every prestige."+extra);
+  toast(pk.name+" unlocked — permanent!");
+  sfx("launch");render();autosave(true);
+}
+function buyEternal(){
+  var cost=eternalCost();
+  if(S.shards<cost){toast("Need "+fmt(cost)+" Shards — you have "+fmt(S.shards)+".");sfx("error");return}
+  if(!armPerk("eternal",cost))return;
+  S.shards-=cost;S.shardsSpent=(S.shardsSpent||0)+cost;S.eternalCrowns=(S.eternalCrowns||0)+1;
+  addLog("Shard Shop: Eternal Crown Lv "+S.eternalCrowns+" for "+fmt(cost)+" Shards. Everything earns +12% more, forever.");
+  toast("Eternal Crown Lv "+S.eternalCrowns+"!");
+  sfx("launch");render();autosave(true);
 }
 $("btnOffice").onclick=function(){
   if(S.office>=OFFICES.length-1)return;
@@ -1309,7 +1413,7 @@ function makeSequel(entry){
   p.title=sequelTitle(entry.title);
   p.genre=gid;
   p.scope=Math.min(SCOPES.length-1,Math.max(0,entry.scope||0));
-  if(S.games<SCOPES[p.scope].unlock)p.scope=0;
+  if(!scopeUnlocked(p.scope))p.scope=highestUnlockedScope();
   p.quality=14;
   p.hype=Math.min(60,Math.round(entry.score*0.4));
   p.sequelOf=entry.title;
@@ -1364,7 +1468,7 @@ function render(){
   $("stGames").textContent=fmt(S.games);
   $("stTotalGames").textContent=fmt(S.totalGames)+" all-time";
   $("stShards").textContent=fmt(S.shards);
-  $("stMult").textContent="×"+mult().toFixed(2)+" boost";
+  $("stMult").textContent="×"+fmt(mult())+" boost";
   $("gameNo").textContent="Game #"+p.num+(p.started?" in development":" — not started yet");
   $("startNotice").hidden=p.started;
   if(!p.started){
@@ -1442,12 +1546,38 @@ function render(){
     b.disabled=S.decor[d.id]||S.coins<d.cost;
   });
   renderOffice();
-  var pg=prestigeGain();
+  var pg=prestigeGain(),needNext=nextShardNeed();
+  var keepBits="Awards and Shard Shop perks stay. Office resets to the garage"+(S.shardPerks.decorVault?" (your decor stays, thanks to Decor Vault)":", decor clears")+".";
   $("prestigeInfo").innerHTML=pg>=1
-    ?"Prestige now for <b>"+fmt(pg)+" Shards</b> (+"+(pg*8)+"% to everything, forever). Awards stay. Office resets to the garage."
-    :"Earn <b>"+fmt(Math.max(0,PRESTIGE_DIV-S.runCoins))+" more coins</b> this run to unlock your first Shard.";
-  $("btnPrestige").disabled=pg<1;
-  if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":"Prestige locked";
+    ?"Prestige now for <b>"+fmt(pg)+" Shards</b>. Shards come from lifetime coins ("+fmt(S.lifetimeCoins)+" so far); the Shard after those needs <b>"+fmt(needNext)+" more lifetime coins</b>. "+keepBits
+    :(S.prestiges>=1||S.shards>0||S.shardsSpent>0
+      ?"No new Shards yet — earn <b>"+fmt(needNext)+" more lifetime coins</b> for your next Shard. Your "+fmt(S.shards)+" Shards stay yours, and Shards you spend in the Shard Shop can't be re-earned. You can still prestige to restart the run. "+keepBits
+      :"Earn <b>"+fmt(needNext)+" more lifetime coins</b> to unlock your first Shard. "+keepBits);
+  $("btnPrestige").disabled=pg<1&&S.prestiges<1;
+  if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":(S.prestiges>=1?"Prestige (0 new Shards)":"Prestige locked");
+  $("shardBalance").innerHTML="You have <b>"+fmt(S.shards)+" Shards</b> · unspent Shards give <b>×"+fmt(shardMult())+"</b>"+(perkMult()>1?" · perks multiply that by <b>×"+fmt(perkMult())+"</b>":"")+" · effective boost <b>×"+fmt(mult())+"</b>. Spending Shards lowers the ×"+fmt(shardMult())+" — perks are permanent.";
+  SHARD_PERKS.forEach(function(pk){
+    var owned=!!S.shardPerks[pk.id],b=$("buyp-"+pk.id);
+    if(!b)return;
+    $("ownp-"+pk.id).textContent=owned?"Owned forever":"";
+    b.textContent=owned?"Owned ✓":(armedPerk===pk.id?"Tap again · spend "+fmt(pk.cost)+" Shards":"Buy · "+fmt(pk.cost)+" Shards");
+    b.disabled=owned||S.shards<pk.cost;
+    b.title=owned?pk.name+" is yours forever":"Buy "+pk.name+" for "+fmt(pk.cost)+" Shards (permanent; spent Shards stop giving +8% each)";
+    b.setAttribute("aria-label",b.title);
+    b.closest(".item").classList.toggle("owned-item",owned);
+  });
+  (function(){
+    var b=$("buy-eternal");if(!b)return;
+    var cost=eternalCost(),lvl=S.eternalCrowns||0;
+    $("own-eternal").textContent=lvl?"Lv "+lvl:"";
+    var after=(1+Math.max(0,S.shards-cost)*0.08)*perkMult()*(1+ETERNAL_BONUS);
+    $("eternalDesc").textContent="Repeatable: +12% to everything per level, forever. Cost rises each level — always somewhere to put spare Shards."+(S.shards>=cost?" Buying now: effective boost ×"+fmt(mult())+" → ×"+fmt(after)+".":"");
+    b.textContent=armedPerk==="eternal"?"Tap again · spend "+fmt(cost)+" Shards":"Buy Lv "+(lvl+1)+" · "+fmt(cost)+" Shards";
+    b.disabled=S.shards<cost;
+    b.title="Buy Eternal Crown Lv "+(lvl+1)+" for "+fmt(cost)+" Shards (+12% to everything, permanent; spent Shards stop giving +8% each)";
+    b.setAttribute("aria-label",b.title);
+    b.closest(".item").classList.toggle("owned-item",lvl>0);
+  })();
   autosave(false);
 }
 function startProject(){
@@ -1537,8 +1667,11 @@ $("btnLaunch").onclick=function(){
   var reviews=makeReviews(sc);
   S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",age:0,updates:0});
   S.games++;S.totalGames++;
+  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+  S.scopeCounts[p.scope]=(S.scopeCounts[p.scope]||0)+1;
+  var unlockedNext=(p.scope+1<SCOPES.length&&scopeUnlocked(p.scope+1)&&scopeCount(p.scope)===SCOPES[p.scope+1].need)?SCOPES[p.scope+1].name:"";
   var verdict=sc>=90?"a smash hit":sc>=75?"a hit":sc>=55?"a solid seller":"a cult favorite";
-  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance, +"+fmt(fansWon)+" fans. Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet);
+  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance, +"+fmt(fansWon)+" fans. Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet+(unlockedNext?" New game size unlocked: "+unlockedNext+"!":""));
   showLaunch(p.title,sc,advance,fansWon,verdict);
   if(currentTab!=="games")$("tabGames").classList.add("alert");
   checkAwards({score:sc,bugs:p.bugs,trend:p.trend,scope:p.scope,sequelOf:p.sequelOf});
@@ -1561,17 +1694,32 @@ function checkFanTier(){
 }
 var prestigeArmed=false;
 $("btnPrestige").onclick=function(){
-  var pg=prestigeGain();if(pg<1)return;
-  if(!prestigeArmed){prestigeArmed=true;this.textContent="Tap again to confirm prestige";setTimeout(function(){prestigeArmed=false;render()},3500);return}
+  var pg=prestigeGain();if(pg<1&&S.prestiges<1)return;
+  if(!prestigeArmed){prestigeArmed=true;this.textContent=pg>=1?"Tap again to confirm prestige":"Tap again — prestige for 0 new Shards";setTimeout(function(){prestigeArmed=false;render()},3500);return}
   prestigeArmed=false;
-  var keep={shards:S.shards+pg,prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
-    studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight};
+  var perks=S.shardPerks||{};
+  var keep={shards:S.shards+pg,shardsSpent:S.shardsSpent||0,shardPerks:perks,eternalCrowns:S.eternalCrowns||0,
+    prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
+    studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight,
+    keepCoins:perks.parachute?Math.floor(Math.max(0,S.coins)*0.10):0,
+    keepFans:perks.fanMemory?Math.floor(Math.max(0,S.fans)*0.25):0,
+    decor:perks.decorVault?S.decor:null,decorPos:perks.decorVault?S.decorPos:null};
   S=defaultState();
-  S.shards=keep.shards;S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
+  S.shards=keep.shards;S.shardsSpent=keep.shardsSpent;S.shardPerks=keep.shardPerks;S.eternalCrowns=keep.eternalCrowns;
+  S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
   S.studioName=keep.studioName;S.awards=keep.awards;
   S.sound=keep.sound;S.dayNight=keep.dayNight;
-  addLog("Prestiged! +"+pg+" Shards. Everything now earns ×"+mult().toFixed(2)+". Awards stayed; the office reset to the garage.");
-  toast("Prestige! +"+pg+" Shards");
+  S.coins=(perks.headStart?1000:50)+keep.keepCoins;
+  S.fans=keep.keepFans;S.fanTier=fanTierIndex();
+  if(perks.loyalTeam){S.team.junior+=3;S.team.artist+=1}
+  if(keep.decor){S.decor=keep.decor;S.decorPos=keep.decorPos||{}}
+  var perkBits=[];
+  if(keep.keepCoins>0)perkBits.push("kept "+fmt(keep.keepCoins)+" coins");
+  if(keep.keepFans>0)perkBits.push("kept "+fmt(keep.keepFans)+" fans");
+  if(perks.loyalTeam)perkBits.push("your loyal team was already at their desks");
+  if(keep.decor)perkBits.push("decor stayed up");
+  addLog("Prestiged! "+(pg>=1?"+"+pg+" Shards. ":"No new Shards this time. ")+"Everything now earns ×"+fmt(mult())+". Awards and perks stayed; the office reset to the garage"+(perkBits.length?" — "+perkBits.join(", "):"")+".");
+  toast(pg>=1?"Prestige! +"+pg+" Shards":"Prestiged — fresh run");
   checkAwards({});
   buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
   switchTab("play");
@@ -1701,7 +1849,9 @@ function decodeSave(text){
   if(!obj||typeof obj.coins!=="number"||!obj.project)throw new Error("bad save");
   var base=defaultState();
   function num(v,d){v=+v;return isFinite(v)?Math.max(0,v):(d||0)}
-  ["coins","fans","shards","prestiges","games","totalGames","runCoins","lifetimeCoins","savedAt"].forEach(function(k){if(typeof obj[k]==="number")base[k]=obj[k]});
+  ["coins","fans","shards","shardsSpent","eternalCrowns","prestiges","games","totalGames","runCoins","lifetimeCoins","savedAt"].forEach(function(k){if(typeof obj[k]==="number"&&isFinite(obj[k]))base[k]=Math.max(0,obj[k])});
+  base.eternalCrowns=Math.floor(base.eternalCrowns);
+  SHARD_PERKS.forEach(function(pk){base.shardPerks[pk.id]=!!(obj.shardPerks&&obj.shardPerks[pk.id])});
   TEAM.forEach(function(t){base.team[t.id]=Math.max(0,+(obj.team&&obj.team[t.id])||0)});
   UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
   DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
@@ -1711,6 +1861,19 @@ function decodeSave(text){
     var pos=obj.decorPos&&obj.decorPos[d.id];
     if(pos&&isFinite(+pos.x)&&isFinite(+pos.y))base.decorPos[d.id]={x:Math.max(-280,Math.min(280,+pos.x)),y:Math.max(-170,Math.min(90,+pos.y))};
   });
+  if(Array.isArray(obj.scopeCounts)){
+    base.scopeCounts=SCOPES.map(function(sc,i){return Math.floor(num(obj.scopeCounts[i]))});
+  }else{
+    base.scopeCounts=[0,0,0,0,0,0];
+    if(Array.isArray(obj.catalog))obj.catalog.forEach(function(g){
+      var gi=Math.min(SCOPES.length-1,Math.floor(num(g&&g.scope)));
+      base.scopeCounts[gi]++;
+    });
+    var OLD_UNLOCK=[0,1,3,6,10,16];
+    for(var oi=1;oi<SCOPES.length;oi++){
+      if(base.games>=OLD_UNLOCK[oi])base.scopeCounts[oi-1]=Math.max(base.scopeCounts[oi-1],SCOPES[oi].need);
+    }
+  }
   base.office=Math.min(OFFICES.length-1,Math.floor(num(obj.office)));
   base.fanTier=Math.min(FAN_TIERS.length-1,Math.floor(num(obj.fanTier)));
   if(Array.isArray(obj.awards))base.awards=obj.awards.filter(function(id){return AWARDS.some(function(a){return a.id===id})});
@@ -1817,7 +1980,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-showmore]"),functi
     var shop=$(b.getAttribute("data-showmore"));
     var open=shop.classList.toggle("expanded");
     b.setAttribute("aria-expanded",open?"true":"false");
-    b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all roles":"Show all upgrades");
+    b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all 10 roles":"Show all upgrades");
   };
 });
 
@@ -1894,9 +2057,9 @@ setInterval(function(){
     var auto=autoCode()*dt;
     if(auto>0)addProgress(auto);
     var tf=unpaidTeam()?0.5:1;
-    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+(S.decor.plant?0.05:0))*tf*dt);
-    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+(S.decor.neon?0.08:0))*tf*dt);
-    S.project.bugs=Math.max(0,S.project.bugs-S.team.qa*0.25*tf*dt);
+    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+(S.decor.plant?0.05:0)+(S.decor.hologram?0.3:0))*tf*dt);
+    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+(S.decor.neon?0.08:0)+(S.decor.hologram?0.35:0))*tf*dt);
+    S.project.bugs=Math.max(0,S.project.bugs-(S.team.qa*0.25+((S.team.division||0)*1)+((S.team.empire||0)*4))*tf*dt);
   }
   maybeMarket();
   maybeEvent();
