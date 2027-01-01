@@ -367,7 +367,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Prestige</h2>
-        <p class="sub">Restart for Shards — <b>+8% to everything</b> each, forever. Office, decor and awards stay.</p>
+        <p class="sub">Restart for Shards — <b>+8% to everything</b> each, forever. Awards stay. Office resets to the garage.</p>
         <div class="notice" id="prestigeInfo">Earn more this run to unlock prestige.</div>
         <button class="btn purpleb" id="btnPrestige" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Prestige</button>
       </section>
@@ -1382,7 +1382,7 @@ function render(){
   renderOffice();
   var pg=prestigeGain();
   $("prestigeInfo").innerHTML=pg>=1
-    ?"Prestige now for <b>"+fmt(pg)+" Shards</b> (+"+(pg*8)+"% to everything, forever). Office, decor and awards stay."
+    ?"Prestige now for <b>"+fmt(pg)+" Shards</b> (+"+(pg*8)+"% to everything, forever). Awards stay. Office resets to the garage."
     :"Earn <b>"+fmt(Math.max(0,PRESTIGE_DIV-S.runCoins))+" more coins</b> this run to unlock your first Shard.";
   $("btnPrestige").disabled=pg<1;
   if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":"Prestige locked";
@@ -1503,12 +1503,12 @@ $("btnPrestige").onclick=function(){
   if(!prestigeArmed){prestigeArmed=true;this.textContent="Tap again to confirm prestige";setTimeout(function(){prestigeArmed=false;render()},3500);return}
   prestigeArmed=false;
   var keep={shards:S.shards+pg,prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
-    studioName:S.studioName,office:S.office,decor:S.decor,awards:S.awards,sound:S.sound,dayNight:S.dayNight,decorPos:S.decorPos};
+    studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight};
   S=defaultState();
   S.shards=keep.shards;S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
-  S.studioName=keep.studioName;S.office=keep.office;S.decor=keep.decor;S.awards=keep.awards;
-  S.sound=keep.sound;S.dayNight=keep.dayNight;S.decorPos=keep.decorPos;
-  addLog("Prestiged! +"+pg+" Shards. Everything now earns ×"+mult().toFixed(2)+". The office and awards shelf stayed put.");
+  S.studioName=keep.studioName;S.awards=keep.awards;
+  S.sound=keep.sound;S.dayNight=keep.dayNight;
+  addLog("Prestiged! +"+pg+" Shards. Everything now earns ×"+mult().toFixed(2)+". Awards stayed; the office reset to the garage.");
   toast("Prestige! +"+pg+" Shards");
   checkAwards({});
   buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
