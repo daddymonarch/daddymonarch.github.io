@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<title>CrownPlay — Friends &amp; Chat</title>
+<meta name="description" content="CrownPlay friends list and chat on your phone. Same Google account as CrownPlay on PC.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CrownPlay">
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header id="topbar">
+  <img src="icons/icon-192.png" alt="" width="34" height="34">
+  <div class="brand"><strong>CrownPlay</strong><span id="subtitle">Friends &amp; Chat</span></div>
+  <span id="unread-badge" class="badge" hidden></span>
+  <button id="lang-btn" class="ghost" type="button">ES</button>
+  <button id="install-btn" class="ghost" type="button" hidden></button>
+</header>
+
+<main>
+  <section id="signin-view" hidden>
+    <h1>CrownPlay</h1>
+    <p id="signin-text"></p>
+    <div id="google-btn"></div>
+    <p id="signin-error" class="err" role="alert"></p>
+    <p id="chat-only" class="sub"></p>
+    <p id="ios-install" class="sub"></p>
+  </section>
+
+  <section id="friends-view" hidden>
+    <div id="me-card" class="card"></div>
+    <div id="requests"></div>
+    <input id="search" type="search" autocomplete="off">
+    <div id="friends-list"></div>
+    <div class="card">
+      <label id="search-players-label" for="search-players"></label>
+      <input id="search-players" type="search" autocomplete="off">
+      <div id="search-results"></div>
+      <form id="add-form">
+        <label id="add-label" for="add-code"></label>
+        <div class="row"><input id="add-code" autocomplete="off" autocapitalize="characters">
+        <button id="add-btn" type="submit"></button></div>
+      </form>
+      <label id="invite-label"></label>
+      <p id="invite-hint" class="sub"></p>
+      <div class="row"><button id="share-invite" type="button"></button></div>
+      <form id="redeem-form">
+        <div class="row"><input id="redeem-input" autocomplete="off">
+        <button id="redeem-btn" type="submit"></button></div>
+      </form>
+      <p id="add-status" class="sub" role="status"></p>
+    </div>
+    <div class="card">
+      <label id="presence-label" for="presence"></label>
+      <select id="presence">
+        <option value="public"></option>
+        <option value="friends"></option>
+        <option value="offline"></option>
+      </select>
+      <div class="row"><button id="signout-btn" class="ghost" type="button"></button></div>
+    </div>
+  </section>
+
+  <section id="chat-view" hidden>
+    <div class="chat-head">
+      <button id="back-btn" class="ghost" type="button">←</button>
+      <span id="chat-dot" class="dot"></span>
+      <strong id="chat-name"></strong>
+      <span id="chat-state" class="sub"></span>
+    </div>
+    <div id="msgs" aria-live="polite"></div>
+    <form id="send-form">
+      <input id="draft" autocomplete="off" maxlength="2000">
+      <button id="send-btn" type="submit"></button>
+    </form>
+    <p id="chat-error" class="err" role="alert"></p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
