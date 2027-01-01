@@ -164,6 +164,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
 .save-status.bad{color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);background:#171b2e;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px 17px;font-weight:750;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.update-banner{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:var(--gold);color:#241a03;border:1px solid var(--gold2);border-radius:14px;padding:13px 20px;font-weight:850;box-shadow:var(--shadow);z-index:95;max-width:min(92vw,560px)}
 .float{position:fixed;z-index:40;font-weight:900;color:var(--gold2);pointer-events:none;animation:rise .8s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 @keyframes rise{to{transform:translateY(-52px);opacity:0}}
 .modal-back{position:fixed;inset:0;background:rgba(6,8,20,.68);display:none;place-items:center;z-index:70;padding:16px}
@@ -2162,6 +2163,61 @@ setInterval(function(){autosave(false)},5000);
 window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
+
+var BUILD_STAMP="1798846750";
+(function autoUpdate(){
+  if(BUILD_STAMP==="dev"||!window.fetch)return;
+  var pendingStamp=null,checking=false;
+  function busy(){
+    var ae=document.activeElement;
+    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return true;
+    if($("launchBack").classList.contains("show"))return true;
+    if($("eventBack").classList.contains("show"))return true;
+    return false;
+  }
+  function doReload(stamp,manual){
+    try{autosave(true)}catch(e){}
+    try{sessionStorage.setItem("crowndev-reloaded-"+stamp,"1")}catch(e){}
+    toast("Update found — reloading…");
+    setTimeout(function(){
+      location.replace("?v="+encodeURIComponent(stamp));
+    },manual?300:1500);
+  }
+  function showTapBanner(stamp){
+    if($("updateBanner"))return;
+    var b=document.createElement("button");
+    b.type="button";b.id="updateBanner";b.className="update-banner";
+    b.textContent="Update ready — tap to reload";
+    b.onclick=function(){b.disabled=true;doReload(stamp,true)};
+    document.body.appendChild(b);
+  }
+  function tryApply(stamp){
+    if(busy()){
+      pendingStamp=stamp;
+      setTimeout(function(){if(pendingStamp)tryApply(pendingStamp)},3000);
+      return;
+    }
+    pendingStamp=null;
+    var already=false;
+    try{already=sessionStorage.getItem("crowndev-reloaded-"+stamp)==="1"}catch(e){}
+    if(already)showTapBanner(stamp);
+    else doReload(stamp,false);
+  }
+  function check(){
+    if(checking||pendingStamp)return;
+    checking=true;
+    fetch("?v="+Date.now(),{cache:"no-store",credentials:"same-origin"})
+      .then(function(r){if(!r.ok)throw new Error("bad response");return r.text()})
+      .then(function(text){
+        var m=text.match(/var BUILD_STAMP="([^"]*)";/);
+        if(m&&m[1]&&m[1]!=="dev"&&m[1]!==BUILD_STAMP)tryApply(m[1]);
+      })
+      .catch(function(){/* offline or blocked: keep playing, try again next minute */})
+      .then(function(){checking=false},function(){checking=false});
+  }
+  setTimeout(check,15000);
+  setInterval(check,60000);
+})();
 
 var last=Date.now(),lastCatalogRender=0;
 setInterval(function(){
