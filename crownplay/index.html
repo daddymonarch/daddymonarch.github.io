@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CrownPlay","operatingSystem":"Windows","applicationCategory":"GameApplication","url":"https://daddymonarch.com/crownplay/","downloadUrl":"https://daddymonarchappdev.itch.io/crownplay","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"DaddyMonarch App Development","url":"https://daddymonarch.com/"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CrownPlay","operatingSystem":"Windows","applicationCategory":"GameApplication","url":"https://daddymonarch.com/crownplay/","downloadUrl":"https://daddymonarch.com/crownplay/CrownPlay-1.0.5-signed-win.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"DaddyMonarch App Development","url":"https://daddymonarch.com/"}}
 </script>
 </head>
 <body>
@@ -30,10 +30,10 @@
 <div class="crown" aria-hidden="true">&#9819;</div>
 <h1>Download <span>CrownPlay</span></h1>
 <p>Every game you own, one library. CrownPlay is a free Windows app that pulls your games together, tracks deals across platforms, and gives indie developers a marketplace that actually pays them.</p>
-<a class="btn" href="CrownPlay-1.0.5-signed-win.zip" download>Download CrownPlay free for Windows</a>
+<a class="btn" href="CrownPlay-1.0.5-signed-win.zip" download data-crownplay-download>Download CrownPlay free for Windows</a>
 <a class="btn secondary" href="#features">See the features</a>
 <p class="small" style="margin-top:14px">Free for Windows &middot; No account needed to browse and download</p>
-</header>
+</header><figure style="max-width:1100px;margin:0 auto;padding:0 20px"><img src="media-generation-redact-email-top-right-black-b-0-ad32fb43-5ffc-4c0d-9117-db400a139ccb.webp" alt="CrownPlay app screenshot" style="max-width:100%;height:auto;display:block;margin:24px auto;border-radius:12px"></figure>
 <main>
 <section id="features">
 <h2>One library for everything</h2>
@@ -63,7 +63,7 @@
 <div class="card"><h3>What Pro adds</h3><p>Extra tools and perks on top of the free app, for <strong>$24.99 per year</strong>.</p></div>
 <div class="card"><h3>Free stays free</h3><p>The unified library, deal tracking, wishlist, and marketplace are free for everyone. Pro is an upgrade, not a paywall on the basics.</p></div>
 </div>
-<p style="margin-top:26px"><a class="btn" href="CrownPlay-1.0.5-signed-win.zip" download>Download CrownPlay for Windows</a></p>
+<p style="margin-top:26px"><a class="btn" href="CrownPlay-1.0.5-signed-win.zip" download data-crownplay-download>Download CrownPlay for Windows</a></p>
 <p class="small">Questions? See the <a href="../crownplay-privacy.html">CrownPlay privacy policy</a> or <a href="../contact.html">contact DaddyMonarch</a>.</p>
 </section>
 </main>
@@ -71,5 +71,5 @@
 <p>&copy; 2026 DaddyMonarch App Development &middot; CrownPlay is a product of DaddyMonarch App Development.</p>
 <p class="small"><a href="../index.html">Home</a> &middot; <a href="../products.html">Products</a> &middot; <a href="../crownplay-privacy.html">CrownPlay Privacy</a> &middot; <a href="../contact.html">Contact</a></p>
 </footer>
-</body>
+<script>(async()=>{try{const r=await fetch("https://crownplay-store.monarchsmaze.workers.dev/update/stable",{cache:"no-store"});if(!r.ok)return;const j=await r.json();const p=JSON.parse(j.payload);if(p&&typeof p.url==="string"&&p.url.startsWith("https://crownplay-store.monarchsmaze.workers.dev/")){document.querySelectorAll("[data-crownplay-download]").forEach(a=>{a.href=p.url;if(p.version)a.title="Download CrownPlay "+p.version;});}}catch(e){}})();</script></body>
 </html>
