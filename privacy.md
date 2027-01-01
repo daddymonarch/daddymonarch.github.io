@@ -12,4 +12,4 @@ Nothing from Google sign-in is stored on a server by this site. The site has no 
 
 You can sign out at any time using the "Sign out" option shown after signing in, which clears the prefilled name and email from the form.
 
-Questions about this policy: DaddyMonarchAppDevelopment@proton.me
+Questions about this policy: contact@daddymonarch.com
