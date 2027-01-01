@@ -1,0 +1,26 @@
+# DaddyMonarch App Development
+
+> Windows app development services in Jacksonville, Florida: Windows desktop apps built with C#/.NET, Google sign-in and Google Drive integration, and Microsoft Store publishing from build to listing.
+
+Location served: Jacksonville, FL, United States. Contact: contact@daddymonarch.com, (904) 580-9618. Website: https://daddymonarch.com/
+
+## Services and starting prices
+- Windows Desktop App — custom Windows desktop applications in C#/.NET, from $350.
+- Google Sign-In / Drive Integration — from $250.
+- Microsoft Store Publishing — packaging, listing preparation, and publishing, from $200.
+- Bug Fixing — existing Windows / C#/.NET applications, quoted per project.
+- Plaid Bank Integration — Plaid Link, accounts/transactions sync, webhooks, from $450.
+- MCP Server for Your App — Model Context Protocol server for AI assistants, from $275.
+Starting prices are for straightforward projects. Final pricing depends on scope and is confirmed before work begins.
+
+## Key pages
+- [Windows app development in Jacksonville](https://daddymonarch.com/windows-app-development-jacksonville.html): local service page with FAQ.
+- [Services and starting prices](https://daddymonarch.com/services.html): full service list and FAQ.
+- [Portfolio](https://daddymonarch.com/portfolio.html): CrownPlay, Save Sync, CrownSort, MoneyPilot, Minecraft mods.
+- [Products](https://daddymonarch.com/products.html): live Windows apps to download.
+- [Contact](https://daddymonarch.com/contact.html): submit a project, Google sign-in live demo, email, phone, Fiverr.
+
+## Live products
+- CrownPlay: free direct download for Windows at https://daddymonarch.com/crownplay/
+- Save Sync: live in the Microsoft Store; keeps one shared copy of each Minecraft modpack's worlds on Google Drive. Free tier plus Pro at $24.99/year for unlimited saves.
+- CrownSort: free Windows launcher and file organizer with Google sign-in, live in the Microsoft Store.
