@@ -171,7 +171,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
     <section class="card">
         <h2>Latest reviews</h2>
         <p class="sub" id="reviewsSub">Critics are sharpening their keyboards…</p>
-        <div class="reviews" id="reviews"><div class="empty">Launch a game and the reviews roll in.</div></div>
+        <div class="reviews" id="reviews"><div class="empty">Launch a game and the reviews roll.</div></div>
       </section>
     <section class="card">
         <h2>Your games</h2>
@@ -554,7 +554,7 @@ function officeScenarios(name){
   var fansGain=Math.ceil(10+S.fans*0.02+S.games*5);
   return [
     {text:name+" leans over: “Can we hide a secret level in "+S.project.title+"? Players love that stuff.”",choices:[
-      {label:"Yes, hide it",desc:"+3 quality, +2 bugs",apply:function(){S.project.quality=Math.min(100,S.project.quality+3);S.project.bugs+=2;return "Secret level hidden. +3 quality, +2 bugs snuck in."}},
+      {label:"Yes, hide it",desc:"+3 quality, +2 bugs",apply:function(){S.project.quality=Math.min(100,S.project.quality+3);S.project.bugs+=2;return "Secret level hidden. +3 quality, +2 bugs snuck."}},
       {label:"Tease it instead",desc:"+4 hype",apply:function(){addHype(4);return "You teased a secret. The forums are feral. +4 hype."}}]},
     {text:name+" asks: “Pizza Friday? The team has been grinding.”",choices:[
       {label:"Pizza for everyone",desc:"Pay "+fmt(pizza)+" coins, +6 hype",cost:pizza,apply:function(){S.coins-=pizza;addHype(6);return "Pizza Friday! Morale and hype +6."}},
@@ -946,7 +946,7 @@ function renderReviews(){
   var latest=S.catalog[0];
   if(!latest||!latest.reviews||!latest.reviews.length){
     $("reviewsSub").textContent="Critics are sharpening their keyboards…";
-    $("reviews").innerHTML='<div class="empty">Launch a game and the reviews roll in.</div>';
+    $("reviews").innerHTML='<div class="empty">Launch a game and the reviews roll.</div>';
     return;
   }
   $("reviewsSub").innerHTML="What critics said about <b>"+escapeHtml(latest.title)+"</b> (score "+Math.floor(latest.score)+"):";
@@ -1134,7 +1134,7 @@ function startProject(){
   if(shoestring)p.quality=Math.max(5,p.quality-5);
   p.started=true;lockTrend();
   nextEvent=Math.max(nextEvent,Date.now()+35000);
-  addLog("Development started on “"+p.title+"” ("+genre().name+", "+scope().name+")"+fmt(paid)+" coin budget"+(shoestring?" (shoestring start, −5 quality)":"")+"."+(autoCode()>0?" Your team jumped straight in.":""));
+  addLog("Development started on “"+p.title+"” ("+genre().name+", "+scope().name+")"+fmt(paid)+" coin budget"+(shoestring?" (shoestring start, −5 quality)":"")+"."+(autoCode()>0?" Your team jumped straight.":""));
   toast("Development started: "+p.title);sfx("market");
   buildChips();render();
 }
@@ -1245,7 +1245,7 @@ var eventOpen=false;
 function eventPool(){
   var inc=Math.max(10,catalogIncome());
   var evs=[
-   function(){var c=Math.ceil(40+inc*8);return{title:"An investor knocks",text:"A venture investor loved your last launch and wants in. Take the money, or keep full control and let the fans hear about it?",
+   function(){var c=Math.ceil(40+inc*8);return{title:"An investor knocks",text:"A venture investor loved your last launch and wants. Take the money, or keep full control and let the fans hear about it?",
      choices:[
       {label:"Take the investment",desc:"+"+fmt(c)+" coins",apply:function(){gainCoins(c);return "Investor money banked: +"+fmt(c)+" coins."}},
       {label:"Stay indie, go public",desc:"+"+fmt(Math.ceil(40+S.fans*0.05))+" fans, +8 hype",apply:function(){var f=Math.ceil(40+S.fans*0.05);S.fans+=f;addHype(8);return "Fans cheered the indie stance: +"+fmt(f)+" fans, +8 hype."}}
@@ -1257,7 +1257,7 @@ function eventPool(){
      ]}},
    function(){return{title:"Crunch weekend?",text:"The team offers to crunch this weekend on “"+S.project.title+"”. Fast progress, but tired devs write buggy code.",
      choices:[
-      {label:"Crunch it",desc:"+25% progress, +3 bugs",apply:function(){addProgress(required()*0.25);S.project.bugs+=3;return "Crunch weekend: big progress, +3 bugs snuck in."}},
+      {label:"Crunch it",desc:"+25% progress, +3 bugs",apply:function(){addProgress(required()*0.25);S.project.bugs+=3;return "Crunch weekend: big progress, +3 bugs snuck."}},
       {label:"Send them home",desc:"+5 quality, rested team",apply:function(){S.project.quality+=5;return "Rested team, cleaner code: +5 quality."}}
      ]}},
    function(){var c=Math.ceil(100+inc*18);return{title:"Publisher deal on the table",text:"A big publisher offers a fat cheque for exclusivity. Great money — but your fans hate exclusives.",
