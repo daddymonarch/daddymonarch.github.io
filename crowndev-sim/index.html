@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>CrownDev Sim — Free Browser Game Dev Simulator | DaddyMonarch</title>
+<meta name="description" content="Play CrownDev Sim free in your browser. Name your studio, write code, hire a team, launch games, earn fans and coins, upgrade your office, and prestige for endless growth. Saves automatically on this device.">
+<link rel="canonical" href="https://daddymonarch.com/crowndev-sim/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DaddyMonarch">
+<meta property="og:title" content="CrownDev Sim">
+<meta property="og:description" content="Free browser game-dev simulator: build games, launch them, grow your studio, and prestige. No download — plays right in your browser and saves automatically.">
+<meta property="og:url" content="https://daddymonarch.com/crowndev-sim/">
+<meta property="og:image" content="https://daddymonarch.com/crowndev-sim/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CrownDev Sim">
+<meta name="twitter:description" content="Free browser game-dev simulator. No download — plays in your browser and saves automatically.">
+<meta name="twitter:image" content="https://daddymonarch.com/crowndev-sim/cover.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"CrownDev Sim","url":"https://daddymonarch.com/crowndev-sim/","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DaddyMonarch App Development","url":"https://daddymonarch.com/"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#10131f; --bg2:#171b2e; --card:#1c2138; --card2:#232945; --line:#343b63;
+  --ink:#f4f1e6; --muted:#a9aed0; --gold:#f2c14e; --gold2:#ffdf8a; --purple:#8b6cff;
+  --green:#43d68a; --red:#ff6b7a; --blue:#54b9ff; --pink:#ff7ac3;
+  --shadow:0 18px 45px rgba(0,0,0,.38);
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#eef0fa;--bg2:#e2e6f7;--card:#ffffff;--card2:#f3f4ff;--line:#c9cfee;--ink:#1b1e33;--muted:#5a6085;--gold:#b98212;--gold2:#8a5f05;--shadow:0 14px 35px rgba(45,50,110,.16)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 15% -10%,rgba(139,108,255,.35),transparent 60%),radial-gradient(800px 450px at 95% 0,rgba(242,193,78,.22),transparent 55%),linear-gradient(var(--bg),var(--bg2));color:var(--ink);font-family:Outfit,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 44px}
+.hero{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 12px}
+.brand{display:flex;gap:14px;align-items:center}
+.crown{width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#3a2d12,#1c2138);border:1px solid var(--gold);box-shadow:var(--shadow)}
+.crown svg{width:30px;height:30px}
+h1{font-family:Cinzel,serif;font-size:clamp(24px,4vw,34px);line-height:1;margin:0;letter-spacing:.02em}
+h1 span{color:var(--gold)}
+.tag{color:var(--muted);margin:5px 0 0;font-size:15px}
+.studio-row{display:flex;gap:8px;flex-wrap:nowrap;flex:1;justify-content:flex-end;min-width:min(320px,100%)}
+.studio-row input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-weight:750;min-height:44px;flex:1 1 180px;max-width:260px;min-width:130px}
+.studio-row input::placeholder{color:var(--muted);font-weight:600}
+.hudbar{position:sticky;top:8px;z-index:20;display:grid;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto;width:100%;gap:6px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.tab{position:relative;border:0;background:transparent;color:var(--muted);border-radius:11px;font-weight:750;font-size:13.5px;padding:6px 4px;min-height:36px}
+.tab[aria-selected="true"]{background:var(--gold);color:#241a03}
+.tab.alert::after{content:"";position:absolute;top:7px;right:calc(50% - 26px);width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.panel{margin-top:14px}
+details.fold>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--gold)}
+details.fold[open]>summary::before{content:"▾"}
+.shop:not(.expanded) .item:nth-child(n+5):not(.owned-item){display:none}
+.showmore{width:100%;margin-top:9px}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mini-stat small{display:block;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+.mini-stat strong{font-size:22px}.mini-stat em{font-style:normal;color:var(--muted);font-size:13px;display:block}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shortcut{text-align:left;min-height:56px}
+.shortcut small{display:block;color:var(--muted);font-weight:650;margin-top:2px}
+.office-scene{max-width:640px;margin:0 auto}
+.stat{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:9px 13px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.stat small{display:block;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.stat strong{font-size:clamp(19px,3vw,27px);line-height:1.15}
+.stat em{font-style:normal;color:var(--muted);font-size:13px;display:block}
+.gold{color:var(--gold)} .green{color:var(--green)} .purple{color:var(--purple)} .blue{color:var(--blue)} .pink{color:var(--pink)}
+.grid{display:block}
+.col{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:21px}
+.sub{color:var(--muted);margin:0 0 14px;line-height:1.45}
+.project-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.game-no{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.name-label{font-weight:800;margin-top:10px;font-size:14px}
+.name-label span{color:var(--muted);font-weight:600}
+.title-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.title-row input{flex:1;min-width:210px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:20px;font-weight:800;min-height:48px}
+.sequel-badge{display:none;margin-top:8px;border:1px solid var(--purple);color:var(--ink);background:color-mix(in srgb,var(--purple) 16%,var(--card));border-radius:999px;padding:6px 12px;font-weight:750;font-size:13.5px;width:fit-content;max-width:100%}
+.sequel-badge.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:13px;padding:10px 15px;font-weight:800;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.1)} .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#d98f16);color:#241a03;border-color:#ffe19a;font-size:17px}
+.btn.purpleb{background:linear-gradient(135deg,var(--purple),#5b3df0);color:#fff;border-color:#b7a5ff}
+.btn.greenb{background:linear-gradient(135deg,#25b96f,#128a4d);color:#fff;border-color:#7ee8b2}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn.small{min-height:40px;padding:7px 12px;font-size:13.5px;border-radius:11px}
+.trend{border-radius:999px;padding:8px 14px;font-weight:800;border:1px solid var(--line);background:var(--card2);max-width:100%;text-align:center;line-height:1.35}
+.label{font-weight:800;margin:16px 0 8px;display:flex;justify-content:space-between;gap:10px}
+.label span{color:var(--muted);font-weight:600;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:9px 14px;font-weight:750}
+.chip.sel{background:var(--gold);color:#241a03;border-color:var(--gold2)}
+.chip:disabled{opacity:.42;cursor:not-allowed}
+.bar{height:22px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--blue),var(--green));transition:width .18s}
+.bar-text{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.meter{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px}
+.meter small{color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.06em;font-size:11px;display:block}
+.meter strong{font-size:23px}
+.mini{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:7px}
+.mini>i{display:block;height:100%;width:0}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.actions .btn{min-height:62px}
+.actions small{display:block;font-weight:650;opacity:.82;margin-top:2px}
+.launch{width:100%;margin-top:10px;min-height:58px;font-size:18px}
+.shop{display:grid;gap:9px}
+.item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px}
+.item b{font-size:16px}.item p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.35}
+.owned{display:inline-block;margin-left:7px;color:var(--gold);font-weight:800}
+.buy{min-width:112px}
+.catalog{display:grid;gap:9px}
+.game{display:grid;grid-template-columns:1fr auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.game b{display:block}.game span{color:var(--muted);font-size:13px}
+.game .quote{display:block;margin-top:5px;font-style:italic;color:var(--ink);font-size:13.5px;line-height:1.4}
+.game .quote i{color:var(--muted);font-style:normal}
+.game .earn{text-align:right;color:var(--green);font-weight:800}
+.game .earn .btn{display:block;margin-top:8px;margin-left:auto}
+.score-badge{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:850;font-size:12.5px;margin-left:7px;vertical-align:2px}
+.score-hi{background:var(--green);color:#06280f}.score-mid{background:var(--gold);color:#241a03}.score-lo{background:var(--red);color:#2b0509}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
+.reviews{display:grid;gap:9px}
+.review{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.review .stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.review p{margin:4px 0 6px;font-size:15.5px;line-height:1.45;font-style:italic}
+.review small{color:var(--muted);font-weight:750}
+.office-scene{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#141830}
+.office-scene svg{display:block;width:100%;height:auto}
+.office-cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:750}
+.office-cap span{color:var(--muted);font-weight:600}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.award{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);opacity:.55}
+.award.won{opacity:1;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card2))}
+.award .glyph{font-size:22px;color:var(--gold);line-height:1}
+.award b{display:block;margin-top:4px;font-size:14.5px}
+.award span{color:var(--muted);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.log{display:grid;gap:8px;max-height:300px;overflow:auto;padding-right:2px}
+.log div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.4;font-size:14px}
+.log time{color:var(--muted);font-size:12px;display:block}
+textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:11px;font-size:12px;word-break:break-all}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1}
+.notice{border-radius:13px;padding:11px 13px;background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid var(--gold);line-height:1.45;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);background:#171b2e;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px 17px;font-weight:750;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:fixed;z-index:40;font-weight:900;color:var(--gold2);pointer-events:none;animation:rise .8s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+@keyframes rise{to{transform:translateY(-52px);opacity:0}}
+.modal-back{position:fixed;inset:0;background:rgba(6,8,20,.68);display:none;place-items:center;z-index:70;padding:16px}
+.modal-back.show{display:grid}
+.modal{background:var(--card);border:1px solid var(--gold);border-radius:20px;box-shadow:var(--shadow);max-width:520px;width:100%;padding:22px}
+.modal .kicker{color:var(--gold);font-weight:850;letter-spacing:.07em;text-transform:uppercase;font-size:12px}
+.modal h2{margin:6px 0 8px;font-size:24px;line-height:1.15}
+.modal p{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.modal .choices{display:grid;gap:10px}
+.modal .choice{text-align:left;min-height:58px;font-size:16px}
+.modal .choice small{display:block;font-weight:650;opacity:.85;margin-top:2px;font-size:13.5px}
+.modal .choice small.need{color:var(--red);font-weight:850;opacity:1}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat strong{font-size:19px}.stat em{font-size:11.5px}.shortcuts{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr 1fr}.actions .btn{padding:10px 6px}}
+@media(max-width:520px){.wrap{padding:12px 10px 36px}.card{padding:15px}.meters{grid-template-columns:1fr 1fr 1fr;gap:7px}.meter strong{font-size:18px}.item{grid-template-columns:1fr}.buy{width:100%}.stats{top:4px}.stat{padding:10px}.hero{align-items:flex-start}.awards{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr}.game .earn{text-align:left}.game .earn .btn{margin-left:0}}
+/* --- Interactive office --- */
+.office-wrap{position:relative;max-width:640px;margin:0 auto}
+.office-scene [data-dev]{cursor:pointer}
+.office-scene [data-decor]{cursor:grab;touch-action:none}
+.office-scene [data-decor]:active{cursor:grabbing}
+.dev-body{animation:bob 1.15s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.arm{animation:typeArm .17s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+@keyframes typeArm{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+.code-line{animation:flick .9s steps(2,end) infinite alternate}
+@keyframes flick{from{opacity:.3}to{opacity:1}}
+.walk-dev{animation:walkX 15s ease-in-out infinite alternate}
+@keyframes walkX{from{transform:translateX(0)}to{transform:translateX(330px)}}
+.walk-bob{animation:bob .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.star{animation:flick 1.6s ease-in-out infinite alternate}
+.office-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.office-row .hint{color:var(--muted);font-size:13.5px;font-weight:650}
+.office-pop{position:absolute;left:10px;right:10px;bottom:10px;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--gold);border-radius:16px;padding:13px 15px;box-shadow:var(--shadow);z-index:5;backdrop-filter:blur(6px)}
+.office-pop b{font-size:16px}
+.office-pop p{margin:3px 0 10px;color:var(--muted);line-height:1.45;font-size:14.5px}
+.office-pop .choices{display:flex;gap:8px;flex-wrap:wrap}
+.office-pop .choices .btn{flex:1;min-width:130px}
+.office-pop .choices .btn small{display:block;font-weight:650;opacity:.85;font-size:12.5px;margin-top:1px}
+.office-pop .x{position:absolute;top:6px;right:8px;border:0;background:transparent;color:var(--muted);font-size:20px;min-height:36px;min-width:36px}
+.chat-bubble{position:absolute;top:10px;right:10px;z-index:5;border:1px solid var(--gold);background:var(--gold);color:#241a03;border-radius:999px;padding:9px 14px;font-weight:850;box-shadow:var(--shadow);animation:bob .7s ease-in-out infinite alternate}
+.fly-coin{position:fixed;z-index:90;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffdf8a,#f2c14e 55%,#d98f16);border:2px solid #ffe19a;color:#7a5205;display:grid;place-items:center;font-size:14px;font-weight:900;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pulse{animation:pulseStat .45s ease}
+@keyframes pulseStat{40%{transform:scale(1.07)}}
+.launch-back{position:fixed;inset:0;background:rgba(6,8,20,.78);display:none;place-items:center;z-index:80;padding:16px;overflow:hidden}
+.launch-back.show{display:grid}
+.launch-card{position:relative;background:var(--card);border:2px solid var(--gold);border-radius:24px;box-shadow:var(--shadow);max-width:480px;width:100%;padding:28px 24px;text-align:center;z-index:2}
+.launch-card .kicker{color:var(--gold);font-weight:850;letter-spacing:.09em;text-transform:uppercase;font-size:13px}
+.launch-card h2{font-family:Cinzel,serif;font-size:clamp(24px,6vw,34px);margin:8px 0 4px;line-height:1.15}
+.launch-card .verdict{color:var(--muted);font-size:16px;margin:0 0 14px}
+.launch-score{font-size:64px;font-weight:900;line-height:1;color:var(--gold)}
+.launch-score small{font-size:20px;color:var(--muted)}
+.launch-stars{color:var(--gold);font-size:26px;letter-spacing:4px;margin:6px 0 12px}
+.launch-gains{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:850;font-size:16px;margin-bottom:18px}
+.launch-gains span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 15px}
+.launch-card .row{margin-top:0}
+.confetti{position:absolute;top:-14px;width:9px;height:15px;z-index:1;pointer-events:none;border-radius:2px}
+
+/* --- Stage layout: office on show, coding on its own button --- */
+.play-layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.stage-col{display:grid;gap:16px;min-width:0}
+.shop-col{display:grid;gap:16px;min-width:0;position:sticky;top:142px;max-height:calc(100dvh - 158px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+.shop-col .card{padding:15px}
+.shop-col .card h2{font-size:18px}
+.stage-card{padding:14px}
+.stage-card h2{font-size:17px;color:var(--muted);margin-bottom:10px}
+.office-wrap{max-width:none}
+.office-scene{max-width:none;border-radius:18px;box-shadow:var(--shadow)}
+.office-tap-hint{color:var(--muted);font-size:13.5px;font-weight:650}
+.code-btn{width:100%;min-height:70px;margin-top:12px;font-size:22px;border-radius:16px}
+.code-btn small{display:block;font-size:14px;font-weight:700;opacity:.85;margin-top:2px}
+@media(max-width:900px){
+  .play-layout{grid-template-columns:1fr}
+  .shop-col{position:static;max-height:none;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <div class="crown" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M7 45 L12 18 L25 32 L32 12 L39 32 L52 18 L57 45 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="3" stroke-linejoin="round"/><rect x="9" y="47" width="46" height="6" rx="3" fill="#8b6cff"/><circle cx="32" cy="38" r="4" fill="#8b6cff"/></svg></div>
+      <div>
+        <h1>Crown<span>Dev</span> Sim</h1>
+        
+      </div>
+    </div>
+    <button class="btn small" id="btnSound" type="button" aria-pressed="true">Sound on</button>
+    <div class="studio-row">
+          <input id="studioName" maxlength="32" placeholder="Name your studio" aria-label="Studio name" autocomplete="off">
+          <button class="btn" id="btnStudioName" type="button" disabled>Save name</button>
+        </div>
+  </header>
+
+  <div class="hudbar">
+    <section class="stats" aria-label="Studio stats">
+      <div class="stat"><small>Coins</small><strong class="gold" id="stCoins">0</strong><em id="stIncome">+0 / sec</em></div>
+      <div class="stat"><small>Fans</small><strong class="pink" id="stFans">0</strong><em id="stFansRate">+0 / sec</em></div>
+      <div class="stat"><small>Code / tap</small><strong class="blue" id="stClick">1</strong><em id="stAuto">0 auto / sec</em></div>
+    </section>
+    <nav class="tabs" aria-label="Game sections">
+      <button type="button" class="tab" id="tabPlay" data-tab="play" aria-selected="true">Play</button>
+      <button type="button" class="tab" id="tabGames" data-tab="games" aria-selected="false">Games</button>
+      <button type="button" class="tab" id="tabMore" data-tab="more" aria-selected="false">More</button>
+    </nav>
+  </div>
+
+  <div class="panel" id="panelPlay">
+    <div class="play-layout">
+      <div class="stage-col">
+<section class="card stage-card" aria-labelledby="officeH">
+        <h2 id="officeH">Your office</h2>
+        <div class="office-wrap">
+          <div class="office-scene" id="officeScene"></div>
+          <button type="button" class="chat-bubble" id="chatBubble" hidden></button>
+          <div class="office-pop" id="officePop" hidden></div>
+        </div>
+        <button class="btn primary code-btn" id="btnCode" type="button" disabled>Write Code<small id="codeGain">Start development below first</small></button>
+        <div class="office-row"><span class="office-tap-hint">Tap a dev to chat · drag your decor around</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="btnTalk">Talk to team</button><button type="button" class="btn small" id="btnDayNight">Day / night: Auto</button></span></div>
+        <div class="office-cap"><div id="officeName">Garage</div><span id="officeBonus"></span></div>
+            </section>
+<section class="card" id="projectCard" aria-labelledby="projectH">
+        <div class="project-top">
+          <div>
+            <div class="game-no" id="gameNo">Game #1 in development</div>
+            <h2 id="projectH" style="position:absolute;left:-9999px">Current game</h2>
+            <div class="title-row">
+              <input id="gameTitle" maxlength="42" placeholder="Name your game" aria-label="Game title">
+              <button class="btn" id="reroll" type="button">↻ New title</button>
+            </div>
+            <div class="sequel-badge" id="sequelBadge"></div>
+          </div>
+          <div class="trend" id="trend">Sales boost ×1.0</div>
+        </div>
+        <div class="notice" id="startNotice"><b>Not started yet.</b> Pick the genre and size and name the game first — your team won't start work until you tap <b>Start Development</b> below.</div>
+
+        <div id="setupBlock"><div class="label">Genre</div>
+        <div class="chips" id="genres"></div>
+
+        <div class="label">Game size</div>
+        <div class="chips" id="scopes"></div>
+
+        </div><div id="buildBlock" hidden><div class="label">Progress <span id="devText">0 / 40 code</span></div>
+        <div class="bar"><i id="devBar"></i><div class="bar-text" id="devPct">0%</div></div>
+
+        <div class="meters">
+          <div class="meter"><small>Quality</small><strong class="green" id="mQuality">10</strong><div class="mini"><i id="qBar" style="background:var(--green)"></i></div></div>
+          <div class="meter"><small>Bugs</small><strong class="pink" id="mBugs">0</strong><div class="mini"><i id="bBar" style="background:var(--red)"></i></div></div>
+          <div class="meter"><small>Hype</small><strong class="blue" id="mHype">0</strong><div class="mini"><i id="hBar" style="background:var(--blue)"></i></div></div>
+        </div>
+        <p class="sub" style="margin:12px 0 0">Expected score: <b id="scorePreview" style="color:var(--gold)">—</b> <span id="scoreNote"></span></p>
+
+        <div class="actions">
+          <button class="btn" id="btnFix" type="button">Fix Bugs<small id="fixGain">−1 bug</small></button>
+          <button class="btn" id="btnPolish" type="button">Polish<small id="polishCost">+4 quality · 15 coins</small></button>
+          <button class="btn" id="btnMarket" type="button">Marketing<small id="marketCost">+6 hype · 20 coins</small></button>
+        </div>
+        </div><button class="btn greenb launch" id="btnLaunch" type="button" disabled>Finish the game to launch</button>
+      </section>
+      </div>
+      <aside class="shop-col" aria-label="Shop: hire help, upgrades, office and decor">
+    <section class="card">
+        <h2>Hire help</h2>
+        <p class="sub">They work automatically. Salaries come out every second.</p>
+        <div class="notice" id="upkeepInfo" style="margin:0 0 12px">No payroll or rent yet.</div>
+        <div class="shop" id="teamShop"></div><button type="button" class="btn small showmore" data-showmore="teamShop" aria-expanded="false">Show all roles</button>
+      </section>
+    <section class="card">
+        <h2>Upgrades</h2>
+        <div class="shop" id="upgradeShop"></div><button type="button" class="btn small showmore" data-showmore="upgradeShop" aria-expanded="false">Show all upgrades</button>
+      </section>
+    <section class="card">
+        <h2>Office &amp; decor</h2>
+        <p class="sub">Bigger office, faster everything. Decor is draggable in the scene.</p>
+        <button class="btn primary" id="btnOffice" type="button" style="width:100%;min-height:54px">Upgrade office</button>
+        <details class="fold"><summary>Office decor</summary><div class="shop" id="decorShop"></div></details>
+      </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="col panel" id="panelGames" hidden>
+    <section class="card">
+        <h2>Latest reviews</h2>
+        <p class="sub" id="reviewsSub">Critics are sharpening their keyboards…</p>
+        <div class="reviews" id="reviews"><div class="empty">Launch a game and the reviews roll in.</div></div>
+      </section>
+    <section class="card">
+        <h2>Your games</h2>
+        <p class="sub">Sales cool off over time. Updates refresh a game; sequels bring its fans back.</p>
+        <div class="catalog" id="catalog"><div class="empty">No games launched yet. Your first hit starts here.</div></div>
+      </section>
+  </div>
+
+  <div class="col panel" id="panelMore" hidden>
+    <section class="card">
+        <h2>Studio at a glance</h2>
+        <div class="mini-stats" style="margin-top:12px">
+          <div class="mini-stat"><small>Games launched</small><strong id="stGames">0</strong><em id="stTotalGames">0 all-time</em></div>
+          <div class="mini-stat"><small>Shards</small><strong class="purple" id="stShards">0</strong><em id="stMult">×1.00 boost</em></div>
+        </div>
+        <p class="sub" id="fanTierText" style="margin:12px 0 0"></p>
+      </section>
+    <section class="card">
+        <h2>Prestige</h2>
+        <p class="sub">Restart for Shards — <b>+8% to everything</b> each, forever. Office, decor and awards stay.</p>
+        <div class="notice" id="prestigeInfo">Earn more this run to unlock prestige.</div>
+        <button class="btn purpleb" id="btnPrestige" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Prestige</button>
+      </section>
+    <section class="card">
+        <h2>Awards shelf</h2>
+        <p class="sub" id="awardsSub">Win awards for great games and big milestones. They stay yours forever, even after prestige.</p>
+        <details class="fold"><summary>Show all awards</summary><div class="awards" id="awards"></div></details>
+      </section>
+    <section class="card">
+        <details class="fold"><summary>Studio news</summary><div class="log" id="log"></div></details>
+      </section>
+    <section class="card" id="saveCard">
+        <h2>Save your game</h2>
+        <details class="fold"><summary>Save code, load, or start over</summary><textarea id="saveBox" placeholder="Your save code will appear here. To resume, paste a save code here and tap Load save." aria-label="Save code"></textarea>
+        <div class="row">
+          <button class="btn primary" id="btnCopySave" type="button">Copy save</button>
+          <button class="btn" id="btnDownload" type="button">Download</button>
+        </div>
+        <div class="row">
+          <button class="btn greenb" id="btnLoad" type="button">Load save</button>
+          <button class="btn danger" id="btnReset" type="button">Start over</button>
+        </div>
+        <div class="notice" id="saveStatus">Your game saves automatically in this browser. Grab a save code to move it to another device.</div></details>
+      </section>
+  </div>
+<footer style="text-align:center;color:var(--muted);font-size:14px;padding:18px 8px 4px">
+<p>CrownDev Sim plays free in your browser — no download. Your save stays on this device.</p>
+<p><a href="../" style="color:var(--gold);font-weight:700">DaddyMonarch</a> &middot; <a href="../crownplay/" style="color:var(--gold);font-weight:700">CrownPlay</a> &middot; <a href="../products.html" style="color:var(--gold);font-weight:700">More products</a></p>
+</footer>
+</main>
+
+<div class="launch-back" id="launchBack">
+  <div class="launch-card" role="dialog" aria-modal="true" aria-labelledby="launchTitle">
+    <div class="kicker">Launch day</div>
+    <h2 id="launchTitle">Your game</h2>
+    <p class="verdict" id="launchVerdict"></p>
+    <div class="launch-score"><span id="launchScore">0</span><small> / 100</small></div>
+    <div class="launch-stars" id="launchStars"></div>
+    <div class="launch-gains"><span class="gold" id="launchCoins"></span><span class="pink" id="launchFans"></span></div>
+    <div class="row">
+      <button class="btn primary" id="btnLaunchReviews" type="button">See the reviews</button>
+      <button class="btn" id="btnLaunchNext" type="button">Next game</button>
+    </div>
+  </div>
+</div>
+<div class="modal-back" id="eventBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventTitle">
+    <div class="kicker">Studio event</div>
+    <h2 id="eventTitle">Something happened</h2>
+    <p id="eventText"></p>
+    <div class="choices" id="eventChoices"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var GENRES=[
+ {id:"platformer",name:"Platformer",fans:0,mult:1,words:["Crown","Pixel","Leap","Kingdom","Bounce","Turbo"]},
+ {id:"puzzle",name:"Puzzle",fans:0,mult:0.95,words:["Gem","Riddle","Crown","Logic","Prism","Vault"]},
+ {id:"rpg",name:"RPG",fans:120,mult:1.2,words:["Realm","Blade","Crown","Dragon","Quest","Ashes"]},
+ {id:"sim",name:"Simulator",fans:600,mult:1.25,words:["Tycoon","Empire","Studio","Crown","Factory","Mayor"]},
+ {id:"horror",name:"Horror",fans:2500,mult:1.35,words:["Hollow","Midnight","Crown","Whisper","Crypt","Static"]},
+ {id:"strategy",name:"Strategy",fans:10000,mult:1.5,words:["Empire","Crown","Siege","Throne","Legion","Dominion"]},
+ {id:"racing",name:"Racing",fans:40000,mult:1.65,words:["Turbo","Crown","Drift","Velocity","Apex","Nitro"]},
+ {id:"sandbox",name:"Sandbox",fans:150000,mult:1.9,words:["Infinite","Crown","Worldforge","Realm","Creator","Odyssey"]}
+];
+var SCOPES=[
+ {name:"Small",req:50,reward:1,unlock:0,devCost:8},
+ {name:"Medium",req:170,reward:2.6,unlock:1,devCost:25},
+ {name:"Large",req:560,reward:6.5,unlock:3,devCost:110},
+ {name:"Huge",req:1900,reward:17,unlock:6,devCost:450},
+ {name:"AAA",req:6500,reward:45,unlock:10,devCost:2000},
+ {name:"Mega",req:23000,reward:130,unlock:16,devCost:7500}
+];
+var TEAM=[
+ {id:"junior",name:"Junior Dev",desc:"+1 code every second",base:60,growth:1.20,salary:0.04},
+ {id:"artist",name:"Artist",desc:"Slowly raises quality while you build",base:160,growth:1.21,salary:0.09},
+ {id:"senior",name:"Senior Dev",desc:"+6 code every second",base:650,growth:1.21,salary:0.40},
+ {id:"qa",name:"QA Tester",desc:"Fixes bugs on their own",base:950,growth:1.22,salary:0.55},
+ {id:"marketer",name:"Marketer",desc:"Slowly builds hype while you build",base:1600,growth:1.22,salary:0.90},
+ {id:"designer",name:"Game Designer",desc:"+18 code every second, raises quality",base:5200,growth:1.23,salary:2.6},
+ {id:"producer",name:"Producer",desc:"+75 code every second, team works 10% faster",base:32000,growth:1.24,salary:14},
+ {id:"studio",name:"Whole Studio Wing",desc:"+450 code every second, raises quality and hype",base:260000,growth:1.26,salary:110}
+];
+var UPGRADES=[
+ {id:"keyboard",name:"Better Keyboards",desc:"+1 code per tap, each level",base:75,growth:1.75},
+ {id:"engine",name:"Crown Engine",desc:"Team codes 25% faster, each level",base:500,growth:2.0},
+ {id:"monetize",name:"Storefront Deals",desc:"Your games earn 20% more, each level",base:800,growth:2.05},
+ {id:"qaTools",name:"Bug Squasher Tools",desc:"Fix 1 more bug per tap, each level",base:350,growth:1.9},
+ {id:"ads",name:"Ad Network",desc:"Marketing builds 35% more hype, each level",base:600,growth:2.0},
+ {id:"fanclub",name:"Fan Club",desc:"Win 30% more fans, each level",base:1200,growth:2.1},
+ {id:"training",name:"Training Program",desc:"Studio investment: +5% code from taps and team, each level",base:600,growth:2.05},
+ {id:"research",name:"Research Lab",desc:"Studio investment: +5% game sales, each level",base:900,growth:2.1},
+ {id:"brand",name:"Brand Campaigns",desc:"Studio investment: +8% fans, each level",base:750,growth:2.05}
+];
+var OFFICES=[
+ {name:"Garage",cost:0,rent:0,wall:"#232743",floor:"#171a2e",blurb:"One desk, big dreams."},
+ {name:"Small Office",cost:1500,rent:0.2,wall:"#2a2f52",floor:"#1b1f38",blurb:"Real chairs. A door that closes."},
+ {name:"Studio Floor",cost:18000,rent:1.5,wall:"#31376a",floor:"#20244a",blurb:"Neon sign, couch, actual meetings."},
+ {name:"Crown HQ",cost:180000,rent:12,wall:"#3a2f63",floor:"#261e4d",blurb:"Skyline views and a trophy shelf."},
+ {name:"Crown Tower",cost:1800000,rent:90,wall:"#4a3560",floor:"#2e2148",blurb:"Your name on the building. Gold crown on top."}
+];
+var DECOR=[
+ {id:"plant",name:"Office Plant",desc:"Slowly raises quality. It believes in you.",cost:350},
+ {id:"coffee",name:"Coffee Machine",desc:"Tap and team code 8% faster.",cost:1000},
+ {id:"neon",name:"Neon Crown Sign",desc:"Slowly builds hype while you build.",cost:3000},
+ {id:"arcade",name:"Arcade Cabinet",desc:"Win 15% more fans from everything.",cost:9000},
+ {id:"server",name:"Server Rack",desc:"Your games earn 12% more.",cost:25000},
+ {id:"goldcrown",name:"Solid Gold Crown",desc:"Everything earns 10% more. Pure flex.",cost:120000}
+];
+var FAN_TIERS=[
+ {fans:0,name:"Unknown Studio"},{fans:100,name:"Getting Noticed"},{fans:1000,name:"Indie Darling"},
+ {fans:10000,name:"Rising Studio"},{fans:100000,name:"Fan Favorite"},{fans:1000000,name:"Household Name"},
+ {fans:10000000,name:"Industry Legend"},{fans:100000000,name:"Crown Royalty"}
+];
+var AWARDS=[
+ {id:"first",glyph:"★",name:"First Launch",desc:"Ship your first game",bonus:40,test:function(c){return S.totalGames>=1}},
+ {id:"hit",glyph:"♛",name:"Certified Hit",desc:"Launch a game scoring 80+",bonus:180,test:function(c){return c.score>=80}},
+ {id:"masterpiece",glyph:"♛",name:"Masterpiece",desc:"Launch a game scoring 95+",bonus:1800,test:function(c){return c.score>=95}},
+ {id:"bugfree",glyph:"✓",name:"Flawless Launch",desc:"Score 70+ with zero bugs",bonus:300,test:function(c){return c.score>=70&&c.bugs<1}},
+ {id:"hotgenre",glyph:"▲",name:"Trend Rider",desc:"Score 75+ in a hot genre",bonus:350,test:function(c){return c.score>=75&&c.trend>=1.3}},
+ {id:"sequel",glyph:"↻",name:"Sequel Success",desc:"A sequel scoring 75+",bonus:700,test:function(c){return !!c.sequelOf&&c.score>=75}},
+ {id:"five",glyph:"★",name:"Prolific Studio",desc:"Launch 5 games all-time",bonus:500,test:function(c){return S.totalGames>=5}},
+ {id:"fifteen",glyph:"★",name:"Game Factory",desc:"Launch 15 games all-time",bonus:3500,test:function(c){return S.totalGames>=15}},
+ {id:"fans1k",glyph:"♥",name:"1K Fans",desc:"Reach 1,000 fans",bonus:200,test:function(c){return S.fans>=1000}},
+ {id:"fans100k",glyph:"♥",name:"100K Fans",desc:"Reach 100,000 fans",bonus:7000,test:function(c){return S.fans>=100000}},
+ {id:"aaa",glyph:"◆",name:"AAA Ambition",desc:"Launch a AAA or Mega game",bonus:3000,test:function(c){return c.scope>=4}},
+ {id:"prestige",glyph:"✦",name:"Reborn Studio",desc:"Prestige for the first time",bonus:1000,test:function(c){return S.prestiges>=1}},
+ {id:"office",glyph:"⌂",name:"Corner Office",desc:"Reach Crown HQ or higher",bonus:5000,test:function(c){return S.office>=3}},
+ {id:"million",glyph:"$",name:"Million-Coin Studio",desc:"Earn 1M coins all-time",bonus:9000,test:function(c){return S.lifetimeCoins>=1000000}}
+];
+var OUTLETS=["Pixel Post","The Daily Grind","Loot Goblin Weekly","Crit Happens","Save Point Times","Button Mashers Union","The Cozy Gamer","Patch Notes Daily"];
+var REVIEW_POOLS=[
+ {min:85,quotes:[
+  "I cancelled my weekend plans. Then I cancelled the rescheduled ones too.",
+  "My backlog just filed a restraining order against this game.",
+  "10/10, would lose sleep, friends and one houseplant to this again.",
+  "The credits rolled and I applauded my monitor. Alone. Twice.",
+  "This is the game other games write in their diaries about."]},
+ {min:65,quotes:[
+  "Genuinely great, and my thumbs have filed a formal thank-you note.",
+  "A few rough edges, but the fun hits like a freight train made of confetti.",
+  "I came for a quick session and surfaced three hours later, blinking.",
+  "Not perfect, but my couch has a permanent dent now. Worth it.",
+  "The kind of game you recommend to friends and then watch them vanish."]},
+ {min:45,quotes:[
+  "There's a good game in here. It waved at me a couple of times.",
+  "Charming, janky, and weirdly hard to put down. Like a raccoon with a kazoo.",
+  "Half the bugs feel like features. The other half owe me an apology.",
+  "I finished it out of spite, then started again out of affection.",
+  "A solid 6 that occasionally dresses up as an 8 for parties."]},
+ {min:0,quotes:[
+  "I have seen screensavers with more confidence than this launch build.",
+  "The tutorial boss was the frame rate. It remains undefeated.",
+  "Bold of them to ship the alpha and call the bugs 'surprise mechanics'.",
+  "My controller asked for a transfer to a different game.",
+  "Somewhere in here is a game. We sent a search party."]}
+];
+function makeTitle(g){
+  var a=g.words[Math.floor(Math.random()*g.words.length)];
+  var b=g.words[Math.floor(Math.random()*g.words.length)];
+  if(a===b)b=(a==="Crown"?"Quest":"Crown");
+  var suffix=["",""," II"," Legends"," Rising"," Deluxe"," Chronicles"," Infinite"][Math.floor(Math.random()*8)];
+  return a+" "+b+suffix;
+}
+function sequelTitle(title){
+  var roman={"II":"III","III":"IV","IV":"V","V":"VI","VI":"VII","VII":"VIII","VIII":"IX","IX":"X"};
+  var m=title.match(/^(.*?)\s+(\d+)$/);
+  if(m)return m[1]+" "+(+m[2]+1);
+  m=title.match(/^(.*?)\s+(II|III|IV|V|VI|VII|VIII|IX)$/);
+  if(m)return m[1]+" "+roman[m[2]];
+  return title+" 2";
+}
+function freshProject(num){
+  var g=GENRES[0];
+  return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1};
+}
+function defaultState(){
+  var s={v:2,studioName:"",coins:50,fans:0,shards:0,prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
+    team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,savedAt:Date.now(),
+    sound:true,dayNight:"auto",decorPos:{}};
+  TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
+  DECOR.forEach(function(d){s.decor[d.id]=false});
+  GENRES.forEach(function(g){s.trends[g.id]=+(0.85+Math.random()*0.6).toFixed(2)});
+  s.project=freshProject(1);
+  s.project.trend=s.trends[s.project.genre];
+  return s;
+}
+var S=defaultState();
+var $=function(id){return document.getElementById(id)};
+function fmt(n){
+  if(!isFinite(n))return"∞";
+  if(n<0)return"-"+fmt(-n);
+  if(n<1000)return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
+  var units=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+  var u=-1;while(n>=1000&&u<units.length-1){n/=1000;u++}
+  var s=n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2);
+  if(s.indexOf(".")>-1)s=s.replace(/0+$/,"").replace(/\.$/,"");
+  return s+units[u];
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function genre(){return GENRES.filter(function(g){return g.id===S.project.genre})[0]||GENRES[0]}
+function scope(){return SCOPES[S.project.scope]}
+function marketTrend(id){var v=S.trends&&S.trends[id];return (typeof v==="number"&&isFinite(v))?v:1}
+function trendWord(v){return v>=1.3?"Hot":v>=1.05?"Rising":v>=0.9?"Steady":"Cold"}
+function lockTrend(){if(!S.project.trendLocked){S.project.trend=marketTrend(S.project.genre);S.project.trendLocked=true}}
+function salesMult(){return genre().mult*S.project.trend*(S.project.sequelBonus||1)}
+function required(){return Math.ceil(scope().req*Math.pow(1.17,S.games))}
+function devCost(){return Math.ceil(scope().devCost*Math.pow(1.10,S.games))}
+function mult(){return 1+S.shards*0.08}
+function officeMult(){return 1+S.office*0.10}
+function codeFactor(){return officeMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.training||0)*0.05)}
+function incomeFactor(){return officeMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.research||0)*0.05)}
+function fansFactor(){return (S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(1+(S.upgrades.brand||0)*0.08)}
+function clickPower(){return (1+S.upgrades.keyboard)*mult()*codeFactor()}
+function teamTotal(){return TEAM.reduce(function(a,t){return a+S.team[t.id]},0)}
+function payroll(){return TEAM.reduce(function(a,t){return a+S.team[t.id]*(t.salary||0)},0)}
+function rent(){return OFFICES[S.office].rent||0}
+function upkeep(){return payroll()+rent()}
+function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
+function autoCode(){
+  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*75+S.team.studio*450;
+  return base*(1+S.team.producer*0.10)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
+}
+function salesDecay(g){return Math.max(0.2,Math.pow(0.5,(g.age||0)/900))}
+function effectiveIncome(g){return g.income*salesDecay(g)}
+function updateCost(g){return Math.ceil(25+g.income*80*Math.pow(1.65,g.updates||0))}
+function catalogIncome(){
+  var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)},0);
+  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+}
+function fansRate(){
+  var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)*0.004*(g.score/60)},0);
+  return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor();
+}
+var HYPE_MAX=100;
+function addHype(n){S.project.hype=Math.min(HYPE_MAX,S.project.hype+n)}
+function score(){
+  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6 + Math.min(S.project.hype,HYPE_MAX)*0.35;
+  return Math.max(5,Math.min(120,Math.round(raw)));
+}
+function polishCost(){return Math.ceil(20*Math.pow(1.28,S.games)*(1+S.project.quality/45))}
+function marketCost(){return Math.ceil(28*Math.pow(1.28,S.games)*(1+S.project.hype/40))}
+function teamCost(t){return Math.ceil(t.base*Math.pow(t.growth,S.team[t.id]))}
+function upCost(u){return Math.ceil(u.base*Math.pow(u.growth,S.upgrades[u.id]))}
+var PRESTIGE_DIV=6000;
+function prestigeGain(){return Math.floor(Math.sqrt(S.runCoins/PRESTIGE_DIV))}
+function fmtRate(n){
+  n=Math.abs(n);
+  if(n>0&&n<0.01)return "0.01";
+  if(n<10){var s=n.toFixed(2);return s.replace(/0+$/,"").replace(/\.$/,"")}
+  return fmt(n);
+}
+function fanTierIndex(){var i=0;FAN_TIERS.forEach(function(t,idx){if(S.fans>=t.fans)i=idx});return i}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3400)}
+function addLog(msg){
+  S.log.unshift({t:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),msg:msg});
+  S.log=S.log.slice(0,30);renderLog();
+}
+function renderLog(){
+  $("log").innerHTML=S.log.length?S.log.map(function(l){return "<div><time>"+escapeHtml(l.t)+"</time>"+escapeHtml(l.msg)+"</div>"}).join(""):'<div>Your studio story starts now.</div>';
+}
+function gainCoins(n){S.coins+=n;S.runCoins+=n;S.lifetimeCoins+=n}
+
+/* ---------- Sound ---------- */
+var AC=null;
+function beep(freq,delay,dur,type,vol){
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sfx(name){
+  if(!S.sound)return;
+  var P={
+    code:[[620+Math.random()*160,0,0.07,"square",0.035]],
+    fix:[[420,0,0.08,"triangle"],[580,0.06,0.09,"triangle"]],
+    polish:[[880,0,0.09],[1320,0.07,0.13]],
+    market:[[523,0,0.1,"triangle"],[659,0.07,0.1,"triangle"],[784,0.14,0.14,"triangle"]],
+    coin:[[988,0,0.08],[1319,0.06,0.15]],
+    buy:[[784,0,0.09,"triangle"],[1047,0.07,0.13,"triangle"]],
+    pop:[[520,0,0.06,"triangle",0.05]],
+    error:[[180,0,0.16,"sawtooth",0.04]],
+    launch:[[523,0,0.15,"triangle",0.08],[659,0.12,0.15,"triangle",0.08],[784,0.24,0.15,"triangle",0.08],[1047,0.36,0.34,"triangle",0.09],[1319,0.5,0.3,"sine",0.06]]
+  }[name];
+  if(P)P.forEach(function(n){beep(n[0],n[1],n[2],n[3],n[4])});
+}
+$("btnSound").onclick=function(){
+  S.sound=!S.sound;
+  if(S.sound)sfx("coin");
+  render();
+};
+$("btnDayNight").onclick=function(){
+  S.dayNight=S.dayNight==="auto"?"day":S.dayNight==="day"?"night":"auto";
+  sfx("pop");render();
+};
+
+/* ---------- Flying coins ---------- */
+var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function flyCoins(x,y,count){
+  if(reducedMotion)return;
+  var target=$("stCoins").getBoundingClientRect();
+  var tx=target.left+target.width/2,ty=target.top+target.height/2;
+  for(var i=0;i<(count||3);i++){
+    (function(i){
+      var c=document.createElement("div");
+      c.className="fly-coin";c.textContent="♛";
+      c.style.left=(x-13+(Math.random()*36-18))+"px";
+      c.style.top=(y-13+(Math.random()*24-12))+"px";
+      document.body.appendChild(c);
+      var dx=tx-x,dy=ty-y;
+      var anim=c.animate([
+        {transform:"translate(0,0) scale(1)",opacity:1},
+        {transform:"translate("+(dx*0.5)+"px,"+(dy*0.5-90)+"px) scale(1.15)",opacity:1,offset:0.55},
+        {transform:"translate("+dx+"px,"+dy+"px) scale(0.35)",opacity:0.85}
+      ],{duration:640+i*60,delay:i*55,easing:"cubic-bezier(.3,.7,.4,1)",fill:"forwards"});
+      anim.onfinish=function(){
+        c.remove();
+        if(i===0){
+          sfx("coin");
+          var stat=$("stCoins").closest(".stat");
+          stat.classList.remove("pulse");void stat.offsetWidth;stat.classList.add("pulse");
+        }
+      };
+    })(i);
+  }
+}
+
+/* ---------- Devs: names, moods, mini choices ---------- */
+var DEV_NAMES=["You","Maya","Jordan","Priya","Sam","Alex","Rin","Leo"];
+function officePhase(){
+  if(S.dayNight!=="auto")return S.dayNight;
+  var h=new Date().getHours();
+  return (h>=19||h<6)?"night":(h>=17||h<8)?"dusk":"day";
+}
+function devMood(i){
+  var p=S.project;
+  if(unpaidTeam())return{label:"Stressed",line:"Payroll's looking thin, boss. We believe in you, but rent is rent.",color:"#ff6b7a"};
+  if(!p.started)return{label:"Waiting",line:"Say the word and we start building. Snacks are stocked.",color:"#f2c14e"};
+  if(p.progress>=required())return{label:"Ready to ship",line:"It's done. Ship it, ship it, ship it!",color:"#43d68a"};
+  if(p.bugs>=12)return{label:"Bug hunting",line:"The bugs have unionized. Send QA and snacks.",color:"#ff7ac3"};
+  if(p.hype>=80)return{label:"Hyped",line:"The internet is READY for this one.",color:"#54b9ff"};
+  if(p.quality>=85)return{label:"Proud",line:"This might honestly be our best work yet.",color:"#43d68a"};
+  var rot=[
+    {label:"In the zone",line:"Don't talk to me, the code is flowing.",color:"#43d68a"},
+    {label:"Coffee-powered",line:"Third cup. I can see the matrix now.",color:"#f2c14e"},
+    {label:"Dreaming in code",line:"I fixed a bug in my sleep last night. For real.",color:"#8b6cff"},
+    {label:"Lo-fi and locked in",line:"Beats on, bugs out. This is the way.",color:"#54b9ff"}
+  ];
+  return rot[(i+Math.floor(Date.now()/60000))%rot.length];
+}
+var lastOfficeBonus=0,OFFICE_CD=25000;
+function officeReady(){return Date.now()-lastOfficeBonus>=OFFICE_CD}
+function officeScenarios(name){
+  var pizza=Math.ceil(15+S.games*10+catalogIncome()*4);
+  var fansGain=Math.ceil(10+S.fans*0.02+S.games*5);
+  return [
+    {text:name+" leans over: “Can we hide a secret level in "+S.project.title+"? Players love that stuff.”",choices:[
+      {label:"Yes, hide it",desc:"+3 quality, +2 bugs",apply:function(){S.project.quality=Math.min(100,S.project.quality+3);S.project.bugs+=2;return "Secret level hidden. +3 quality, +2 bugs snuck in."}},
+      {label:"Tease it instead",desc:"+4 hype",apply:function(){addHype(4);return "You teased a secret. The forums are feral. +4 hype."}}]},
+    {text:name+" asks: “Pizza Friday? The team has been grinding.”",choices:[
+      {label:"Pizza for everyone",desc:"Pay "+fmt(pizza)+" coins, +6 hype",cost:pizza,apply:function(){S.coins-=pizza;addHype(6);return "Pizza Friday! Morale and hype +6."}},
+      {label:"Rain check",desc:"+2 quality, heads down",apply:function(){S.project.quality=Math.min(100,S.project.quality+2);return "Heads down, cleaner code. +2 quality."}}]},
+    {text:name+" has an idea: “Stream a playtest tonight, or keep polishing in secret?”",choices:[
+      {label:"Stream the playtest",desc:"+5 hype, +"+fmt(fansGain)+" fans",apply:function(){addHype(5);S.fans+=fansGain;return "Playtest stream popped off: +5 hype, +"+fmt(fansGain)+" fans."}},
+      {label:"Polish in secret",desc:"+3 quality",apply:function(){S.project.quality=Math.min(100,S.project.quality+3);return "Quiet polish session. +3 quality."}}]},
+    {text:name+" grins: “A fan drew fan-art of our game. Name an NPC after them?”",choices:[
+      {label:"Name the NPC",desc:"+"+fmt(fansGain)+" fans",apply:function(){S.fans+=fansGain;return "The fan cried happy tears. +"+fmt(fansGain)+" fans."}},
+      {label:"Share the art",desc:"+4 hype",apply:function(){addHype(4);return "Fan-art went semi-viral. +4 hype."}}]},
+    {text:name+" stands up and stretches: “Brain break, or one more sprint?”",choices:[
+      {label:"Brain break",desc:"+3 quality",apply:function(){S.project.quality=Math.min(100,S.project.quality+3);return "Rested brains, better code. +3 quality."}},
+      {label:"One more sprint",desc:S.project.started?"+8% progress, +1 bug":"+4 hype",apply:function(){
+        if(S.project.started){addProgress(required()*0.08);S.project.bugs+=1;return "Sprint done: +8% progress, +1 bug."}
+        addHype(4);return "Sprint turned into a hype post. +4 hype."}}]}
+  ];
+}
+function closeOfficePop(){$("officePop").hidden=true;$("officePop").innerHTML=""}
+function showOfficePop(title,text,choices){
+  var pop=$("officePop");
+  pop.innerHTML='<button type="button" class="x" aria-label="Close">×</button><b>'+escapeHtml(title)+'</b><p>'+escapeHtml(text)+'</p><div class="choices"></div>';
+  var box=pop.querySelector(".choices");
+  choices.forEach(function(ch){
+    var b=document.createElement("button");
+    b.type="button";b.className="btn"+(ch.primary?" primary":"");
+    var cantPay=ch.cost&&S.coins<ch.cost;
+    b.innerHTML=escapeHtml(ch.label)+(ch.desc?"<small>"+escapeHtml(cantPay?"Need "+fmt(ch.cost)+" coins — you have "+fmt(Math.floor(S.coins)):ch.desc)+"</small>":"");
+    b.disabled=!!cantPay;
+    b.onclick=function(){
+      if(ch.cost&&S.coins<ch.cost){sfx("error");return}
+      closeOfficePop();
+      if(ch.apply){
+        lastOfficeBonus=Date.now();
+        var msg=ch.apply();
+        toast(msg);sfx("coin");
+        checkFanTier();checkAwards({});
+      }
+      render();
+    };
+    box.appendChild(b);
+  });
+  pop.querySelector(".x").onclick=function(){closeOfficePop();sfx("pop")};
+  pop.hidden=false;
+  sfx("pop");
+}
+function devChat(i){
+  var name=DEV_NAMES[i%DEV_NAMES.length],mood=devMood(i);
+  $("chatBubble").hidden=true;
+  if(!officeReady()){
+    showOfficePop(name+" · "+mood.label,"“"+mood.line+"” (Back to work — chat again in a bit.)",[{label:"Back to work",primary:true}]);
+    return;
+  }
+  var sc=officeScenarios(name)[Math.floor(Math.random()*5)];
+  showOfficePop(name+" · "+mood.label,"“"+mood.line+"” "+sc.text,sc.choices);
+}
+var DECOR_FLAVOR={
+  plant:"The plant has seen every crunch. It believes in you. Drag it somewhere sunnier.",
+  coffee:"The true senior dev of this studio. Drag it closer to whoever needs it most.",
+  neon:"Your name in lights. Drag it to the perfect spot on the wall.",
+  arcade:"High score holder: Maya. Nobody talks about it. Drag it anywhere.",
+  server:"It hums the song of your people (and your sales). Drag with care.",
+  goldcrown:"Solid gold. Pure flex. Drag your crown wherever it shines best."
+};
+function decorChat(id){
+  var d=DECOR.filter(function(x){return x.id===id})[0];
+  showOfficePop(d?d.name:"Decor",DECOR_FLAVOR[id]||"Nice. Drag it anywhere you like.",[{label:"Looks great",primary:true}]);
+}
+/* Proactive chat bubble */
+var nextChatAt=Date.now()+45000,chatBubbleDev=1,chatBubbleUntil=0;
+function maybeChatBubble(){
+  var bubble=$("chatBubble");
+  if(!bubble.hidden){
+    if(Date.now()>chatBubbleUntil){bubble.hidden=true;nextChatAt=Date.now()+60000}
+    return;
+  }
+  if(currentTab!=="play"||!$("officePop").hidden||Date.now()<nextChatAt||!officeReady()||teamTotal()<1)return;
+  chatBubbleDev=1+Math.floor(Math.random()*Math.min(5,teamTotal()));
+  bubble.textContent="💬 "+DEV_NAMES[chatBubbleDev]+" wants a word";
+  bubble.hidden=false;
+  chatBubbleUntil=Date.now()+20000;
+  sfx("pop");
+}
+$("chatBubble").onclick=function(){
+  nextChatAt=Date.now()+75000;
+  devChat(chatBubbleDev);
+};
+
+/* ---------- Launch day celebration ---------- */
+function showLaunch(title,sc,advance,fansWon,verdict){
+  $("launchTitle").textContent=title;
+  $("launchVerdict").textContent="Critics call it "+verdict+".";
+  $("launchStars").textContent=starsText(Math.max(1,Math.min(5,Math.round(sc/20))));
+  $("launchCoins").textContent="+"+fmt(advance)+" coins";
+  $("launchFans").textContent="+"+fmt(fansWon)+" fans";
+  var back=$("launchBack");
+  back.classList.add("show");
+  sfx("launch");
+  var scoreEl=$("launchScore"),start=Date.now();
+  scoreEl.textContent="0";
+  var tick=setInterval(function(){
+    var t=Math.min(1,(Date.now()-start)/900);
+    scoreEl.textContent=Math.round(sc*(1-Math.pow(1-t,3)));
+    if(t>=1)clearInterval(tick);
+  },30);
+  if(!reducedMotion){
+    var colors=["#f2c14e","#8b6cff","#54b9ff","#ff7ac3","#43d68a","#ffdf8a"];
+    for(var i=0;i<70;i++){
+      var piece=document.createElement("div");
+      piece.className="confetti";
+      piece.style.left=(Math.random()*100)+"%";
+      piece.style.background=colors[i%colors.length];
+      back.appendChild(piece);
+      (function(piece){
+        var anim=piece.animate([
+          {transform:"translateY(0) rotate(0deg)",opacity:1},
+          {transform:"translateY(108vh) translateX("+(Math.random()*120-60)+"px) rotate("+(360+Math.random()*540)+"deg)",opacity:0.9}
+        ],{duration:2200+Math.random()*1600,delay:Math.random()*500,easing:"cubic-bezier(.2,.6,.4,1)",fill:"forwards"});
+        anim.onfinish=function(){piece.remove()};
+      })(piece);
+    }
+    setTimeout(function(){
+      var card=back.querySelector(".launch-card").getBoundingClientRect();
+      flyCoins(card.left+card.width/2,card.top+card.height/2,6);
+    },400);
+  }
+}
+function hideLaunch(){$("launchBack").classList.remove("show")}
+$("btnLaunchReviews").onclick=function(){hideLaunch();switchTab("games")};
+$("btnLaunchNext").onclick=function(){hideLaunch();sfx("pop")};
+
+/* ---------- Office visual ---------- */
+var officeSig="";
+var justDraggedAt=0;
+function bindOffice(){
+  var scene=$("officeScene");
+  scene.onclick=function(e){
+    if(Date.now()-justDraggedAt<250)return;
+    var decor=e.target.closest?e.target.closest("[data-decor]"):null;
+    if(decor){decorChat(decor.getAttribute("data-decor"));return}
+    var dev=e.target.closest?e.target.closest("[data-dev]"):null;
+    if(dev)devChat(+dev.getAttribute("data-dev"));
+  };
+  Array.prototype.forEach.call(scene.querySelectorAll("[data-decor]"),function(el){
+    el.addEventListener("pointerdown",function(e){
+      var id=el.getAttribute("data-decor");
+      var orig=(S.decorPos&&S.decorPos[id])||{x:0,y:0};
+      var rect=scene.getBoundingClientRect();
+      var scale=640/Math.max(1,rect.width);
+      var startX=e.clientX,startY=e.clientY,moved=false;
+      try{el.setPointerCapture(e.pointerId)}catch(err){}
+      function move(ev){
+        var dx=(ev.clientX-startX)*scale,dy=(ev.clientY-startY)*scale;
+        if(Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)>6)moved=true;
+        var nx=Math.max(-280,Math.min(280,orig.x+dx));
+        var ny=Math.max(-170,Math.min(90,orig.y+dy));
+        el.setAttribute("transform","translate("+nx+","+ny+")");
+        el._dragPos={x:Math.round(nx),y:Math.round(ny)};
+      }
+      function up(){
+        el.removeEventListener("pointermove",move);
+        el.removeEventListener("pointerup",up);
+        el.removeEventListener("pointercancel",up);
+        if(moved&&el._dragPos){
+          if(!S.decorPos)S.decorPos={};
+          S.decorPos[id]=el._dragPos;
+          justDraggedAt=Date.now();
+          sfx("pop");
+          render();
+        }
+      }
+      el.addEventListener("pointermove",move);
+      el.addEventListener("pointerup",up);
+      el.addEventListener("pointercancel",up);
+    });
+  });
+}
+function renderOffice(){
+  var afford=S.office<OFFICES.length-1&&S.coins>=OFFICES[S.office+1].cost;
+  var phase=officePhase();
+  var moodKey=(S.project.started?1:0)+(unpaidTeam()?2:0)+(S.project.progress>=required()&&S.project.started?4:0)+(S.project.bugs>=12?8:0);
+  var sig=S.office+"|"+teamTotal()+"|"+S.awards.length+"|"+S.studioName+"|"+DECOR.map(function(d){return S.decor[d.id]?1:0}).join("")+"|"+afford+"|"+phase+"|"+moodKey+"|"+JSON.stringify(S.decorPos||{});
+  if(sig===officeSig)return;
+  officeSig=sig;
+  var o=OFFICES[S.office], lvl=S.office;
+  var name=escapeHtml(S.studioName||"Your Studio");
+  var desks=Math.max(1,Math.min(6,1+Math.floor(teamTotal()/2)));
+  var skin=["#f2c79b","#c98d5e","#8a5a3b","#f7d7b5","#a9714b","#e8b48c"];
+  var shirt=["#8b6cff","#54b9ff","#ff7ac3","#43d68a","#f2c14e","#ff6b7a"];
+  var s='';
+  s+='<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+  s+='<rect width="640" height="300" fill="'+o.wall+'"/>';
+  s+='<rect y="228" width="640" height="72" fill="'+o.floor+'"/>';
+  s+='<rect y="224" width="640" height="5" fill="rgba(255,255,255,.14)"/>';
+  // windows / garage door
+  if(lvl===0){
+    s+='<rect x="430" y="52" width="168" height="172" rx="6" fill="#1a1e36" stroke="#454b7d" stroke-width="3"/>';
+    for(var gy=78;gy<220;gy+=26)s+='<line x1="430" y1="'+gy+'" x2="598" y2="'+gy+'" stroke="#454b7d" stroke-width="3"/>';
+    var gw=phase==="night"?"#1d2a5f":phase==="dusk"?"#ff9a5c":"#54b9ff";
+    s+='<rect x="452" y="66" width="34" height="22" fill="'+gw+'" opacity=".55"/><rect x="500" y="66" width="34" height="22" fill="'+gw+'" opacity=".4"/><rect x="548" y="66" width="34" height="22" fill="'+gw+'" opacity=".55"/>';
+    if(phase==="night")s+='<circle cx="565" cy="77" r="7" fill="#f4f1e6"/><circle cx="561" cy="74" r="6" fill="#1d2a5f"/>';
+  }else{
+    var wins=lvl>=3?3:2;
+    for(var w=0;w<wins;w++){
+      var wx=392+w*82;
+      var sky=phase==="night"?"#0a1030":phase==="dusk"?"#7a3d5e":"#7ec8f7";
+      s+='<rect x="'+wx+'" y="40" width="70" height="118" rx="6" fill="'+sky+'" stroke="#5a61a0" stroke-width="3"/>';
+      if(phase==="night"){
+        s+='<circle cx="'+(wx+50)+'" cy="62" r="9" fill="#f4f1e6"/><circle cx="'+(wx+46)+'" cy="59" r="8" fill="'+sky+'"/>';
+        s+='<circle class="star" cx="'+(wx+14)+'" cy="56" r="2" fill="#fff"/><circle class="star" cx="'+(wx+30)+'" cy="74" r="1.6" fill="#fff"/><circle class="star" cx="'+(wx+58)+'" cy="86" r="1.8" fill="#fff"/>';
+      }else if(phase==="dusk"){
+        s+='<circle cx="'+(wx+35)+'" cy="128" r="13" fill="#ff9a5c"/>';
+      }else{
+        s+='<circle cx="'+(wx+50)+'" cy="62" r="10" fill="#ffdf8a"/><ellipse cx="'+(wx+24)+'" cy="66" rx="13" ry="6" fill="#ffffff" opacity=".85"/>';
+      }
+      s+='<rect x="'+(wx+6)+'" y="104" width="16" height="54" fill="#232a55"/><rect x="'+(wx+26)+'" y="88" width="18" height="70" fill="#2b3468"/><rect x="'+(wx+48)+'" y="112" width="15" height="46" fill="#232a55"/>';
+      s+='<rect x="'+(wx+30)+'" y="96" width="4" height="5" fill="#f2c14e"/><rect x="'+(wx+38)+'" y="108" width="4" height="5" fill="#f2c14e"/><rect x="'+(wx+10)+'" y="116" width="4" height="5" fill="#f2c14e"/>';
+    }
+  }
+  var decorG=function(id,inner){
+    var pos=(S.decorPos&&S.decorPos[id])||{x:0,y:0};
+    return '<g data-decor="'+id+'" transform="translate('+pos.x+','+pos.y+')">'+inner+'</g>';
+  };
+  // wall sign / poster
+  if(S.decor.neon||lvl>=2){
+    var sign='<text x="36" y="66" font-family="Cinzel,serif" font-size="27" font-weight="800" fill="#ff7ac3">'+name+'</text>'+
+      '<text x="36" y="66" font-family="Cinzel,serif" font-size="27" font-weight="800" fill="none" stroke="#ff7ac3" stroke-width=".6" opacity=".55">'+name+'</text>'+
+      '<path d="M40 84 L46 96 L56 86 L62 96 L72 84 L74 100 L38 100 Z" fill="#f2c14e"/>';
+    s+=S.decor.neon?decorG("neon",sign):sign;
+  }else{
+    s+='<rect x="36" y="38" width="150" height="66" rx="6" fill="#f4f1e6"/>';
+    s+='<text x="111" y="68" text-anchor="middle" font-family="Cinzel,serif" font-size="17" font-weight="800" fill="#232945">'+name+'</text>';
+    s+='<text x="111" y="90" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" fill="#5a6085">est. today · dream big</text>';
+  }
+  if(S.decor.goldcrown){
+    s+=decorG("goldcrown",'<g transform="translate(268,18)"><path d="M0 44 L8 12 L26 30 L40 4 L54 30 L72 12 L80 44 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="3" stroke-linejoin="round"/><rect x="2" y="47" width="76" height="8" rx="4" fill="#d98f16"/><circle cx="40" cy="36" r="5" fill="#ff7ac3"/></g>');
+  }
+  // trophy shelf
+  if(S.awards.length){
+    s+='<rect x="216" y="118" width="150" height="7" rx="3" fill="#8a5a3b"/>';
+    var trophies=Math.min(6,S.awards.length);
+    for(var ti=0;ti<trophies;ti++){
+      var tx=228+ti*24;
+      s+='<path d="M'+tx+' 96 h14 v6 a7 7 0 0 1 -14 0 Z" fill="#f2c14e"/><rect x="'+(tx+5)+'" y="108" width="4" height="6" fill="#d98f16"/><rect x="'+(tx+2)+'" y="114" width="10" height="4" fill="#d98f16"/>';
+    }
+  }
+  // rug + couch
+  if(lvl>=1)s+='<ellipse cx="300" cy="272" rx="215" ry="20" fill="rgba(139,108,255,.30)"/>';
+  if(lvl>=2){
+    s+='<rect x="478" y="196" width="128" height="34" rx="12" fill="#5b3df0"/><rect x="466" y="182" width="24" height="42" rx="10" fill="#4a2fd0"/><rect x="594" y="182" width="24" height="42" rx="10" fill="#4a2fd0"/><rect x="492" y="184" width="44" height="20" rx="8" fill="#8b6cff"/><rect x="544" y="184" width="44" height="20" rx="8" fill="#8b6cff"/>';
+  }
+  // boxes in garage
+  if(lvl===0){
+    s+='<rect x="330" y="188" width="44" height="40" fill="#8a6a45"/><rect x="340" y="156" width="36" height="34" fill="#a07c50"/><line x1="330" y1="200" x2="374" y2="200" stroke="#6d5335" stroke-width="3"/>';
+  }
+  // decor items
+  if(S.decor.plant){
+    s+=decorG("plant",'<path d="M52 228 h30 l-4 34 h-22 Z" fill="#c96f4a"/><circle cx="67" cy="206" r="17" fill="#43d68a"/><circle cx="50" cy="216" r="12" fill="#2fae6b"/><circle cx="84" cy="216" r="12" fill="#2fae6b"/>');
+  }
+  if(S.decor.coffee){
+    s+=decorG("coffee",'<rect x="104" y="196" width="30" height="44" rx="5" fill="#2b3468" stroke="#5a61a0" stroke-width="2"/><rect x="110" y="204" width="18" height="12" fill="#54b9ff"/><rect x="113" y="224" width="12" height="10" fill="#f4f1e6"/><path d="M117 218 q3 -5 0 -9 M123 218 q3 -5 0 -9" stroke="#a9aed0" fill="none" stroke-width="2"/>');
+  }
+  if(S.decor.arcade){
+    s+=decorG("arcade",'<rect x="146" y="168" width="42" height="72" rx="6" fill="#3a2d63" stroke="#8b6cff" stroke-width="2"/><rect x="153" y="176" width="28" height="26" fill="#54b9ff"/><circle cx="160" cy="214" r="4" fill="#ff6b7a"/><circle cx="173" cy="214" r="4" fill="#f2c14e"/><text x="167" y="166" text-anchor="middle" font-family="Outfit,sans-serif" font-size="10" font-weight="800" fill="#ff7ac3">PLAY</text>');
+  }
+  if(S.decor.server){
+    var serverInner='<rect x="592" y="150" width="38" height="90" rx="5" fill="#141830" stroke="#454b7d" stroke-width="2"/>';
+    for(var sy=160;sy<232;sy+=16)serverInner+='<rect x="598" y="'+sy+'" width="26" height="9" rx="2" fill="#232945"/><circle cx="603" cy="'+(sy+4.5)+'" r="2.4" fill="#43d68a"/><circle cx="611" cy="'+(sy+4.5)+'" r="2.4" fill="#f2c14e"/>';
+    s+=decorG("server",serverInner);
+  }
+  // desks with devs (tap a dev to chat)
+  for(var d=0;d<desks;d++){
+    var dx=196+d*72, dy=232;
+    if(dx>560)break;
+    var mood=devMood(d);
+    s+='<g data-dev="'+d+'">';
+    s+='<g class="dev-body" style="animation-delay:'+(d*0.17)+'s">';
+    s+='<circle cx="'+(dx+24)+'" cy="'+(dy-38)+'" r="11" fill="'+skin[d%skin.length]+'"/>';
+    s+='<path d="M'+(dx+13)+' '+(dy-42)+' a11 11 0 0 1 22 0 Z" fill="#2b2140"/>';
+    s+='<circle cx="'+(dx+20)+'" cy="'+(dy-37)+'" r="1.6" fill="#1b1e33"/><circle cx="'+(dx+28)+'" cy="'+(dy-37)+'" r="1.6" fill="#1b1e33"/>';
+    s+='<path d="M'+(dx+11)+' '+(dy-8)+' a13 13 0 0 1 26 0 Z" fill="'+shirt[d%shirt.length]+'"/>';
+    s+='<line class="arm" x1="'+(dx+32)+'" y1="'+(dy-16)+'" x2="'+(dx+44)+'" y2="'+(dy-10)+'" stroke="'+skin[d%skin.length]+'" stroke-width="5" stroke-linecap="round"/>';
+    s+='</g>';
+    s+='<circle cx="'+(dx+40)+'" cy="'+(dy-48)+'" r="5" fill="'+mood.color+'" stroke="#141830" stroke-width="2"><title>'+escapeHtml(DEV_NAMES[d]+" · "+mood.label)+'</title></circle>';
+    s+='<rect x="'+dx+'" y="'+(dy-8)+'" width="56" height="7" rx="3" fill="#8a6a45"/>';
+    s+='<rect x="'+(dx+4)+'" y="'+dy+'" width="6" height="26" fill="#6d5335"/><rect x="'+(dx+46)+'" y="'+dy+'" width="6" height="26" fill="#6d5335"/>';
+    s+='<rect x="'+(dx+14)+'" y="'+(dy-34)+'" width="30" height="21" rx="3" fill="#10131f" stroke="#454b7d" stroke-width="2"/>';
+    s+='<rect x="'+(dx+17)+'" y="'+(dy-31)+'" width="24" height="15" fill="#1d3a5f"/>';
+    s+='<rect class="code-line" x="'+(dx+19)+'" y="'+(dy-28)+'" width="14" height="3" fill="#43d68a"/><rect class="code-line" style="animation-delay:.3s" x="'+(dx+19)+'" y="'+(dy-23)+'" width="19" height="3" fill="#54b9ff"/><rect class="code-line" style="animation-delay:.6s" x="'+(dx+19)+'" y="'+(dy-18)+'" width="10" height="3" fill="#ff7ac3"/>';
+    s+='<text x="'+(dx+28)+'" y="'+(dy+42)+'" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12" font-weight="800" fill="#f4f1e6" stroke="rgba(0,0,0,.45)" stroke-width="2.5" paint-order="stroke">'+escapeHtml(DEV_NAMES[d])+'</text>';
+    s+='</g>';
+  }
+  // a dev stretching their legs, coffee in hand
+  if(teamTotal()>=1){
+    s+='<g class="walk-dev"><g class="walk-bob" data-dev="6">';
+    s+='<circle cx="120" cy="238" r="10" fill="'+skin[3]+'"/>';
+    s+='<path d="M110 234 a10 10 0 0 1 20 0 Z" fill="#4a2c14"/>';
+    s+='<rect x="111" y="247" width="18" height="24" rx="7" fill="'+shirt[3]+'"/>';
+    s+='<line x1="116" y1="270" x2="110" y2="288" stroke="#2b3468" stroke-width="6" stroke-linecap="round"/>';
+    s+='<line x1="125" y1="270" x2="132" y2="288" stroke="#2b3468" stroke-width="6" stroke-linecap="round"/>';
+    s+='<rect x="131" y="252" width="9" height="11" rx="2" fill="#f4f1e6"/><path d="M133 248 q2 -4 0 -7" stroke="#a9aed0" fill="none" stroke-width="1.8"/>';
+    s+='</g></g>';
+  }
+  // day / night light over the whole room
+  if(phase==="night"){
+    s+='<rect width="640" height="300" fill="#0a1030" opacity=".22" pointer-events="none"/>';
+    s+='<circle cx="230" cy="205" r="52" fill="#ffdf8a" opacity=".13" pointer-events="none"/><circle cx="420" cy="205" r="52" fill="#ffdf8a" opacity=".13" pointer-events="none"/>';
+  }else if(phase==="dusk"){
+    s+='<rect width="640" height="300" fill="#ff9a5c" opacity=".10" pointer-events="none"/>';
+  }else{
+    s+='<rect width="640" height="300" fill="#fff3cf" opacity=".07" pointer-events="none"/>';
+  }
+  s+='</svg>';
+  $("officeScene").innerHTML=s;
+  bindOffice();
+  $("officeName").textContent=o.name+" — "+o.blurb;
+  var phaseLabel=phase==="night"?"🌙 night shift":phase==="dusk"?"🌇 golden hour":"☀️ daytime";
+  $("officeBonus").textContent=phaseLabel+" · ×"+officeMult().toFixed(2)+" code & sales · "+teamTotal()+" team"+(rent()>0?" · rent "+fmtRate(rent())+"/sec":"");
+  var btn=$("btnOffice");
+  if(lvl>=OFFICES.length-1){btn.disabled=true;btn.textContent="Crown Tower — the top floor is yours"}
+  else{
+    var next=OFFICES[lvl+1];
+    btn.disabled=S.coins<next.cost;
+    btn.textContent="Move to "+next.name+" · "+fmt(next.cost)+" coins + "+fmtRate(next.rent)+"/sec rent";
+  }
+}
+
+/* ---------- Chips & shops ---------- */
+function buildChips(){
+  var seenLocked=false;
+  var genreList=GENRES.filter(function(g){
+    if(S.fans>=g.fans||S.project.genre===g.id)return true;
+    if(seenLocked)return false;seenLocked=true;return true;
+  });
+  $("genres").innerHTML=genreList.map(function(g){
+    var locked=S.fans<g.fans;
+    return '<button type="button" class="chip'+(S.project.genre===g.id?" sel":"")+'" data-genre="'+g.id+'" '+(locked||S.project.started?"disabled":"")+'>'+g.name+(locked?" · "+fmt(g.fans)+" fans to unlock":" · "+trendWord(marketTrend(g.id)))+'</button>';
+  }).join("");
+  var seenLockedScope=false;
+  var scopeList=SCOPES.map(function(sc,i){return{sc:sc,i:i}}).filter(function(x){
+    if(S.games>=x.sc.unlock||S.project.scope===x.i)return true;
+    if(seenLockedScope)return false;seenLockedScope=true;return true;
+  });
+  $("scopes").innerHTML=scopeList.map(function(x){
+    var locked=S.games<x.sc.unlock;
+    return '<button type="button" class="chip'+(S.project.scope===x.i?" sel":"")+'" data-scope="'+x.i+'" '+(locked||S.project.started?"disabled":"")+'>'+x.sc.name+(locked?" · after "+x.sc.unlock+(x.sc.unlock===1?" game":" games"):"")+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
+    b.onclick=function(){
+      S.project.genre=b.getAttribute("data-genre");
+      if(!S.project.sequelOf)S.project.title=makeTitle(genre());
+      S.project.trend=marketTrend(S.project.genre);S.project.trendLocked=false;
+      buildChips();render();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){
+    b.onclick=function(){S.project.scope=+b.getAttribute("data-scope");buildChips();render()};
+  });
+}
+function buildShops(){
+  $("teamShop").innerHTML=TEAM.map(function(t){
+    return '<div class="item"><div><b>'+t.name+'</b><span class="owned" id="own-'+t.id+'"></span><p>'+t.desc+' · salary '+fmtRate(t.salary)+'/sec</p></div><button type="button" class="btn buy" id="buy-'+t.id+'"></button></div>';
+  }).join("");
+  $("upgradeShop").innerHTML=UPGRADES.map(function(u){
+    return '<div class="item"><div><b>'+u.name+'</b><span class="owned" id="ownu-'+u.id+'"></span><p>'+u.desc+'</p></div><button type="button" class="btn buy" id="buyu-'+u.id+'"></button></div>';
+  }).join("");
+  $("decorShop").innerHTML=DECOR.map(function(d){
+    return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>'+d.desc+'</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
+  }).join("");
+  TEAM.forEach(function(t){$("buy-"+t.id).onclick=function(){
+    var c=teamCost(t);if(S.coins<c)return;S.coins-=c;S.team[t.id]++;toast(t.name+" hired!");sfx("buy");render();
+  }});
+  UPGRADES.forEach(function(u){$("buyu-"+u.id).onclick=function(){
+    var c=upCost(u);if(S.coins<c)return;S.coins-=c;S.upgrades[u.id]++;toast(u.name+" → Lv "+S.upgrades[u.id]);sfx("buy");render();
+  }});
+  DECOR.forEach(function(d){$("buyd-"+d.id).onclick=function(){
+    if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=true;
+    toast(d.name+" added to the office — drag it into place!");sfx("buy");addLog("Office upgrade: "+d.name+" installed.");render();
+  }});
+}
+$("btnOffice").onclick=function(){
+  if(S.office>=OFFICES.length-1)return;
+  var next=OFFICES[S.office+1];
+  if(S.coins<next.cost)return;
+  S.coins-=next.cost;S.office++;
+  toast("Welcome to the "+next.name+"!");sfx("launch");
+  addLog("The studio moved into the "+next.name+". "+next.blurb);
+  checkAwards({});render();
+};
+
+/* ---------- Reviews, catalog, awards ---------- */
+function makeReviews(sc){
+  var pool=REVIEW_POOLS.filter(function(p){return sc>=p.min})[0]||REVIEW_POOLS[REVIEW_POOLS.length-1];
+  var quotes=pool.quotes.slice(), outlets=OUTLETS.slice(), out=[];
+  for(var i=0;i<3;i++){
+    var qi=Math.floor(Math.random()*quotes.length), oi=Math.floor(Math.random()*outlets.length);
+    var stars=Math.max(1,Math.min(5,Math.round(sc/20)+(Math.random()<0.3?(Math.random()<0.5?-1:1):0)));
+    out.push({outlet:outlets.splice(oi,1)[0],quote:quotes.splice(qi,1)[0],stars:stars});
+  }
+  return out;
+}
+function starsText(n){var s="";for(var i=0;i<5;i++)s+=i<n?"★":"☆";return s}
+function renderReviews(){
+  var latest=S.catalog[0];
+  if(!latest||!latest.reviews||!latest.reviews.length){
+    $("reviewsSub").textContent="Critics are sharpening their keyboards…";
+    $("reviews").innerHTML='<div class="empty">Launch a game and the reviews roll in.</div>';
+    return;
+  }
+  $("reviewsSub").innerHTML="What critics said about <b>"+escapeHtml(latest.title)+"</b> (score "+Math.floor(latest.score)+"):";
+  $("reviews").innerHTML=latest.reviews.map(function(r){
+    return '<div class="review"><div class="stars" aria-label="'+r.stars+' out of 5 stars">'+starsText(r.stars)+'</div><p>“'+escapeHtml(r.quote)+'”</p><small>— '+escapeHtml(r.outlet)+'</small></div>';
+  }).join("");
+}
+function scoreBadge(sc){
+  var cls=sc>=75?"score-hi":sc>=50?"score-mid":"score-lo";
+  return '<span class="score-badge '+cls+'">'+Math.floor(sc)+'</span>';
+}
+function renderCatalog(){
+  if(!S.catalog.length){$("catalog").innerHTML='<div class="empty">No games launched yet. Your first hit starts here.</div>';return}
+  $("catalog").innerHTML=S.catalog.slice(0,12).map(function(g,i){
+    var uc=updateCost(g);
+    return '<div class="game"><div><b>'+escapeHtml(g.title)+scoreBadge(g.score)+'</b><span>'+escapeHtml(g.genre)+(g.sequelOf?' · sequel to '+escapeHtml(g.sequelOf):"")+' · '+fmt(g.fans)+' fans won · sales at '+Math.round(salesDecay(g)*100)+'%'+((g.updates||0)?' · '+g.updates+' update'+(g.updates>1?"s":""):"")+'</span></div>'+
+      '<div class="earn">+'+fmtRate(effectiveIncome(g)*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor())+'/sec'+
+      '<button type="button" class="btn small" data-update="'+i+'" '+(S.coins<uc?"disabled":"")+'>Release update · '+fmt(uc)+'</button>'+
+      '<button type="button" class="btn small purpleb" data-sequel="'+i+'">Make sequel</button></div></div>';
+  }).join("")+(S.catalog.length>12?'<div class="empty">+ '+(S.catalog.length-12)+' more games still selling</div>':"");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sequel]"),function(b){
+    b.onclick=function(){makeSequel(S.catalog[+b.getAttribute("data-sequel")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-update]"),function(b){
+    b.onclick=function(){releaseUpdate(S.catalog[+b.getAttribute("data-update")])};
+  });
+}
+function releaseUpdate(g){
+  if(!g)return;
+  var c=updateCost(g);
+  if(S.coins<c){toast("Not enough coins — that update costs "+fmt(c)+".");return}
+  S.coins-=c;
+  g.age=0;
+  g.income=+(g.income*1.12).toFixed(2);
+  g.updates=(g.updates||0)+1;
+  var fansWon=Math.ceil(10+(g.fans||0)*0.05);
+  S.fans+=fansWon;
+  addLog("Update released for “"+g.title+"” (−"+fmt(c)+" coins): sales refreshed to 100%, base sales +12%, +"+fmt(fansWon)+" fans returned.");
+  toast("Update shipped for "+g.title+"!");
+  checkFanTier();checkAwards({});
+  renderCatalog();render();
+}
+function makeSequel(entry){
+  if(!entry)return;
+  if(S.project.started){toast("Finish “"+S.project.title+"” first, then start the sequel.");return}
+  var gid=entry.genreId||(GENRES.filter(function(g){return g.name===entry.genre})[0]||GENRES[0]).id;
+  var g=GENRES.filter(function(x){return x.id===gid})[0]||GENRES[0];
+  if(S.fans<g.fans){toast("You need "+fmt(g.fans)+" fans to make "+g.name+" games again.");return}
+  var p=freshProject(S.games+1);
+  p.title=sequelTitle(entry.title);
+  p.genre=gid;
+  p.scope=Math.min(SCOPES.length-1,Math.max(0,entry.scope||0));
+  if(S.games<SCOPES[p.scope].unlock)p.scope=0;
+  p.quality=14;
+  p.hype=Math.min(60,Math.round(entry.score*0.4));
+  p.sequelOf=entry.title;
+  p.sequelBonus=Math.min(1.5,1+entry.score/250);
+  p.trend=marketTrend(gid);
+  S.project=p;
+  addLog("Sequel greenlit: “"+p.title+"” — fans of “"+entry.title+"” are already hyped (+"+Math.floor(p.hype)+" hype, sales ×"+p.sequelBonus.toFixed(2)+").");
+  toast("Sequel ready: "+p.title+" — tap Start Development when you're set");
+  buildChips();render();
+  switchTab("play");
+}
+function renderAwards(){
+  $("awards").innerHTML=AWARDS.map(function(a){
+    var won=S.awards.indexOf(a.id)>-1;
+    return '<div class="award'+(won?" won":"")+'"><div class="glyph">'+a.glyph+'</div><b>'+a.name+'</b><span>'+a.desc+(won?" · Won!":" · +"+fmt(a.bonus)+" coins")+'</span></div>';
+  }).join("");
+  $("awardsSub").textContent=S.awards.length+" of "+AWARDS.length+" won — each pays a coin prize.";
+}
+function checkAwards(ctx){
+  ctx=ctx||{};
+  var fresh=[];
+  AWARDS.forEach(function(a){
+    if(S.awards.indexOf(a.id)>-1)return;
+    var ok=false;
+    try{ok=a.test(ctx)}catch(e){ok=false}
+    if(ok){S.awards.push(a.id);gainCoins(a.bonus);fresh.push(a)}
+  });
+  fresh.forEach(function(a){
+    addLog("Award won: "+a.name+"! +"+fmt(a.bonus)+" coins prize.");
+  });
+  if(fresh.length)toast("Award won: "+fresh[fresh.length-1].name+"!");
+  if(fresh.length)renderAwards();
+  return fresh;
+}
+
+/* ---------- Main render ---------- */
+function render(){
+  var p=S.project,req=required(),pct=Math.min(100,p.progress/req*100);
+  $("setupBlock").hidden=p.started;
+  $("buildBlock").hidden=!p.started;
+  $("reroll").hidden=p.started;
+  $("stCoins").textContent=fmt(S.coins);
+  var gross=catalogIncome(),up=upkeep(),net=gross-up;
+  $("stIncome").textContent=(net>=0?"+":"−")+fmtRate(net)+" / sec net"+(up>0?" · −"+fmtRate(up)+" upkeep":"");
+  $("upkeepInfo").hidden=up<=0;
+  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b> · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
+  $("stFans").textContent=fmt(S.fans);
+  $("stFansRate").textContent="+"+fmt(fansRate())+" / sec";
+  $("fanTierText").textContent="Fan tier: "+FAN_TIERS[fanTierIndex()].name;
+  $("stClick").textContent=fmt(clickPower());
+  $("stAuto").textContent=fmt(autoCode())+" auto / sec";
+  $("stGames").textContent=fmt(S.games);
+  $("stTotalGames").textContent=fmt(S.totalGames)+" all-time";
+  $("stShards").textContent=fmt(S.shards);
+  $("stMult").textContent="×"+mult().toFixed(2)+" boost";
+  $("gameNo").textContent="Game #"+p.num+(p.started?" in development":" — not started yet");
+  $("startNotice").hidden=p.started;
+  if(!p.started){
+    var dc=devCost();
+    $("startNotice").innerHTML="Nothing starts until you tap <b>Start Development</b>. Budget: <b>"+fmt(dc)+" coins</b>"+(S.coins<dc?" — you have "+fmt(Math.floor(S.coins))+", so a shoestring start costs −5 quality.":".");
+  }
+  if(document.activeElement!==$("gameTitle"))$("gameTitle").value=p.title;
+  if(document.activeElement!==$("studioName"))$("studioName").value=S.studioName||"";
+  $("btnStudioName").disabled=!$("studioName").value.trim()||$("studioName").value.trim()===S.studioName;
+  $("btnStudioName").textContent=S.studioName?"Rename":"Save name";
+  $("btnSound").textContent=S.sound?"🔊 Sound on":"🔇 Sound off";
+  $("btnSound").setAttribute("aria-pressed",S.sound?"true":"false");
+  $("btnDayNight").textContent="Day / night: "+(S.dayNight==="auto"?"Auto ("+officePhase()+")":S.dayNight==="day"?"Day":"Night");
+  var badge=$("sequelBadge");
+  if(p.sequelOf){
+    badge.className="sequel-badge show";
+    badge.textContent="Sequel to “"+p.sequelOf+"” · returning fans boost sales ×"+(p.sequelBonus||1).toFixed(2);
+  }else badge.className="sequel-badge";
+  if(!p.trendLocked)p.trend=marketTrend(p.genre);
+  $("trend").textContent=genre().name+" is "+trendWord(p.trend).toLowerCase()+" · sales ×"+salesMult().toFixed(2);
+  $("devText").textContent=fmt(Math.min(p.progress,req))+" / "+fmt(req)+" code";
+  $("devBar").style.width=pct+"%";$("devPct").textContent=Math.floor(pct)+"%";
+  $("mQuality").textContent=Math.floor(p.quality);
+  $("mBugs").textContent=Math.floor(p.bugs);
+  $("mHype").textContent=Math.floor(p.hype);
+  $("qBar").style.width=Math.min(100,p.quality)+"%";
+  $("bBar").style.width=Math.min(100,p.bugs*3)+"%";
+  $("hBar").style.width=Math.min(100,p.hype)+"%";
+  var sc=score();
+  $("scorePreview").textContent=sc+" / 100";
+  $("scoreNote").textContent=p.bugs>12?"— fix bugs first.":sc>=85?"— could be a hit!":sc>=65?"— looking good.":"— polish helps.";
+  $("codeGain").textContent=!p.started?"Start development below first":p.progress>=req?"Development complete — launch it below":"+"+fmt(clickPower())+" progress per tap";
+  $("fixGain").textContent="−"+(1+S.upgrades.qaTools)+" bug"+(S.upgrades.qaTools?"s":"");
+  $("polishCost").textContent="+4 quality · "+fmt(polishCost())+" coins";
+  $("marketCost").textContent=p.hype>=HYPE_MAX?"Hype maxed at "+HYPE_MAX:"+"+fmt(6*(1+S.upgrades.ads*0.35))+" hype · "+fmt(marketCost())+" coins";
+  $("btnFix").disabled=!p.started||p.bugs<1;
+  $("btnPolish").disabled=!p.started||S.coins<polishCost()||p.quality>=100;
+  $("btnMarket").disabled=!p.started||S.coins<marketCost()||p.hype>=HYPE_MAX;
+  var done=p.progress>=req;
+  if(!p.started){
+    var dc2=devCost();
+    $("btnLaunch").disabled=false;
+    $("btnLaunch").textContent=S.coins>=dc2
+      ?"▶ Start Development · "+fmt(dc2)+" coin budget"
+      :"▶ Start on a shoestring · pay "+fmt(Math.floor(Math.max(0,S.coins)))+" of "+fmt(dc2)+" (−5 quality)";
+  }else{
+    $("btnLaunch").disabled=!done;
+    $("btnLaunch").textContent=done?"Launch “"+p.title+"”":"Finish the game to launch ("+Math.floor(pct)+"%)";
+  }
+  $("btnCode").disabled=!p.started||done;
+  refreshEventChoices();
+  TEAM.forEach(function(t){
+    $("own-"+t.id).textContent=S.team[t.id]?"× "+S.team[t.id]:"";
+    var b=$("buy-"+t.id);b.textContent="Hire · "+fmt(teamCost(t));b.disabled=S.coins<teamCost(t);
+    b.closest(".item").classList.toggle("owned-item",S.team[t.id]>0);
+  });
+  UPGRADES.forEach(function(u){
+    $("ownu-"+u.id).textContent=S.upgrades[u.id]?"Lv "+S.upgrades[u.id]:"";
+    var b=$("buyu-"+u.id);b.textContent="Upgrade · "+fmt(upCost(u));b.disabled=S.coins<upCost(u);
+    b.closest(".item").classList.toggle("owned-item",S.upgrades[u.id]>0);
+  });
+  DECOR.forEach(function(d){
+    $("ownd-"+d.id).textContent=S.decor[d.id]?"In the office":"";
+    var b=$("buyd-"+d.id);
+    b.textContent=S.decor[d.id]?"Owned":"Buy · "+fmt(d.cost);
+    b.disabled=S.decor[d.id]||S.coins<d.cost;
+  });
+  renderOffice();
+  var pg=prestigeGain();
+  $("prestigeInfo").innerHTML=pg>=1
+    ?"Prestige now for <b>"+fmt(pg)+" Shards</b> (+"+(pg*8)+"% to everything, forever). Office, decor and awards stay."
+    :"Earn <b>"+fmt(Math.max(0,PRESTIGE_DIV-S.runCoins))+" more coins</b> this run to unlock your first Shard.";
+  $("btnPrestige").disabled=pg<1;
+  if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":"Prestige locked";
+}
+function startProject(){
+  var p=S.project;if(p.started)return;
+  var dc=devCost(),paid=Math.min(Math.max(0,S.coins),dc),shoestring=paid<dc;
+  S.coins-=paid;
+  if(shoestring)p.quality=Math.max(5,p.quality-5);
+  p.started=true;lockTrend();
+  nextEvent=Math.max(nextEvent,Date.now()+35000);
+  addLog("Development started on “"+p.title+"” ("+genre().name+", "+scope().name+") — "+fmt(paid)+" coin budget"+(shoestring?" (shoestring start, −5 quality)":"")+"."+(autoCode()>0?" Your team jumped straight in.":""));
+  toast("Development started: "+p.title);sfx("market");
+  buildChips();render();
+}
+function addProgress(amount){
+  var p=S.project;if(!p.started||p.progress>=required())return;
+  lockTrend();
+  var before=p.progress;
+  p.progress=Math.min(required(),p.progress+amount);
+  var added=p.progress-before;
+  if(Math.random()<Math.min(0.35,added*0.012))p.bugs+=1;
+  if(p.progress>=required()&&before<required()){toast("Development complete — ready to launch!");addLog("“"+p.title+"” finished development. Launch when the score looks right.");buildChips();}
+}
+function writeCode(x,y){
+  if(!x&&!y){var r=$("btnCode").getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
+  if(!S.project.started){
+    toast("Start development first — pick a genre and size below, then tap Start Development.");
+    sfx("pop");
+    $("btnLaunch").classList.remove("pulse");void $("btnLaunch").offsetWidth;$("btnLaunch").classList.add("pulse");
+    return;
+  }
+  if(S.project.progress>=required()){
+    toast("Development is done — tap Launch to ship “"+S.project.title+"”!");
+    sfx("pop");
+    $("btnLaunch").classList.remove("pulse");void $("btnLaunch").offsetWidth;$("btnLaunch").classList.add("pulse");
+    return;
+  }
+  addProgress(clickPower());
+  sfx("code");
+  flyCoins(x,y,2);
+  var f=document.createElement("div");f.className="float";f.textContent="+"+fmt(clickPower())+" code";
+  f.style.left=(x-10)+"px";f.style.top=(y-24)+"px";f.style.fontSize="19px";document.body.appendChild(f);
+  setTimeout(function(){f.remove()},820);render();
+}
+$("btnCode").onclick=function(e){writeCode(e.clientX,e.clientY)};
+$("btnTalk").onclick=function(){
+  devChat(teamTotal()?1+Math.floor(Math.random()*Math.min(5,teamTotal())):0);
+};
+$("btnFix").onclick=function(){if(!S.project.started)return;S.project.bugs=Math.max(0,S.project.bugs-(1+S.upgrades.qaTools));sfx("fix");render()};
+$("btnPolish").onclick=function(){var c=polishCost();if(!S.project.started||S.coins<c||S.project.quality>=100)return;S.coins-=c;S.project.quality=Math.min(100,S.project.quality+4);sfx("polish");render()};
+$("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=HYPE_MAX)return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35));sfx("market");render()};
+$("reroll").onclick=function(){S.project.title=makeTitle(genre());render()};
+$("btnStudioName").onclick=function(){
+  var name=$("studioName").value.trim().slice(0,32);
+  if(!name){toast("Type a studio name first");return}
+  var first=!S.studioName;S.studioName=name;
+  toast(first?"Welcome, "+name+"!":"Studio renamed to "+name);
+  if(first)addLog(name+" is open for business. Name your first game, pick a genre and size, then tap Start Development.");
+  render();
+};
+$("studioName").addEventListener("input",function(){$("btnStudioName").disabled=!this.value.trim()||this.value.trim()===S.studioName});
+$("studioName").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnStudioName").click()});
+$("gameTitle").addEventListener("input",function(){S.project.title=this.value||"Untitled Game";render()});
+$("btnLaunch").onclick=function(){
+  var p=S.project;
+  if(!p.started){startProject();return}
+  if(p.progress<required())return;
+  var sc=score(),g=genre(),sc2=scope();
+  var scale=Math.pow(1.12,S.games);
+  var income=+(1.0*sc2.reward*salesMult()*(sc/55)*scale).toFixed(2);
+  var fansWon=Math.ceil((18*sc2.reward*salesMult()*(sc/50)*scale)*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor());
+  var advance=Math.ceil(income*30*mult()*incomeFactor());
+  gainCoins(advance);S.fans+=fansWon;
+  var reviews=makeReviews(sc);
+  S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",age:0,updates:0});
+  S.games++;S.totalGames++;
+  var verdict=sc>=90?"a smash hit":sc>=75?"a hit":sc>=55?"a solid seller":"a cult favorite";
+  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance, +"+fmt(fansWon)+" fans. Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet);
+  showLaunch(p.title,sc,advance,fansWon,verdict);
+  if(currentTab!=="games")$("tabGames").classList.add("alert");
+  checkAwards({score:sc,bugs:p.bugs,trend:p.trend,scope:p.scope,sequelOf:p.sequelOf});
+  checkFanTier();
+  S.project=freshProject(S.games+1);
+  S.project.trend=marketTrend(S.project.genre);
+  buildChips();renderCatalog();renderReviews();render();
+};
+function checkFanTier(){
+  var idx=fanTierIndex();
+  if(idx>S.fanTier){
+    S.fanTier=idx;
+    var reward=Math.ceil(FAN_TIERS[idx].fans*0.12)+25;
+    gainCoins(reward);
+    addLog("Fan milestone: "+fmt(FAN_TIERS[idx].fans)+" fans — you're now a "+FAN_TIERS[idx].name+"! Sponsors sent +"+fmt(reward)+" coins.");
+    toast(FAN_TIERS[idx].name+"! +"+fmt(reward)+" coins");
+    checkAwards({});
+  }
+}
+var prestigeArmed=false;
+$("btnPrestige").onclick=function(){
+  var pg=prestigeGain();if(pg<1)return;
+  if(!prestigeArmed){prestigeArmed=true;this.textContent="Tap again to confirm prestige";setTimeout(function(){prestigeArmed=false;render()},3500);return}
+  prestigeArmed=false;
+  var keep={shards:S.shards+pg,prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
+    studioName:S.studioName,office:S.office,decor:S.decor,awards:S.awards,sound:S.sound,dayNight:S.dayNight,decorPos:S.decorPos};
+  S=defaultState();
+  S.shards=keep.shards;S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
+  S.studioName=keep.studioName;S.office=keep.office;S.decor=keep.decor;S.awards=keep.awards;
+  S.sound=keep.sound;S.dayNight=keep.dayNight;S.decorPos=keep.decorPos;
+  addLog("Prestiged! +"+pg+" Shards. Everything now earns ×"+mult().toFixed(2)+". The office and awards shelf stayed put.");
+  toast("Prestige! +"+pg+" Shards");
+  checkAwards({});
+  buildChips();renderCatalog();renderReviews();renderAwards();render();
+  switchTab("play");
+};
+
+/* ---------- Random events (with choices) ---------- */
+var nextEvent=Date.now()+75000;
+var nextMarket=Date.now()+75000;
+var eventOpen=false;
+function eventPool(){
+  var inc=Math.max(10,catalogIncome());
+  var evs=[
+   function(){var c=Math.ceil(40+inc*8);return{title:"An investor knocks",text:"A venture investor loved your last launch and wants in. Take the money, or keep full control and let the fans hear about it?",
+     choices:[
+      {label:"Take the investment",desc:"+"+fmt(c)+" coins",apply:function(){gainCoins(c);return "Investor money banked: +"+fmt(c)+" coins."}},
+      {label:"Stay indie, go public",desc:"+"+fmt(Math.ceil(40+S.fans*0.05))+" fans, +8 hype",apply:function(){var f=Math.ceil(40+S.fans*0.05);S.fans+=f;addHype(8);return "Fans cheered the indie stance: +"+fmt(f)+" fans, +8 hype."}}
+     ]}},
+   function(){var c=Math.ceil(80+inc*10);return{title:"A streamer found your game",text:"A big streamer wants to play your catalog live tonight. Send free copies for the whole chat, or sponsor the stream properly?",
+     choices:[
+      {label:"Free copies for chat",desc:"+"+fmt(Math.ceil(30+S.fans*0.06))+" fans",apply:function(){var f=Math.ceil(30+S.fans*0.06);S.fans+=f;return "The stream popped off: +"+fmt(f)+" fans."}},
+      {label:"Sponsor the stream",cost:c,desc:"Pay "+fmt(c)+" coins, +15 hype",apply:function(){S.coins-=c;addHype(15);return "Sponsored stream: hype for “"+S.project.title+"” jumped +15."}}
+     ]}},
+   function(){return{title:"Crunch weekend?",text:"The team offers to crunch this weekend on “"+S.project.title+"”. Fast progress, but tired devs write buggy code.",
+     choices:[
+      {label:"Crunch it",desc:"+25% progress, +3 bugs",apply:function(){addProgress(required()*0.25);S.project.bugs+=3;return "Crunch weekend: big progress, +3 bugs snuck in."}},
+      {label:"Send them home",desc:"+5 quality, rested team",apply:function(){S.project.quality+=5;return "Rested team, cleaner code: +5 quality."}}
+     ]}},
+   function(){var c=Math.ceil(100+inc*18);return{title:"Publisher deal on the table",text:"A big publisher offers a fat cheque for exclusivity. Great money — but your fans hate exclusives.",
+     choices:[
+      {label:"Sign the deal",desc:"+"+fmt(c)+" coins, lose 10% of fans",apply:function(){gainCoins(c);S.fans=Math.floor(S.fans*0.9);return "Publisher cheque cashed: +"+fmt(c)+" coins. Some fans walked."}},
+      {label:"No exclusives, ever",desc:"+"+fmt(Math.ceil(25+S.fans*0.04))+" fans",apply:function(){var f=Math.ceil(25+S.fans*0.04);S.fans+=f;return "Fans respected the stance: +"+fmt(f)+" fans."}}
+     ]}},
+   function(){var c=Math.ceil(60+inc*8);return{title:"Bug bounty",text:"Players found a pile of bugs in the current build. Pay a bounty to squash them fast, or let the team handle it slowly?",
+     choices:[
+      {label:"Pay the bounty",cost:c,desc:"Pay "+fmt(c)+" coins, clear all bugs",apply:function(){S.coins-=c;S.project.bugs=0;return "Bug bounty paid — build is clean."}},
+      {label:"Handle it in-house",desc:"+2 bugs while you wait",apply:function(){S.project.bugs+=2;return "Bugs multiplied while waiting: +2 bugs."}}
+     ]}},
+   function(){var c=Math.ceil(50+inc*6);return{title:"Fan meetup invite",text:"Your fan club is hosting a meetup and wants the studio there. Show up with merch, or send a video message?",
+     choices:[
+      {label:"Show up with merch",cost:c,desc:"Pay "+fmt(c)+" coins, +"+fmt(Math.ceil(35+S.fans*0.05))+" fans, +6 hype",apply:function(){S.coins-=c;var f=Math.ceil(35+S.fans*0.05);S.fans+=f;addHype(6);return "Meetup was a hit: +"+fmt(f)+" fans, +6 hype."}},
+      {label:"Send a video",desc:"+4 hype",apply:function(){addHype(4);return "Video message landed well: +4 hype."}}
+     ]}},
+   function(){var c=Math.ceil(90+inc*12);return{title:"Servers are melting",text:"Launch traffic is hammering your servers. Rent bigger ones, or ride it out and hope?",
+     choices:[
+      {label:"Rent bigger servers",cost:c,desc:"Pay "+fmt(c)+" coins, +"+fmt(Math.ceil(20+S.fans*0.03))+" fans",apply:function(){S.coins-=c;var f=Math.ceil(20+S.fans*0.03);S.fans+=f;return "Servers held. Happy players brought +"+fmt(f)+" fans."}},
+      {label:"Ride it out",desc:"Lose "+fmt(Math.ceil(40+inc*8))+" coins in refunds",apply:function(){var c=Math.ceil(40+inc*8);S.coins=Math.max(0,S.coins-c);return "Outage refunds cost "+fmt(c)+" coins."}}
+     ]}},
+   function(){var c=Math.ceil(100+inc*10);return{title:"Showcase invitation",text:"A games showcase wants “"+S.project.title+"” on stage. A demo slot costs money but the exposure is huge.",
+     choices:[
+      {label:"Book the demo slot",cost:c,desc:"Pay "+fmt(c)+" coins, +18 hype",apply:function(){S.coins-=c;addHype(18);return "Showcase demo crushed it: +18 hype."}},
+      {label:"Skip it, keep building",desc:"+6 quality",apply:function(){S.project.quality+=6;return "Quiet focus paid off: +6 quality."}}
+     ]}},
+   function(){return{title:"Merch drop idea",text:"Fans keep asking for merch. Do a limited drop now, or tease it to build hype for the next game?",
+     choices:[
+      {label:"Drop the merch",desc:"+"+fmt(Math.ceil(25+S.fans*0.25))+" coins",apply:function(){var c=Math.ceil(25+S.fans*0.25);gainCoins(c);return "Merch sold out in an hour: +"+fmt(c)+" coins."}},
+      {label:"Tease it instead",desc:"+10 hype, +"+fmt(Math.ceil(15+S.fans*0.02))+" fans",apply:function(){addHype(10);var f=Math.ceil(15+S.fans*0.02);S.fans+=f;return "The tease worked: +10 hype, +"+fmt(f)+" fans."}}
+     ]}},
+   function(){var c=Math.ceil(80+inc*10);return{title:"A rival studio is poaching",text:"A rival is trying to hire away your best people with pizza Fridays and bigger salaries.",
+     choices:[
+      {label:"Match their offer",cost:c,desc:"Pay "+fmt(c)+" coins, team stays loyal (+5 quality)",apply:function(){S.coins-=c;S.project.quality+=5;return "Team stayed. Loyalty bonus: +5 quality."}},
+      {label:"Let them try",desc:"+3 bugs from the distraction",apply:function(){S.project.bugs+=3;return "Distracted team shipped sloppy code: +3 bugs."}}
+     ]}}
+  ];
+  return evs;
+}
+var eventChoiceBtns=[];
+function refreshEventChoices(){
+  eventChoiceBtns.forEach(function(item){
+    if(!item.cost)return;
+    var afford=S.coins>=item.cost;
+    item.btn.disabled=!afford;
+    item.need.hidden=afford;
+    if(!afford)item.need.textContent="Need "+fmt(item.cost)+" coins — you have "+fmt(Math.floor(S.coins));
+  });
+}
+function maybeEvent(){
+  if(eventOpen||Date.now()<nextEvent||S.games<1||!S.project.started)return;
+  var pool=eventPool();
+  var ev=pool[Math.floor(Math.random()*pool.length)]();
+  eventOpen=true;
+  $("eventTitle").textContent=ev.title;
+  $("eventText").textContent=ev.text;
+  $("eventChoices").innerHTML="";
+  eventChoiceBtns=[];
+  ev.choices.forEach(function(ch){
+    var b=document.createElement("button");
+    b.type="button";b.className="btn choice";
+    b.innerHTML=escapeHtml(ch.label)+"<small>"+escapeHtml(ch.desc)+"</small>"+(ch.cost?'<small class="need" hidden></small>':"");
+    eventChoiceBtns.push({btn:b,cost:ch.cost||0,need:b.querySelector(".need")});
+    b.onclick=function(){
+      if(ch.cost&&S.coins<ch.cost){toast("Not enough coins — that costs "+fmt(ch.cost)+", you have "+fmt(Math.floor(S.coins))+".");refreshEventChoices();return}
+      var msg=ch.apply();
+      eventOpen=false;
+      eventChoiceBtns=[];
+      $("eventBack").className="modal-back";
+      nextEvent=Date.now()+90000+Math.random()*60000;
+      addLog(ev.title+": "+msg);
+      toast(msg);
+      checkFanTier();checkAwards({});
+      buildChips();render();
+    };
+    $("eventChoices").appendChild(b);
+  });
+  $("eventBack").className="modal-back show";sfx("pop");
+}
+function maybeMarket(){
+  if(Date.now()<nextMarket)return;
+  nextMarket=Date.now()+75000;
+  var hot=null;
+  GENRES.forEach(function(g){
+    var v=marketTrend(g.id);
+    v+=(1.08-v)*0.08+(Math.random()-0.5)*0.16;
+    S.trends[g.id]=+Math.min(1.8,Math.max(0.7,v)).toFixed(2);
+    if(!hot||S.trends[g.id]>S.trends[hot.id])hot=g;
+  });
+  buildChips();
+  if(hot&&S.trends[hot.id]>=1.35&&S.fans>=hot.fans)addLog(hot.name+" games are hot right now — they sell for more.");
+}
+
+/* ---------- Save / resume via portable code ---------- */
+function encodeSave(){
+  S.savedAt=Date.now();
+  return "CROWNDEV1."+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+}
+function decodeSave(text){
+  text=(text||"").trim();
+  if(text.indexOf("CROWNDEV1.")!==0)throw new Error("bad prefix");
+  var obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(10)))));
+  if(!obj||typeof obj.coins!=="number"||!obj.project)throw new Error("bad save");
+  var base=defaultState();
+  function num(v,d){v=+v;return isFinite(v)?Math.max(0,v):(d||0)}
+  ["coins","fans","shards","prestiges","games","totalGames","runCoins","lifetimeCoins","savedAt"].forEach(function(k){if(typeof obj[k]==="number")base[k]=obj[k]});
+  TEAM.forEach(function(t){base.team[t.id]=Math.max(0,+(obj.team&&obj.team[t.id])||0)});
+  UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
+  DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
+  base.sound=obj.sound!==false;
+  base.dayNight=["auto","day","night"].indexOf(obj.dayNight)>-1?obj.dayNight:"auto";
+  DECOR.forEach(function(d){
+    var pos=obj.decorPos&&obj.decorPos[d.id];
+    if(pos&&isFinite(+pos.x)&&isFinite(+pos.y))base.decorPos[d.id]={x:Math.max(-280,Math.min(280,+pos.x)),y:Math.max(-170,Math.min(90,+pos.y))};
+  });
+  base.office=Math.min(OFFICES.length-1,Math.floor(num(obj.office)));
+  base.fanTier=Math.min(FAN_TIERS.length-1,Math.floor(num(obj.fanTier)));
+  if(Array.isArray(obj.awards))base.awards=obj.awards.filter(function(id){return AWARDS.some(function(a){return a.id===id})});
+  base.studioName=String(obj.studioName||"").slice(0,32);
+  GENRES.forEach(function(g){base.trends[g.id]=Math.min(1.8,Math.max(0.7,num(obj.trends&&obj.trends[g.id],base.trends[g.id])))});
+  if(Array.isArray(obj.catalog))base.catalog=obj.catalog.slice(0,200).map(function(g){
+    g=g||{};
+    var reviews=Array.isArray(g.reviews)?g.reviews.slice(0,3).map(function(r){
+      r=r||{};return {outlet:String(r.outlet||"Press").slice(0,40),quote:String(r.quote||"").slice(0,200),stars:Math.min(5,Math.max(1,Math.floor(num(r.stars,3))))};
+    }):[];
+    return {title:String(g.title||"Untitled Game").slice(0,60),genre:String(g.genre||"Game").slice(0,30),
+      genreId:GENRES.some(function(x){return x.id===g.genreId})?g.genreId:"",
+      scope:Math.min(SCOPES.length-1,Math.floor(num(g.scope))),
+      score:Math.min(999,num(g.score)),income:num(g.income),fans:num(g.fans),reviews:reviews,
+      sequelOf:String(g.sequelOf||"").slice(0,60),age:num(g.age),updates:Math.floor(num(g.updates))};
+  });
+  if(Array.isArray(obj.log))base.log=obj.log.slice(0,30).map(function(l){
+    l=l||{};return {t:String(l.t||"").slice(0,20),msg:String(l.msg||"").slice(0,300)};
+  });
+  var p=obj.project||{},fp=freshProject(1);
+  base.project={num:Math.max(1,Math.floor(num(p.num,1))),title:String(p.title||fp.title).slice(0,42),
+    genre:GENRES.some(function(g){return g.id===p.genre})?p.genre:"platformer",
+    scope:Math.min(SCOPES.length-1,Math.floor(num(p.scope))),
+    progress:num(p.progress),quality:num(p.quality,10),bugs:num(p.bugs),hype:num(p.hype),
+    trend:Math.min(3,Math.max(0.1,num(p.trend,1))),trendLocked:!!p.trendLocked||!!p.started||num(p.progress)>0,started:!!p.started||num(p.progress)>0,
+    sequelOf:String(p.sequelOf||"").slice(0,60),
+    sequelBonus:Math.min(1.5,Math.max(1,num(p.sequelBonus,1)))};
+  if(!base.project.trendLocked)base.project.trend=base.trends[base.project.genre];
+  return base;
+}
+$("btnCopySave").onclick=function(){
+  var code=encodeSave();$("saveBox").value=code;$("saveBox").select();
+  function done(){$("saveStatus").textContent="Save code copied. Paste it back here anytime to resume.";toast("Save code copied")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,function(){$("saveStatus").textContent="Save code is in the box above — copy it manually."})}
+  else{try{document.execCommand("copy");done()}catch(e){$("saveStatus").textContent="Save code is in the box above — copy it manually."}}
+};
+$("btnDownload").onclick=function(){
+  var blob=new Blob([encodeSave()],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="crowndev-sim-save.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  $("saveStatus").textContent="Save file downloaded. Paste its contents here to resume later.";
+};
+$("btnLoad").onclick=function(){
+  try{
+    var loaded=decodeSave($("saveBox").value);
+    var awaySec=Math.max(0,(Date.now()-(loaded.savedAt||Date.now()))/1000);
+    S=loaded;
+    var capped=Math.min(awaySec,4*3600);
+    var earned=Math.max(0,(catalogIncome()-upkeep())*capped*0.5);
+    if(earned>=1){gainCoins(earned);
+      addLog("Welcome back! Your catalog earned "+fmt(earned)+" coins while you were away (net of upkeep, half rate, up to 4 hours).");
+      toast("Welcome back! +"+fmt(earned)+" offline coins");
+    }else toast("Save loaded — welcome back, boss.");
+    $("saveStatus").textContent="Save loaded successfully.";autosave();
+    buildChips();renderCatalog();renderReviews();renderAwards();renderLog();render();
+  }catch(e){
+    $("saveStatus").textContent="That save code did not load. Check you pasted the whole code, starting with CROWNDEV1.";
+    toast("Save code not recognized");
+  }
+};
+var resetArmed=false;
+$("btnReset").onclick=function(){
+  if(!resetArmed){resetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){resetArmed=false;$("btnReset").textContent="Start over"},3500);return}
+  resetArmed=false;this.textContent="Start over";
+  S=defaultState();$("saveBox").value="";clearAutosave();autosave();
+  addLog("Fresh start. Name your studio above to begin.");
+  buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
+};
+
+/* ---------- Autosave in this browser ---------- */
+var SAVE_KEY="crowndev-sim-save-v1";
+function autosave(){try{localStorage.setItem(SAVE_KEY,encodeSave())}catch(e){}}
+function clearAutosave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+setInterval(autosave,5000);
+window.addEventListener("beforeunload",autosave);
+document.addEventListener("visibilitychange",function(){if(document.hidden)autosave()});
+
+/* ---------- Tabs: one thing at a time ---------- */
+var currentTab="play";
+function switchTab(name){
+  currentTab=name;
+  ["play","games","more"].forEach(function(t){
+    $("panel"+t.charAt(0).toUpperCase()+t.slice(1)).hidden=t!==name;
+    $("tab"+t.charAt(0).toUpperCase()+t.slice(1)).setAttribute("aria-selected",t===name?"true":"false");
+  });
+  if(name==="games")$("tabGames").classList.remove("alert");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){
+  b.onclick=function(){switchTab(b.getAttribute("data-tab"))};
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-showmore]"),function(b){
+  b.onclick=function(){
+    var shop=$(b.getAttribute("data-showmore"));
+    var open=shop.classList.toggle("expanded");
+    b.setAttribute("aria-expanded",open?"true":"false");
+    b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all roles":"Show all upgrades");
+  };
+});
+
+/* ---------- Main loop ---------- */
+var last=Date.now(),lastCatalogRender=0;
+setInterval(function(){
+  var now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
+  var inc=catalogIncome()*dt;
+  if(inc>0)gainCoins(inc);
+  var up=upkeep()*dt;
+  if(up>0)S.coins=Math.max(0,S.coins-up);
+  S.fans+=fansRate()*dt;
+  S.catalog.forEach(function(g){g.age=(g.age||0)+dt});
+  if(S.project.started&&S.project.progress<required()){
+    var auto=autoCode()*dt;
+    if(auto>0)addProgress(auto);
+    var tf=unpaidTeam()?0.5:1;
+    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+(S.decor.plant?0.05:0))*tf*dt);
+    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+(S.decor.neon?0.08:0))*tf*dt);
+    S.project.bugs=Math.max(0,S.project.bugs-S.team.qa*0.25*tf*dt);
+  }
+  maybeMarket();
+  maybeEvent();
+  maybeChatBubble();
+  checkFanTier();
+  if(S.catalog.length&&now-lastCatalogRender>3000){lastCatalogRender=now;renderCatalog()}
+  render();
+},120);
+
+var restored=false;
+try{
+  var stored=localStorage.getItem(SAVE_KEY);
+  if(stored){
+    var loadedSave=decodeSave(stored);
+    var awaySec=Math.max(0,(Date.now()-(loadedSave.savedAt||Date.now()))/1000);
+    S=loadedSave;restored=true;
+    var cappedAway=Math.min(awaySec,4*3600);
+    var offlineEarned=Math.max(0,(catalogIncome()-upkeep())*cappedAway*0.5);
+    buildChips();buildShops();renderCatalog();renderReviews();renderAwards();renderLog();
+    if(offlineEarned>=1){gainCoins(offlineEarned);
+      addLog("Welcome back! Your catalog earned "+fmt(offlineEarned)+" coins while you were away (net of upkeep, half rate, up to 4 hours).");
+      toast("Welcome back! +"+fmt(offlineEarned)+" offline coins");
+    }else if(S.studioName||S.totalGames>0||S.coins>50){
+      addLog("Welcome back, boss. Your studio picked up right where you left it.");
+    }
+  }
+}catch(e){restored=false}
+if(!restored){
+  buildChips();buildShops();renderCatalog();renderReviews();renderAwards();
+  addLog("Name your studio and first game, then tap Start Development.");
+}
+render();
+})();
+</script>
+</body>
+</html>
