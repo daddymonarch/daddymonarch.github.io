@@ -1,0 +1,37 @@
+name: Deploy crownplay-mobile v1.1.0
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - crownplay-mobile-v1.1.0.zip
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace crownplay-mobile with zip contents
+        run: |
+          set -euo pipefail
+          test -f crownplay-mobile-v1.1.0.zip
+          unzip -l crownplay-mobile-v1.1.0.zip
+          rm -rf /tmp/cp crownplay-mobile
+          mkdir -p /tmp/cp crownplay-mobile
+          unzip -q crownplay-mobile-v1.1.0.zip -d /tmp/cp
+          rm -rf /tmp/cp/__MACOSX
+          find /tmp/cp -name .DS_Store -delete
+          if [ ! -f /tmp/cp/index.html ]; then inner=$(find /tmp/cp -mindepth 2 -maxdepth 2 -name index.html | head -1); test -n "$inner"; src=$(dirname "$inner"); cp -a "$src"/. crownplay-mobile/; else cp -a /tmp/cp/. crownplay-mobile/; fi
+          for f in index.html style.css app.js logic.js crypto.js sw.js manifest.webmanifest; do test -f "crownplay-mobile/$f"; done
+          test -d crownplay-mobile/icons
+          ls -R crownplay-mobile
+          grep -qi 'noindex' crownplay-mobile/index.html || sed -i 's#<head[^>]*>#&<meta name="robots" content="noindex, nofollow">#i' crownplay-mobile/index.html
+          grep -qi 'noindex' crownplay-mobile/index.html
+          if grep -q 'crownplay-mobile' sitemap.xml; then echo 'sitemap must not link crownplay-mobile'; exit 1; fi
+          rm -f crownplay-mobile-v1.1.0.zip .github/workflows/deploy-crownplay-mobile-v110.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Replace crownplay-mobile with v1.1.0 (unlinked, noindex)"
+          git push
