@@ -1,8 +1,8 @@
 # DaddyMonarch App Development
 
-> Windows app development services in Jacksonville, Florida: Windows desktop apps built with C#/.NET, Google sign-in and Google Drive integration, and Microsoft Store publishing from build to listing.
+> Windows app development services anywhere: Windows desktop apps built with C#/.NET, Google sign-in and Google Drive integration, and Microsoft Store publishing from build to listing.
 
-Location served: Jacksonville, FL, United States. Contact: contact@daddymonarch.com, (904) 701-3022. Website: https://daddymonarch.com/
+Location served: United States (remote, nationwide). Contact: contact@daddymonarch.com, (904) 701-3022. Website: https://daddymonarch.com/
 
 ## Services and starting prices
 - Windows Desktop App — custom Windows desktop applications in C#/.NET, from $350.
@@ -14,7 +14,7 @@ Location served: Jacksonville, FL, United States. Contact: contact@daddymonarch.
 Starting prices are for straightforward projects. Final pricing depends on scope and is confirmed before work begins.
 
 ## Key pages
-- [Windows app development in Jacksonville](https://daddymonarch.com/windows-app-development-jacksonville.html): local service page with FAQ.
+- [Windows app development anywhere](https://daddymonarch.com/windows-app-development-jacksonville.html): local service page with FAQ.
 - [Services and starting prices](https://daddymonarch.com/services.html): full service list and FAQ.
 - [Portfolio](https://daddymonarch.com/portfolio.html): CrownPlay, Save Sync, CrownSort, MoneyPilot, Minecraft mods.
 - [Products](https://daddymonarch.com/products.html): live Windows apps to download.

@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="zyrucypSjshgEELAsHSjhABVIeUQLeiK12D1KZGC6Nc">
 <meta name="theme-color" content="#16161a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CrownList">
-<title>CrownList — shared lists in your own Google Drive</title>
-<style>
-  :root{--bg:#f4f4f6;--card:#fff;--text:#16161a;--muted:#6b6b76;--line:#e6e6eb;
+<title>DaddyMonarch | Windows Apps Anywhere</title>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32x32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16x16.png?v=2" sizes="16x16" type="image/png">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<style>:root{--bg:#f4f4f6;--card:#fff;--text:#16161a;--muted:#6b6b76;--line:#e6e6eb;
         --accent:#16161a;--accent-text:#fff;--red:#c8102e;--amber-bg:#fff7e0;--amber-line:#ecd28a;
         --invite-bg:#eef6ff;--invite-line:#b9d6f5;--shadow:0 1px 3px rgba(16,16,26,.06),0 8px 24px rgba(16,16,26,.05)}
   @media (prefers-color-scheme:dark){:root{--bg:#101014;--card:#1b1b21;--text:#f2f2f5;--muted:#a1a1ad;
@@ -23,12 +26,9 @@
   body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;margin:0 auto;padding:16px 14px 40px;
        max-width:680px;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
   header{display:flex;align-items:baseline;gap:8px;margin:6px 2px 2px}
-  header .crown{color:var(--red);font-size:22px;line-height:1}
+  header.crown{color:var(--red);font-size:22px;line-height:1}
   h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
-  h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 10px}
-  .sub{color:var(--muted);font-size:13px;margin:0 2px 14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
-  .card h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 10px}.sub{color:var(--muted);font-size:13px;margin:0 2px 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}.card h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;margin:2px;border-radius:999px;
          border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
   button:active{transform:scale(.98)}
@@ -36,23 +36,10 @@
   button.danger{color:var(--red);border-color:transparent;background:transparent;padding:6px 10px}
   input[type=text],input[type=email],input:not([type]){font:inherit;font-size:15px;padding:10px 12px;flex:1;min-width:140px;
          border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
-  input:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-  .item{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
-  .item:last-of-type{border-bottom:none}
-  .item input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
-  .item span{flex:1;font-size:16px;overflow-wrap:anywhere}
-  .item.done span{text-decoration:line-through;color:var(--muted)}
-  .item button{font-size:13px;padding:5px 10px;font-weight:500;color:var(--muted)}
-  .muted{color:var(--muted);font-size:12px}
-  .banner{background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:14px;
-          padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.45}
-  .banner button{margin-top:8px}
-  #banners .banner:first-child{background:var(--invite-bg);border-color:var(--invite-line)}
-  .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
-        background:var(--bg);color:var(--muted);border:1px solid var(--line)}
-  .photo{margin:12px 0}
-  .photo img{max-width:100%;max-height:420px;border-radius:14px;border:1px solid var(--line);display:block;margin:6px 0}
+  input:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.item{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.item:last-of-type{border-bottom:none}.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}.item span{flex:1;font-size:16px;overflow-wrap:anywhere}.item.done span{text-decoration:line-through;color:var(--muted)}.item button{font-size:13px;padding:5px 10px;font-weight:500;color:var(--muted)}.muted{color:var(--muted);font-size:12px}.banner{background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:14px;
+          padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.45}.banner button{margin-top:8px}
+  #banners.banner:first-child{background:var(--invite-bg);border-color:var(--invite-line)}.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+        background:var(--bg);color:var(--muted);border:1px solid var(--line)}.photo{margin:12px 0}.photo img{max-width:100%;max-height:420px;border-radius:14px;border:1px solid var(--line);display:block;margin:6px 0}
   #log{font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:240px;overflow:auto;
        background:#111116;color:#d8d8e0;padding:12px;border-radius:14px}
   details{margin-top:18px}summary{font-weight:700;font-size:15px;cursor:pointer;padding:6px 2px}
@@ -64,43 +51,25 @@
        background:radial-gradient(900px 420px at 85% -80px,rgba(200,16,46,.14),transparent 60%),var(--bg)}
   header{position:sticky;top:0;z-index:5;padding:10px 2px;margin:-6px -2px 4px;
          background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  header .crown{font-size:28px;filter:drop-shadow(0 2px 6px rgba(200,16,46,.45))}
+  header.crown{font-size:28px;filter:drop-shadow(0 2px 6px rgba(200,16,46,.45))}
   h1{font-size:27px;background:linear-gradient(92deg,var(--text) 55%,var(--red));
-     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .card{border-radius:20px;padding:18px;animation:rise .35s ease both}
+     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.card{border-radius:20px;padding:18px;animation:rise.35s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  button{transition:transform .12s ease,box-shadow .12s ease}
+  button{transition:transform.12s ease,box-shadow.12s ease}
   button.primary{background:linear-gradient(135deg,#23232b,#16161a);box-shadow:0 6px 16px rgba(16,16,26,.22)}
   @media (prefers-color-scheme:dark){button.primary{background:linear-gradient(135deg,#fff,#dcdce4)}}
-  button.primary:active{transform:scale(.97)}
-  .welcome{text-align:center;padding:34px 22px}
-  .welcome .bigcrown{font-size:54px;color:var(--red);line-height:1;filter:drop-shadow(0 6px 18px rgba(200,16,46,.4))}
-  .welcome h2{font-size:23px;margin:12px 0 6px}
-  .welcome p{color:var(--muted);line-height:1.55;margin:0 auto 18px;max-width:420px}
-  .welcome button.primary{font-size:16px;padding:13px 26px}
-  body:not(.signed-in) .app-only{display:none!important}
-  body.signed-in .welcome{display:none}
-  .listcard{position:relative;overflow:hidden}
-  .listcard::before{content:'';position:absolute;inset:0 auto 0 0;width:5px;background:var(--list-accent,var(--red))}
-  .progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 10px}
-  .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff5a3c);
-              transition:width .45s cubic-bezier(.2,.8,.2,1)}
-  .item{animation:rise .25s ease both}
-  .item span{transition:color .2s}
-  .item button{border-color:transparent;background:transparent;font-size:15px;padding:6px 8px}
-  .empty{text-align:center;color:var(--muted);padding:20px 8px;line-height:1.5}
-  .empty .big{font-size:30px;display:block;margin-bottom:6px}
-  .photo img{box-shadow:var(--shadow);cursor:zoom-in}
+  button.primary:active{transform:scale(.97)}.welcome{text-align:center;padding:34px 22px}.welcome.bigcrown{font-size:54px;color:var(--red);line-height:1;filter:drop-shadow(0 6px 18px rgba(200,16,46,.4))}.welcome h2{font-size:23px;margin:12px 0 6px}.welcome p{color:var(--muted);line-height:1.55;margin:0 auto 18px;max-width:420px}.welcome button.primary{font-size:16px;padding:13px 26px}
+  body:not(.signed-in).app-only{display:none!important}
+  body.signed-in.welcome{display:none}.listcard{position:relative;overflow:hidden}.listcard::before{content:'';position:absolute;inset:0 auto 0 0;width:5px;background:var(--list-accent,var(--red))}.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 10px}.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff5a3c);
+              transition:width.45s cubic-bezier(.2,.8,.2,1)}.item{animation:rise.25s ease both}.item span{transition:color.2s}.item button{border-color:transparent;background:transparent;font-size:15px;padding:6px 8px}.empty{text-align:center;color:var(--muted);padding:20px 8px;line-height:1.5}.empty.big{font-size:30px;display:block;margin-bottom:6px}.photo img{box-shadow:var(--shadow);cursor:zoom-in}
   #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,80px);
          background:#16161a;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;
-         box-shadow:0 12px 32px rgba(0,0,0,.3);opacity:0;transition:all .35s cubic-bezier(.2,.8,.2,1);
+         box-shadow:0 12px 32px rgba(0,0,0,.3);opacity:0;transition:all.35s cubic-bezier(.2,.8,.2,1);
          z-index:50;max-width:88vw;text-align:center;pointer-events:none}
-  #toast.show{transform:translate(-50%,0);opacity:1}
-  .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px;
+  #toast.show{transform:translate(-50%,0);opacity:1}.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px;
             animation:fall linear forwards}
-  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
-  .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--red);
-        border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--red);
+        border-radius:50%;animation:sp.7s linear infinite;vertical-align:-1px}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -363,8 +332,7 @@ function openPicker(fileId,purpose){if(!token){alert('Sign in first');return;}
   gapi.load('picker',()=>{let view=new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(false).setMimeTypes('application/json,image/jpeg,image/png,image/heic');
     if(fileId&&view.setFileIds)view=view.setFileIds(fileId);
     const t0=performance.now();
-    const p=new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setDeveloperKey(cfg.key).setAppId(cfg.app)
-      .setCallback(async d=>{if(d.action!==google.picker.Action.PICKED)return;for(const doc of d.docs){
+    const p=new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setDeveloperKey(cfg.key).setAppId(cfg.app).setCallback(async d=>{if(d.action!==google.picker.Action.PICKED)return;for(const doc of d.docs){
         log(`Picker granted ${doc.name} (${doc.id}) in ${Math.round(performance.now()-t0)}ms`);
         if(purpose==='attach'){delete photoCache[doc.id];probeAttachment(doc.id,true);render();continue;}
         if(!lists[doc.id]){lists[doc.id]={name:(doc.name||'').replace(/^CrownList - |\.json$/g,'')};SS('cl_lists',lists);}

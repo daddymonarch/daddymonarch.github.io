@@ -1,4 +1,4 @@
-# DaddyMonarch App Development — Windows app development in Jacksonville, FL
+# DaddyMonarch App Development — Windows app development anywhere, FL
 # Search engines and AI assistants are welcome to crawl and cite public pages.
 
 User-agent: *
