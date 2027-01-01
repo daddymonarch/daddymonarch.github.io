@@ -154,6 +154,9 @@ details.fold[open]>summary::before{content:"▾"}
 textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:11px;font-size:12px;word-break:break-all}
 .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1}
 .notice{border-radius:13px;padding:11px 13px;background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid var(--gold);line-height:1.45;margin-top:12px}
+.save-status{text-align:center;font-size:13px;font-weight:750;color:var(--muted);min-height:18px}
+.save-status.ok{color:var(--green)}
+.save-status.bad{color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);background:#171b2e;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px 17px;font-weight:750;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .float{position:fixed;z-index:40;font-weight:900;color:var(--gold2);pointer-events:none;animation:rise .8s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -263,6 +266,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       <button type="button" class="tab" id="tabGames" data-tab="games" aria-selected="false">Games</button>
       <button type="button" class="tab" id="tabMore" data-tab="more" aria-selected="false">More</button>
     </nav>
+    <div class="save-status" id="autosaveStatus" role="status" aria-live="polite">Autosave starting…</div>
   </div>
 
   <div class="panel" id="panelPlay">
@@ -555,6 +559,7 @@ function defaultState(){
   return s;
 }
 var S=defaultState();
+var studioNameDirty=false,pendingStudioName="",titleDirty=false;
 var $=function(id){return document.getElementById(id)};
 function fmt(n){
   if(!isFinite(n))return"∞";
@@ -764,7 +769,7 @@ function showOfficePop(title,text,choices){
         toast(msg);sfx("coin");
         checkFanTier();checkAwards({});
       }
-      render();
+      render();autosave(true);
     };
     box.appendChild(b);
   });
@@ -948,7 +953,7 @@ function bindOffice(){
           S.decorPos[id]=el._dragPos;
           justDraggedAt=Date.now();
           sfx("pop");
-          render();
+          render();autosave(true);
         }
       }
       el.addEventListener("pointermove",move);
@@ -1142,7 +1147,7 @@ function buildChips(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
     b.onclick=function(){
       S.project.genre=b.getAttribute("data-genre");
-      if(!S.project.sequelOf)S.project.title=makeTitle(genre());
+      if(!S.project.sequelOf){titleDirty=false;S.project.title=makeTitle(genre())}
       S.project.trend=marketTrend(S.project.genre);S.project.trendLocked=false;
       buildChips();render();
     };
@@ -1162,14 +1167,14 @@ function buildShops(){
     return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>'+d.desc+'</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
   }).join("");
   TEAM.forEach(function(t){$("buy-"+t.id).onclick=function(){
-    var c=teamCost(t);if(S.coins<c)return;S.coins-=c;S.team[t.id]++;toast(t.name+" hired!");sfx("buy");render();
+    var c=teamCost(t);if(S.coins<c)return;S.coins-=c;S.team[t.id]++;toast(t.name+" hired!");sfx("buy");render();autosave(true);
   }});
   UPGRADES.forEach(function(u){$("buyu-"+u.id).onclick=function(){
-    var c=upCost(u);if(S.coins<c)return;S.coins-=c;S.upgrades[u.id]++;toast(u.name+" → Lv "+S.upgrades[u.id]);sfx("buy");render();
+    var c=upCost(u);if(S.coins<c)return;S.coins-=c;S.upgrades[u.id]++;toast(u.name+" → Lv "+S.upgrades[u.id]);sfx("buy");render();autosave(true);
   }});
   DECOR.forEach(function(d){$("buyd-"+d.id).onclick=function(){
     if(S.decor[d.id]||S.coins<d.cost)return;S.coins-=d.cost;S.decor[d.id]=true;
-    toast(d.name+" added to the office — drag it into place!");sfx("buy");addLog("Office upgrade: "+d.name+" installed.");render();
+    toast(d.name+" added to the office — drag it into place!");sfx("buy");addLog("Office upgrade: "+d.name+" installed.");render();autosave(true);
   }});
 }
 $("btnOffice").onclick=function(){
@@ -1179,7 +1184,7 @@ $("btnOffice").onclick=function(){
   S.coins-=next.cost;S.office++;
   toast("Welcome to the "+next.name+"!");sfx("launch");
   addLog("The studio moved into the "+next.name+". "+next.blurb);
-  checkAwards({});render();
+  checkAwards({});render();autosave(true);
 };
 
 function makeReviews(sc){
@@ -1238,7 +1243,7 @@ function releaseUpdate(g){
   addLog("Update released for “"+g.title+"” (−"+fmt(c)+" coins): sales refreshed to 100%, base sales +12%, +"+fmt(fansWon)+" fans returned.");
   toast("Update shipped for "+g.title+"!");
   checkFanTier();checkAwards({});
-  renderCatalog();render();
+  renderCatalog();render();autosave(true);
 }
 function makeSequel(entry){
   if(!entry)return;
@@ -1256,10 +1261,10 @@ function makeSequel(entry){
   p.sequelOf=entry.title;
   p.sequelBonus=Math.min(1.5,1+entry.score/250);
   p.trend=marketTrend(gid);
-  S.project=p;
+  S.project=p;titleDirty=false;
   addLog("Sequel greenlit: “"+p.title+"” — fans of “"+entry.title+"” are already hyped (+"+Math.floor(p.hype)+" hype, sales ×"+p.sequelBonus.toFixed(2)+").");
   toast("Sequel ready: "+p.title+" — tap Start Development when you're set");
-  buildChips();render();
+  buildChips();render();autosave(true);
   switchTab("play");
 }
 function renderAwards(){
@@ -1312,9 +1317,10 @@ function render(){
     var dc=devCost();
     $("startNotice").innerHTML="Nothing starts until you tap <b>Start Development</b>. Budget: <b>"+fmt(dc)+" coins</b>"+(S.coins<dc?" — you have "+fmt(Math.floor(S.coins))+", so a shoestring start costs −5 quality.":".");
   }
-  if(document.activeElement!==$("gameTitle"))$("gameTitle").value=p.title;
-  if(document.activeElement!==$("studioName"))$("studioName").value=S.studioName||"";
-  $("btnStudioName").disabled=!$("studioName").value.trim()||$("studioName").value.trim()===S.studioName;
+  if(!titleDirty&&document.activeElement!==$("gameTitle"))$("gameTitle").value=p.title;
+  if(!studioNameDirty&&document.activeElement!==$("studioName"))$("studioName").value=S.studioName||"";
+  var shownStudioName=studioNameDirty?pendingStudioName:$("studioName").value;
+  $("btnStudioName").disabled=!shownStudioName.trim()||shownStudioName.trim()===S.studioName;
   $("btnStudioName").textContent=S.studioName?"Rename":"Save name";
   $("btnSound").textContent=S.sound?"🔊 Sound on":"🔇 Sound off";
   $("btnSound").setAttribute("aria-pressed",S.sound?"true":"false");
@@ -1380,6 +1386,7 @@ function render(){
     :"Earn <b>"+fmt(Math.max(0,PRESTIGE_DIV-S.runCoins))+" more coins</b> this run to unlock your first Shard.";
   $("btnPrestige").disabled=pg<1;
   if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":"Prestige locked";
+  autosave(false);
 }
 function startProject(){
   var p=S.project;if(p.started)return;
@@ -1390,7 +1397,7 @@ function startProject(){
   nextEvent=Math.max(nextEvent,Date.now()+35000);
   addLog("Development started on “"+p.title+"” ("+genre().name+", "+scope().name+") — "+fmt(paid)+" coin budget"+(shoestring?" (shoestring start, −5 quality)":"")+"."+(autoCode()>0?" Your team jumped straight in.":""));
   toast("Development started: "+p.title);sfx("market");
-  buildChips();render();
+  buildChips();render();autosave(true);
 }
 function addProgress(amount){
   var p=S.project;if(!p.started||p.progress>=required())return;
@@ -1429,18 +1436,32 @@ $("btnTalk").onclick=function(){
 $("btnFix").onclick=function(){if(!S.project.started)return;S.project.bugs=Math.max(0,S.project.bugs-(1+S.upgrades.qaTools));sfx("fix");render()};
 $("btnPolish").onclick=function(){var c=polishCost();if(!S.project.started||S.coins<c||S.project.quality>=100)return;S.coins-=c;S.project.quality=Math.min(100,S.project.quality+4);sfx("polish");render()};
 $("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=HYPE_MAX)return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35));sfx("market");render()};
-$("reroll").onclick=function(){S.project.title=makeTitle(genre());render()};
+$("reroll").onclick=function(){titleDirty=false;S.project.title=makeTitle(genre());render();autosave(true)};
 $("btnStudioName").onclick=function(){
-  var name=$("studioName").value.trim().slice(0,32);
+  var name=(pendingStudioName||$("studioName").value).trim().slice(0,32);
   if(!name){toast("Type a studio name first");return}
   var first=!S.studioName;S.studioName=name;
+  studioNameDirty=false;pendingStudioName=name;$("studioName").value=name;
   toast(first?"Welcome, "+name+"!":"Studio renamed to "+name);
   if(first)addLog(name+" is open for business. Name your first game, pick a genre and size, then tap Start Development.");
-  render();
+  render();autosave(true);
 };
-$("studioName").addEventListener("input",function(){$("btnStudioName").disabled=!this.value.trim()||this.value.trim()===S.studioName});
-$("studioName").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnStudioName").click()});
-$("gameTitle").addEventListener("input",function(){S.project.title=this.value||"Untitled Game";render()});
+$("studioName").addEventListener("input",function(){
+  pendingStudioName=this.value;
+  studioNameDirty=this.value.trim()!==S.studioName;
+  $("btnStudioName").disabled=!this.value.trim()||this.value.trim()===S.studioName;
+});
+$("studioName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("btnStudioName").click()}});
+$("gameTitle").addEventListener("input",function(){
+  titleDirty=true;
+  S.project.title=this.value||"Untitled Game";
+  render();
+});
+$("gameTitle").addEventListener("blur",function(){
+  titleDirty=false;
+  if(!this.value.trim()){S.project.title="Untitled Game";this.value=S.project.title}
+  autosave(true);
+});
 $("btnLaunch").onclick=function(){
   var p=S.project;
   if(!p.started){startProject();return}
@@ -1462,7 +1483,8 @@ $("btnLaunch").onclick=function(){
   checkFanTier();
   S.project=freshProject(S.games+1);
   S.project.trend=marketTrend(S.project.genre);
-  buildChips();renderCatalog();renderReviews();render();
+  titleDirty=false;
+  buildChips();renderCatalog();renderReviews();render();autosave(true);
 };
 function checkFanTier(){
   var idx=fanTierIndex();
@@ -1489,7 +1511,7 @@ $("btnPrestige").onclick=function(){
   addLog("Prestiged! +"+pg+" Shards. Everything now earns ×"+mult().toFixed(2)+". The office and awards shelf stayed put.");
   toast("Prestige! +"+pg+" Shards");
   checkAwards({});
-  buildChips();renderCatalog();renderReviews();renderAwards();render();
+  buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
   switchTab("play");
 };
 
@@ -1586,7 +1608,7 @@ function maybeEvent(){
       addLog(ev.title+": "+msg);
       toast(msg);
       checkFanTier();checkAwards({});
-      buildChips();render();
+      buildChips();render();autosave(true);
     };
     $("eventChoices").appendChild(b);
   });
@@ -1680,7 +1702,7 @@ $("btnLoad").onclick=function(){
       addLog("Welcome back! Your catalog earned "+fmt(earned)+" coins while you were away (net of upkeep, half rate, up to 4 hours).");
       toast("Welcome back! +"+fmt(earned)+" offline coins");
     }else toast("Save loaded — welcome back, boss.");
-    $("saveStatus").textContent="Save loaded successfully.";autosave();
+    $("saveStatus").textContent="Save loaded successfully.";autosave();autosaveBlocked=false;studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;autosave(true);
     buildChips();renderCatalog();renderReviews();renderAwards();renderLog();render();
   }catch(e){
     $("saveStatus").textContent="That save code did not load. Check you pasted the whole code, starting with CROWNDEV1.";
@@ -1691,15 +1713,27 @@ var resetArmed=false;
 $("btnReset").onclick=function(){
   if(!resetArmed){resetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){resetArmed=false;$("btnReset").textContent="Start over"},3500);return}
   resetArmed=false;this.textContent="Start over";
-  S=defaultState();$("saveBox").value="";clearAutosave();autosave();
+  S=defaultState();$("saveBox").value="";clearAutosave();autosave();clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
   addLog("Fresh start. Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
 };
 
-var SAVE_KEY="crowndev-sim-save-v1";
-function autosave(){try{localStorage.setItem(SAVE_KEY,encodeSave())}catch(e){}}
-function clearAutosave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-setInterval(autosave,5000);
+var SAVE_KEY="crowndev-sim-save-v1",SAVE_BAK="crowndev-sim-save-bak-v1",saveWarned=false;
+function autosave(){
+  try{
+    var code=encodeSave(),prev=localStorage.getItem(SAVE_KEY);
+    if(prev&&prev!==code)localStorage.setItem(SAVE_BAK,prev);
+    localStorage.setItem(SAVE_KEY,code);
+    var el=$("saveStatus");
+    if(el&&!saveWarned)el.textContent="Autosaved in this browser at "+new Date().toLocaleTimeString()+". Grab a save code to move your studio to another device.";
+  }catch(e){
+    saveWarned=true;
+    var el2=$("saveStatus");
+    if(el2)el2.textContent="Autosave is blocked in this browser — copy a save code before you close the tab or your progress will be lost.";
+  }
+}
+function clearAutosave(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BAK)}catch(e){}}
+setInterval(autosave,3000);
 window.addEventListener("beforeunload",autosave);
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave()});
 
@@ -1724,6 +1758,66 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-showmore]"),functi
     b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all roles":"Show all upgrades");
   };
 });
+
+var SAVE_KEY="crowndev-sim-save-v1";
+var SAVE_BACKUP_KEY=SAVE_KEY+"-backup";
+var SAVE_CORRUPT_KEY=SAVE_KEY+"-corrupt";
+var autosaveReady=false,autosaveBlocked=false,lastAutosaveAt=0,lastSaveOk=null;
+function saveClock(){return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
+function setSaveStatus(ok,msg){
+  var el=$("autosaveStatus");
+  if(el){el.textContent=msg;el.className="save-status "+(ok?"ok":"bad")}
+  var ss=$("saveStatus");
+  if(ss&&!ok)ss.textContent=msg;
+  if(ss&&ok&&ss.textContent.indexOf("⚠")===0)ss.textContent="Your game saves automatically in this browser. Grab a save code to move it to another device.";
+}
+function validSaveCode(code){
+  if(!code||typeof code!=="string")return false;
+  try{decodeSave(code);return true}catch(e){return false}
+}
+function autosave(force){
+  if(!autosaveReady)return false;
+  var now=Date.now();
+  if(!force&&now-lastAutosaveAt<4000)return lastSaveOk;
+  lastAutosaveAt=now;
+  try{
+    var code=encodeSave();
+    var prev=localStorage.getItem(SAVE_KEY);
+    if(prev&&prev!==code){
+      if(validSaveCode(prev))localStorage.setItem(SAVE_BACKUP_KEY,prev);
+      else localStorage.setItem(SAVE_CORRUPT_KEY,prev);
+    }
+    if(autosaveBlocked){
+      localStorage.setItem(SAVE_BACKUP_KEY,code);
+      if(localStorage.getItem(SAVE_BACKUP_KEY)!==code)throw new Error("backup readback mismatch");
+      lastSaveOk=false;
+      setSaveStatus(false,"⚠ Your old save couldn't be read, so it's preserved untouched and new progress is saving to the backup slot. Copy a save code (More tab) to be safe.");
+      return false;
+    }
+    localStorage.setItem(SAVE_KEY,code);
+    if(localStorage.getItem(SAVE_KEY)!==code)throw new Error("readback mismatch");
+    if(!prev){try{localStorage.setItem(SAVE_BACKUP_KEY,code)}catch(e){}}
+    lastSaveOk=true;
+    setSaveStatus(true,"● Saved "+saveClock()+" · autosaves in this browser");
+    return true;
+  }catch(e){
+    lastSaveOk=false;
+    setSaveStatus(false,"⚠ Save failed "+saveClock()+" — this browser is blocking storage. Copy your save code (More tab) so you don't lose progress.");
+    return false;
+  }
+}
+function clearAutosave(){
+  autosaveBlocked=false;
+  try{
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SAVE_BACKUP_KEY);
+    localStorage.removeItem(SAVE_CORRUPT_KEY);
+  }catch(e){}
+}
+setInterval(function(){autosave(false)},5000);
+window.addEventListener("beforeunload",function(){autosave(true)});
+window.addEventListener("pagehide",function(){autosave(true)});
+document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
 var last=Date.now(),lastCatalogRender=0;
 setInterval(function(){
@@ -1753,6 +1847,7 @@ setInterval(function(){
 var restored=false;
 try{
   var stored=localStorage.getItem(SAVE_KEY);
+  if(stored){try{decodeSave(stored)}catch(e0){stored=localStorage.getItem(SAVE_BAK)}}
   if(stored){
     var loadedSave=decodeSave(stored);
     var awaySec=Math.max(0,(Date.now()-(loadedSave.savedAt||Date.now()))/1000);
@@ -1773,6 +1868,53 @@ if(!restored){
   addLog("Name your studio and first game, then tap Start Development.");
 }
 render();
+var restored=restored||false;
+(function restoreAutosave(){
+  var primary=null,backup=null;
+  try{
+    primary=localStorage.getItem(SAVE_KEY);
+    backup=localStorage.getItem(SAVE_BACKUP_KEY);
+  }catch(e){
+    autosaveReady=true;
+    setSaveStatus(false,"⚠ Save failed — this browser is blocking storage. Copy your save code (More tab) so you don't lose progress.");
+    return;
+  }
+  if(restored){autosaveReady=true;autosave(true);return}
+  var chosen=null,fromBackup=false;
+  if(validSaveCode(primary))chosen=primary;
+  else if(validSaveCode(backup)){chosen=backup;fromBackup=true}
+  if(chosen){
+    try{
+      var loadedSave=decodeSave(chosen);
+      var awaySec=Math.max(0,(Date.now()-(loadedSave.savedAt||Date.now()))/1000);
+      S=loadedSave;
+      studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;
+      var cappedAway=Math.min(awaySec,4*3600);
+      var offlineEarned=Math.max(0,(catalogIncome()-upkeep())*cappedAway*0.5);
+      buildChips();renderCatalog();renderReviews();renderAwards();renderLog();
+      if(fromBackup){
+        try{localStorage.setItem(SAVE_CORRUPT_KEY,primary)}catch(e){}
+        addLog("Your main save couldn't be read, so your backup save was restored instead. The unreadable copy was kept aside, untouched.");
+        toast("Restored from your backup save");
+      }else if(offlineEarned>=1){
+        gainCoins(offlineEarned);
+        addLog("Welcome back! Your catalog earned "+fmt(offlineEarned)+" coins while you were away (net of upkeep, half rate, up to 4 hours).");
+        toast("Welcome back! +"+fmt(offlineEarned)+" offline coins");
+      }else if(S.studioName||S.totalGames>0||S.coins!==50||S.project.started){
+        addLog("Welcome back, boss. Your studio picked up right where you left it.");
+      }
+    }catch(e){chosen=null}
+  }
+  if(!chosen&&primary){
+    try{localStorage.setItem(SAVE_CORRUPT_KEY,primary)}catch(e){}
+    autosaveBlocked=true;
+    addLog("A saved game was found that this browser couldn't read. It has been preserved untouched, and new progress will save to the backup slot. If you have a save code, load it in the More tab.");
+    toast("Old save couldn't be read — preserved, not overwritten");
+  }
+  autosaveReady=true;
+  render();
+  autosave(true);
+})();
 })();
 </script>
 </body>
