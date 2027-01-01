@@ -1,0 +1,37 @@
+name: heading-fix
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/heading-fix.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix dangling heading words
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          for p in sorted(pathlib.Path('.').rglob('*.html')):
+              if p.name.startswith('google'): continue
+              orig=p.read_text(encoding='utf-8',errors='ignore'); s=orig
+              s=s.replace('Contact DaddyMonarch in','Contact DaddyMonarch')
+              def fixh(m):
+                  inner=re.sub(r'\s+in(?=(?:</span>)?\s*$|</span>)','',m.group(2))
+                  return m.group(1)+inner+m.group(3)
+              s=re.sub(r'(<h[1-3][^>]*>)(.*?)(</h[1-3]>)',fixh,s,flags=re.I|re.S)
+              if s!=orig:
+                  p.write_text(s,encoding='utf-8'); print('CHANGED',p)
+              for h in re.findall(r'<h[12][^>]*>(.*?)</h[12]>',s,flags=re.I|re.S):
+                  print('H',p,re.sub(r'<[^>]+>',' ',h).strip()[:120])
+          PY
+      - name: Commit and push
+        run: |
+          rm .github/workflows/heading-fix.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix dangling heading wording after nationwide scrub"
+          git push
