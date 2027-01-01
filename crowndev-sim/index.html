@@ -171,7 +171,6 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
 [hidden]{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat strong{font-size:19px}.stat em{font-size:11.5px}.shortcuts{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr 1fr}.actions .btn{padding:10px 6px}}
 @media(max-width:520px){.wrap{padding:12px 10px 36px}.card{padding:15px}.meters{grid-template-columns:1fr 1fr 1fr;gap:7px}.meter strong{font-size:18px}.item{grid-template-columns:1fr}.buy{width:100%}.stats{top:4px}.stat{padding:10px}.hero{align-items:flex-start}.awards{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr}.game .earn{text-align:left}.game .earn .btn{margin-left:0}}
-/* --- Interactive office --- */
 .office-wrap{position:relative;max-width:640px;margin:0 auto}
 .office-scene [data-dev]{cursor:pointer}
 .office-scene [data-decor]{cursor:grab;touch-action:none}
@@ -213,7 +212,6 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
 .launch-card .row{margin-top:0}
 .confetti{position:absolute;top:-14px;width:9px;height:15px;z-index:1;pointer-events:none;border-radius:2px}
 
-/* --- Stage layout: office on show, coding on its own button --- */
 .play-layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
 .stage-col{display:grid;gap:16px;min-width:0}
 .shop-col{display:grid;gap:16px;min-width:0;position:sticky;top:142px;max-height:calc(100dvh - 158px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}
@@ -389,7 +387,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
   </div>
 <footer style="text-align:center;color:var(--muted);font-size:14px;padding:18px 8px 4px">
 <p>CrownDev Sim plays free in your browser — no download. Your save stays on this device.</p>
-<p><a href="../" style="color:var(--gold);font-weight:700">DaddyMonarch</a> &middot; <a href="../crownplay/" style="color:var(--gold);font-weight:700">CrownPlay</a> &middot; <a href="../products.html" style="color:var(--gold);font-weight:700">More products</a></p>
+<p><a href="../" style="color:var(--gold);font-weight:700">DaddyMonarch</a> &middot; <a href="../crownplay/" style="color:var(--gold);font-weight:700">CrownPlay</a></p>
 </footer>
 </main>
 
@@ -628,7 +626,6 @@ function renderLog(){
 }
 function gainCoins(n){S.coins+=n;S.runCoins+=n;S.lifetimeCoins+=n}
 
-/* ---------- Sound ---------- */
 var AC=null;
 function beep(freq,delay,dur,type,vol){
   try{
@@ -666,7 +663,6 @@ $("btnDayNight").onclick=function(){
   sfx("pop");render();
 };
 
-/* ---------- Flying coins ---------- */
 var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function flyCoins(x,y,count){
   if(reducedMotion)return;
@@ -697,7 +693,6 @@ function flyCoins(x,y,count){
   }
 }
 
-/* ---------- Devs: names, moods, mini choices ---------- */
 var DEV_NAMES=["You","Maya","Jordan","Priya","Sam","Alex","Rin","Leo"];
 function officePhase(){
   if(S.dayNight!=="auto")return S.dayNight;
@@ -795,7 +790,6 @@ function decorChat(id){
   var d=DECOR.filter(function(x){return x.id===id})[0];
   showOfficePop(d?d.name:"Decor",DECOR_FLAVOR[id]||"Nice. Drag it anywhere you like.",[{label:"Looks great",primary:true}]);
 }
-/* Proactive chat bubble */
 var nextChatAt=Date.now()+45000,chatBubbleDev=1,chatBubbleUntil=0;
 function maybeChatBubble(){
   var bubble=$("chatBubble");
@@ -815,7 +809,6 @@ $("chatBubble").onclick=function(){
   devChat(chatBubbleDev);
 };
 
-/* ---------- Launch day celebration ---------- */
 function showLaunch(title,sc,advance,fansWon,verdict){
   $("launchTitle").textContent=title;
   $("launchVerdict").textContent="Critics call it "+verdict+".";
@@ -858,7 +851,6 @@ function hideLaunch(){$("launchBack").classList.remove("show")}
 $("btnLaunchReviews").onclick=function(){hideLaunch();switchTab("games")};
 $("btnLaunchNext").onclick=function(){hideLaunch();sfx("pop")};
 
-/* ---------- Office visual ---------- */
 var officeSig="";
 var justDraggedAt=0;
 function bindOffice(){
@@ -921,7 +913,6 @@ function renderOffice(){
   s+='<rect width="640" height="300" fill="'+o.wall+'"/>';
   s+='<rect y="228" width="640" height="72" fill="'+o.floor+'"/>';
   s+='<rect y="224" width="640" height="5" fill="rgba(255,255,255,.14)"/>';
-  // windows / garage door
   if(lvl===0){
     s+='<rect x="430" y="52" width="168" height="172" rx="6" fill="#1a1e36" stroke="#454b7d" stroke-width="3"/>';
     for(var gy=78;gy<220;gy+=26)s+='<line x1="430" y1="'+gy+'" x2="598" y2="'+gy+'" stroke="#454b7d" stroke-width="3"/>';
@@ -950,7 +941,6 @@ function renderOffice(){
     var pos=(S.decorPos&&S.decorPos[id])||{x:0,y:0};
     return '<g data-decor="'+id+'" transform="translate('+pos.x+','+pos.y+')">'+inner+'</g>';
   };
-  // wall sign / poster
   if(S.decor.neon||lvl>=2){
     var sign='<text x="36" y="66" font-family="Cinzel,serif" font-size="27" font-weight="800" fill="#ff7ac3">'+name+'</text>'+
       '<text x="36" y="66" font-family="Cinzel,serif" font-size="27" font-weight="800" fill="none" stroke="#ff7ac3" stroke-width=".6" opacity=".55">'+name+'</text>'+
@@ -964,7 +954,6 @@ function renderOffice(){
   if(S.decor.goldcrown){
     s+=decorG("goldcrown",'<g transform="translate(268,18)"><path d="M0 44 L8 12 L26 30 L40 4 L54 30 L72 12 L80 44 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="3" stroke-linejoin="round"/><rect x="2" y="47" width="76" height="8" rx="4" fill="#d98f16"/><circle cx="40" cy="36" r="5" fill="#ff7ac3"/></g>');
   }
-  // trophy shelf
   if(S.awards.length){
     s+='<rect x="216" y="118" width="150" height="7" rx="3" fill="#8a5a3b"/>';
     var trophies=Math.min(6,S.awards.length);
@@ -973,16 +962,13 @@ function renderOffice(){
       s+='<path d="M'+tx+' 96 h14 v6 a7 7 0 0 1 -14 0 Z" fill="#f2c14e"/><rect x="'+(tx+5)+'" y="108" width="4" height="6" fill="#d98f16"/><rect x="'+(tx+2)+'" y="114" width="10" height="4" fill="#d98f16"/>';
     }
   }
-  // rug + couch
   if(lvl>=1)s+='<ellipse cx="300" cy="272" rx="215" ry="20" fill="rgba(139,108,255,.30)"/>';
   if(lvl>=2){
     s+='<rect x="478" y="196" width="128" height="34" rx="12" fill="#5b3df0"/><rect x="466" y="182" width="24" height="42" rx="10" fill="#4a2fd0"/><rect x="594" y="182" width="24" height="42" rx="10" fill="#4a2fd0"/><rect x="492" y="184" width="44" height="20" rx="8" fill="#8b6cff"/><rect x="544" y="184" width="44" height="20" rx="8" fill="#8b6cff"/>';
   }
-  // boxes in garage
   if(lvl===0){
     s+='<rect x="330" y="188" width="44" height="40" fill="#8a6a45"/><rect x="340" y="156" width="36" height="34" fill="#a07c50"/><line x1="330" y1="200" x2="374" y2="200" stroke="#6d5335" stroke-width="3"/>';
   }
-  // decor items
   if(S.decor.plant){
     s+=decorG("plant",'<path d="M52 228 h30 l-4 34 h-22 Z" fill="#c96f4a"/><circle cx="67" cy="206" r="17" fill="#43d68a"/><circle cx="50" cy="216" r="12" fill="#2fae6b"/><circle cx="84" cy="216" r="12" fill="#2fae6b"/>');
   }
@@ -997,7 +983,6 @@ function renderOffice(){
     for(var sy=160;sy<232;sy+=16)serverInner+='<rect x="598" y="'+sy+'" width="26" height="9" rx="2" fill="#232945"/><circle cx="603" cy="'+(sy+4.5)+'" r="2.4" fill="#43d68a"/><circle cx="611" cy="'+(sy+4.5)+'" r="2.4" fill="#f2c14e"/>';
     s+=decorG("server",serverInner);
   }
-  // desks with devs (tap a dev to chat)
   for(var d=0;d<desks;d++){
     var dx=196+d*72, dy=232;
     if(dx>560)break;
@@ -1019,7 +1004,6 @@ function renderOffice(){
     s+='<text x="'+(dx+28)+'" y="'+(dy+42)+'" text-anchor="middle" font-family="Outfit,sans-serif" font-size="12" font-weight="800" fill="#f4f1e6" stroke="rgba(0,0,0,.45)" stroke-width="2.5" paint-order="stroke">'+escapeHtml(DEV_NAMES[d])+'</text>';
     s+='</g>';
   }
-  // a dev stretching their legs, coffee in hand
   if(teamTotal()>=1){
     s+='<g class="walk-dev"><g class="walk-bob" data-dev="6">';
     s+='<circle cx="120" cy="238" r="10" fill="'+skin[3]+'"/>';
@@ -1030,7 +1014,6 @@ function renderOffice(){
     s+='<rect x="131" y="252" width="9" height="11" rx="2" fill="#f4f1e6"/><path d="M133 248 q2 -4 0 -7" stroke="#a9aed0" fill="none" stroke-width="1.8"/>';
     s+='</g></g>';
   }
-  // day / night light over the whole room
   if(phase==="night"){
     s+='<rect width="640" height="300" fill="#0a1030" opacity=".22" pointer-events="none"/>';
     s+='<circle cx="230" cy="205" r="52" fill="#ffdf8a" opacity=".13" pointer-events="none"/><circle cx="420" cy="205" r="52" fill="#ffdf8a" opacity=".13" pointer-events="none"/>';
@@ -1054,7 +1037,6 @@ function renderOffice(){
   }
 }
 
-/* ---------- Chips & shops ---------- */
 function buildChips(){
   var seenLocked=false;
   var genreList=GENRES.filter(function(g){
@@ -1117,7 +1099,6 @@ $("btnOffice").onclick=function(){
   checkAwards({});render();
 };
 
-/* ---------- Reviews, catalog, awards ---------- */
 function makeReviews(sc){
   var pool=REVIEW_POOLS.filter(function(p){return sc>=p.min})[0]||REVIEW_POOLS[REVIEW_POOLS.length-1];
   var quotes=pool.quotes.slice(), outlets=OUTLETS.slice(), out=[];
@@ -1222,7 +1203,6 @@ function checkAwards(ctx){
   return fresh;
 }
 
-/* ---------- Main render ---------- */
 function render(){
   var p=S.project,req=required(),pct=Math.min(100,p.progress/req*100);
   $("setupBlock").hidden=p.started;
@@ -1429,7 +1409,6 @@ $("btnPrestige").onclick=function(){
   switchTab("play");
 };
 
-/* ---------- Random events (with choices) ---------- */
 var nextEvent=Date.now()+75000;
 var nextMarket=Date.now()+75000;
 var eventOpen=false;
@@ -1543,7 +1522,6 @@ function maybeMarket(){
   if(hot&&S.trends[hot.id]>=1.35&&S.fans>=hot.fans)addLog(hot.name+" games are hot right now — they sell for more.");
 }
 
-/* ---------- Save / resume via portable code ---------- */
 function encodeSave(){
   S.savedAt=Date.now();
   return "CROWNDEV1."+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
@@ -1634,7 +1612,6 @@ $("btnReset").onclick=function(){
   buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
 };
 
-/* ---------- Autosave in this browser ---------- */
 var SAVE_KEY="crowndev-sim-save-v1";
 function autosave(){try{localStorage.setItem(SAVE_KEY,encodeSave())}catch(e){}}
 function clearAutosave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
@@ -1642,7 +1619,6 @@ setInterval(autosave,5000);
 window.addEventListener("beforeunload",autosave);
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave()});
 
-/* ---------- Tabs: one thing at a time ---------- */
 var currentTab="play";
 function switchTab(name){
   currentTab=name;
@@ -1665,7 +1641,6 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-showmore]"),functi
   };
 });
 
-/* ---------- Main loop ---------- */
 var last=Date.now(),lastCatalogRender=0;
 setInterval(function(){
   var now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
