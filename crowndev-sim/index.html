@@ -340,6 +340,8 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
           <button class="btn" id="btnMarket" type="button">Marketing<small id="marketCost">+6 hype · 20 coins</small></button>
         </div>
         </div><button class="btn greenb launch" id="btnLaunch" type="button" disabled>Finish the game to launch</button>
+        <button class="btn launch" id="btnEarlyAccess" type="button" hidden>Early Access</button>
+        <p class="sub" id="earlyAccessNote" style="margin:8px 0 0" hidden></p>
       </section>
       </div>
       <aside class="shop-col" aria-label="Shop: hire help, upgrades, office and decor">
@@ -384,6 +386,42 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
           <div class="item"><div><b>Merch line</b><span class="owned" id="merchOwned"></span><p id="merchDesc">Shirts, plushies, crown hats. Small passive coins that grow with your fans.</p></div><button type="button" class="btn buy" id="btnMerch">Unlock</button></div>
         </div>
       </section>
+    <section class="card" aria-labelledby="dealsH">
+        <h2 id="dealsH">Deals &amp; growth</h2>
+        <p class="sub">Every deal here has a <b>pro</b> and a <b>con</b> — read both before you sign. Run deals reset on prestige.</p>
+        <div class="notice" id="seasonInfo" style="margin:0 0 10px"></div>
+        <div class="shop expanded">
+          <div class="item"><div><b>Game Jam entry</b><p id="jamDesc"></p></div><button type="button" class="btn buy" id="btnJam">Enter jam</button></div>
+        </div>
+        <details class="fold"><summary>Publisher deals</summary>
+          <p class="sub" style="margin-top:6px">One active deal at a time. The advance is wallet coins (it doesn't earn Shards).</p>
+          <div class="notice" id="publisherStatus" style="margin:0 0 10px">No publisher deal active.</div>
+          <div class="shop expanded" id="publisherShop"></div>
+        </details>
+        <details class="fold"><summary>Your game engine &amp; staff training</summary>
+          <div class="shop expanded" style="margin-top:8px">
+            <div class="item"><div><b>Crown Engine (yours)</b><span class="owned" id="engineOwned"></span><p id="engineDesc"></p></div><button type="button" class="btn buy" id="btnEngine">Build</button></div>
+            <div class="item"><div><b>Staff training</b><span class="owned" id="trainingOwned"></span><p id="trainingDesc"></p></div><button type="button" class="btn buy" id="btnTraining">Train</button></div>
+          </div>
+        </details>
+        <details class="fold"><summary>Marketing campaigns</summary>
+          <div class="notice" id="campaignStatus" style="margin:6px 0 10px">No campaign running.</div>
+          <div class="shop expanded" id="campaignShop"></div>
+        </details>
+        <details class="fold"><summary>Platform releases</summary>
+          <p class="sub" style="margin-top:6px">PC is always on. Unlock console/mobile, then toggle them for future launches. Porting is charged from each launch advance.</p>
+          <div class="shop expanded" id="platformShop"></div>
+        </details>
+        <details class="fold"><summary>HQ rooms</summary>
+          <div class="shop expanded" id="roomShop" style="margin-top:8px"></div>
+        </details>
+        <details class="fold"><summary>Investor rounds</summary>
+          <div class="notice" id="investorStatus" style="margin:6px 0 10px"></div>
+          <div class="shop expanded">
+            <div class="item"><div><b>Sell equity</b><span class="owned" id="investorOwned"></span><p id="investorDesc"></p></div><button type="button" class="btn buy" id="btnInvestor">Take round</button></div>
+          </div>
+        </details>
+      </section>
       </aside>
     </div>
   </div>
@@ -400,7 +438,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Your games</h2>
-        <p class="sub">Sales cool off over time. Updates refresh a game; sequels bring its fans back. Remasters revive an old game once; DLC boosts income — fans love it on great games, grumble on weak ones.</p>
+        <p class="sub">Sales cool off over time. Updates refresh a game; sequels bring its fans back. Remasters revive an old game once; DLC boosts income — fans love it on great games, grumble on weak ones. Score 96+ = ♛ Golden (+5% catalog sales, but fans judge your next games harder). Score 80+ games can run an esports scene: passive coins/fans, but the prize pool costs and the scene decays.</p>
         <div class="catalog" id="catalog"><div class="empty">No games launched yet. Your first hit starts here.</div></div>
       </section>
     <section class="card">
@@ -439,7 +477,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <div class="notice" id="cosmicInfo">Reach 10,000 Shards to unlock Cosmic Rebirth.</div>
         <button class="btn cosmicb" id="btnCosmic" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Cosmic Rebirth locked</button>
         <details class="fold"><summary>What resets / what stays</summary>
-          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team, upgrades, Crown Endowment, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
+          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team, upgrades, Crown Endowment, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder, publisher/investor deals, engine, training, platforms, HQ rooms.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
         </details>
       </section>
     <section class="card">
@@ -516,6 +554,8 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
             <button class="btn" type="button" data-dev="goty">Run GOTY now</button>
             <button class="btn" type="button" data-dev="event">Trigger random event</button>
             <button class="btn" type="button" data-dev="conventionReady">Convention: ready now</button>
+            <button class="btn" type="button" data-dev="season">Next season</button>
+            <button class="btn" type="button" data-dev="packA">Pack A: coins+fans</button>
           </div>
           <div class="dev-label">Danger zone</div>
           <div class="dev-grid">
@@ -647,7 +687,11 @@ var SHARD_PERKS=[
  {id:"fanMemory",name:"Fan Memory",desc:"Keep 25% of your fans through prestige — genres stay unlocked way sooner.",cost:35},
  {id:"parachute",name:"Golden Parachute",desc:"Keep 10% of your coins through prestige, on top of your starting coins.",cost:75},
  {id:"decorVault",name:"Decor Vault",desc:"Your office decor survives prestige, bonuses and all. The office still resets.",cost:150},
- {id:"crownLegacy",name:"Crown Legacy",desc:"+50% to everything, on top of your Shard multiplier. Lasts until Cosmic Rebirth.",cost:300}
+ {id:"crownLegacy",name:"Crown Legacy",desc:"Pro: +50% to everything, on top of your Shard multiplier, until Cosmic Rebirth. Con: spent Shards stop giving +8% each.",cost:300},
+ {id:"secondWind",name:"Second Wind (Tier 2)",desc:"Pro: +25% code from taps and team, until Cosmic Rebirth. Con: win 10% fewer fans, and spent Shards stop giving +8% each.",cost:500},
+ {id:"catalogRoyalty",name:"Catalog Royalty (Tier 2)",desc:"Pro: +20% catalog sales, until Cosmic Rebirth. Con: hype cap drops by 10, and spent Shards stop giving +8% each.",cost:800},
+ {id:"bugWhisperer",name:"Bug Whisperer (Tier 2)",desc:"Pro: bugs hurt your score half as much, until Cosmic Rebirth. Con: quality grows 20% slower, and spent Shards stop giving +8% each.",cost:1200},
+ {id:"crownMonopoly",name:"Crown Monopoly (Tier 2)",desc:"Pro: +75% to everything, until Cosmic Rebirth. Con: payroll, rent and upkeep cost 25% more, and spent Shards stop giving +8% each.",cost:2500}
 ];
 var ETERNAL_BASE=20,ETERNAL_GROWTH=1.65,ETERNAL_BONUS=0.12,ETERNAL_CAP=25;
 var COSMIC_PERKS=[
@@ -656,7 +700,11 @@ var COSMIC_PERKS=[
  {id:"fanGravity",name:"Fan Gravity",desc:"Win 15% more fans from everything, forever.",cost:3},
  {id:"leanBudget",name:"Lean Budget",desc:"Game development budgets cost 25% less, forever.",cost:4},
  {id:"hypeHorizon",name:"Hype Horizon",desc:"Hype cap rises from 100 to 120, forever — bigger launches, better scores.",cost:6},
- {id:"cosmicCrown",name:"Cosmic Crown",desc:"+25% to everything, forever, multiplied with your cosmic boost.",cost:15}
+ {id:"cosmicCrown",name:"Cosmic Crown",desc:"Pro: +25% to everything, forever. Con: spent Cosmic Shards stop giving +50% each.",cost:15},
+ {id:"cosmicPublisher",name:"Cosmic Publisher (Tier 2)",desc:"Pro: publisher cuts are halved, forever. Con: publisher advances are 25% smaller, and spent Cosmic Shards stop giving +50% each.",cost:25},
+ {id:"cosmicEngine",name:"Cosmic Engine (Tier 2)",desc:"Pro: start every run with your engine at Lv 2, forever. Con: engine upkeep doubles, and spent Cosmic Shards stop giving +50% each.",cost:40},
+ {id:"cosmicFans",name:"Cosmic Fanbase (Tier 2)",desc:"Pro: win 25% more fans from everything, forever. Con: game sales earn 5% less, and spent Cosmic Shards stop giving +50% each.",cost:60},
+ {id:"eternalStudio",name:"Eternal Studio (Tier 2)",desc:"Pro: +40% to everything, forever. Con: payroll, rent and upkeep cost 10% more forever, and spent Cosmic Shards stop giving +50% each.",cost:100}
 ];
 var FAN_TIERS=[
  {fans:0,name:"Unknown Studio"},{fans:100,name:"Getting Noticed"},{fans:1000,name:"Indie Darling"},
@@ -696,7 +744,13 @@ var AWARDS=[
  {id:"mythic",glyph:"◆",name:"Mythic Launch",desc:"Ship a Mythic game",bonus:500000,test:function(c){return c.scope>=6||scopeCount(6)>=1}},
  {id:"orbital",glyph:"☄",name:"Beyond Earth",desc:"Move into Crown Orbital HQ or higher",bonus:2000000,test:function(c){return S.office>=7}},
  {id:"dyson",glyph:"♛",name:"Star-Powered Studio",desc:"Move into the Crown Dyson Studio",bonus:50000000,test:function(c){return S.office>=9}},
- {id:"endowment10",glyph:"$",name:"Crown Endowment",desc:"Reach Crown Endowment Lv 10",bonus:5000000,test:function(c){return (S.endowmentLevel||0)>=10}}
+ {id:"endowment10",glyph:"$",name:"Crown Endowment",desc:"Reach Crown Endowment Lv 10",bonus:5000000,test:function(c){return (S.endowmentLevel||0)>=10}},
+ {id:"publisher1",glyph:"$",name:"Signed!",desc:"Sign a publisher deal",bonus:3000,test:function(c){return !!((S.packTotals||{}).publisher)}},
+ {id:"engine5",glyph:"◆",name:"Engine Builder",desc:"Build your engine to Lv 5",bonus:15000,test:function(c){return (S.engineLevel||0)>=5}},
+ {id:"golden1",glyph:"♛",name:"Golden Game",desc:"Launch a Golden game (score 96+)",bonus:25000,test:function(c){return !!((S.packTotals||{}).golden)}},
+ {id:"esports1",glyph:"★",name:"Arena Ready",desc:"Start an esports scene for a hit game",bonus:8000,test:function(c){return !!((S.packTotals||{}).esports)}},
+ {id:"investor1",glyph:"$",name:"Funded",desc:"Take an investor round",bonus:5000,test:function(c){return !!((S.packTotals||{}).investor)}},
+ {id:"rooms3",glyph:"⌂",name:"Full HQ",desc:"Build all 3 HQ rooms in one run",bonus:20000,test:function(c){return !!(S.rooms&&S.rooms.qa&&S.rooms.sound&&S.rooms.marketing)}}
 ];
 var OUTLETS=["Pixel Post","The Daily Grind","Loot Goblin Weekly","Crit Happens","Save Point Times","Button Mashers Union","The Cozy Gamer","Patch Notes Daily"];
 var REVIEW_POOLS=[
@@ -742,14 +796,17 @@ function sequelTitle(title){
 }
 function freshProject(num){
   var g=GENRES[0];
-  return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1};
+  return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1,earlyAccess:false,earlyAccessAt:0,eaId:""};
 }
 function defaultState(){
   var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,cosmicShards:0,cosmicRebirths:0,cosmicPerks:{},prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
     team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0,0],savedAt:Date.now(),
     prestigesTotal:0,cosmicEarnedTotal:0,awardShards:0,cosmicLifetimeFix:false,gotyYear:1,gotyCount:0,gotyBest:null,gotyWins:0,
     rivals:null,rivalWins:0,remasterTotal:0,dlcTotal:0,conventionTotal:0,conventionUntil:0,merchLevel:0,merchEver:false,endowmentLevel:0,
-    sound:true,dayNight:"auto",decorPos:{},devUnlocked:false,gateScopes:null,gateGenres:null};
+    publisher:null,engineLevel:0,trainingLevel:0,trainingUntil:0,campaignUntil:0,campaignName:"",campaignBoost:1,campaignCooldownUntil:0,
+    platforms:{console:false,mobile:false},platformOn:{console:true,mobile:true},rooms:{qa:false,sound:false,marketing:false},
+    investorRounds:0,investorCut:0,jamUntil:0,jamPrizeAt:0,packTotals:{},
+    sound:true,dayNight:"auto",decorPos:{},devUnlocked:false,gateScopes:null,gateGenres:null,resetEpoch:0,sessionId:""};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
   DECOR.forEach(function(d){s.decor[d.id]=false});
   GENRES.forEach(function(g){s.trends[g.id]=+(0.85+Math.random()*0.6).toFixed(2)});
@@ -807,16 +864,17 @@ function salesMult(){return genre().mult*S.project.trend*(S.project.sequelBonus|
 function required(){return Math.ceil(scope().req*Math.pow(1.17,S.games))}
 function devCost(){return Math.ceil(scope().devCost*Math.pow(1.10,S.games)*(hasCosmic("leanBudget")?0.75:1))}
 function shardMult(){return 1+S.shards*0.08}
-function perkMult(){return ((S.shardPerks&&S.shardPerks.crownLegacy)?1.5:1)*Math.pow(1+ETERNAL_BONUS,S.eternalCrowns||0)}
+function perkMult(){return ((S.shardPerks&&S.shardPerks.crownLegacy)?1.5:1)*((S.shardPerks&&S.shardPerks.crownMonopoly)?1.75:1)*Math.pow(1+ETERNAL_BONUS,S.eternalCrowns||0)}
 var COSMIC_PER=10000,COSMIC_FIRST_CAP=20;
 function cosmicMult(){return 1+(S.cosmicShards||0)*0.5}
 function cosmicRawGain(){return Math.floor(Math.max(0,S.shards)/COSMIC_PER)}
 function cosmicGain(){var raw=cosmicRawGain();return (S.cosmicRebirths||0)===0?Math.min(COSMIC_FIRST_CAP,raw):raw}
 function hasCosmic(id){return !!(S.cosmicPerks&&S.cosmicPerks[id])}
-function cosmicPerkMult(){return hasCosmic("cosmicCrown")?1.25:1}
+function cosmicPerkMult(){return (hasCosmic("cosmicCrown")?1.25:1)*(hasCosmic("eternalStudio")?1.4:1)}
 function mult(){return shardMult()*perkMult()*cosmicMult()*cosmicPerkMult()}
 function applyCosmicStartPerks(){
   if(hasCosmic("cosmicIntern"))S.team.junior+=1;
+  if(hasCosmic("cosmicEngine"))S.engineLevel=Math.max(S.engineLevel||0,2);
   if(hasCosmic("cosmicBlueprint")){
     if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
     S.scopeCounts[0]=Math.max(S.scopeCounts[0]||0,SCOPES[1].need);
@@ -824,31 +882,31 @@ function applyCosmicStartPerks(){
 }
 function officeMult(){return 1+S.office*0.10}
 function endowmentMult(){return 1+(S.endowmentLevel||0)*0.02}
-function codeFactor(){return officeMult()*endowmentMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.training||0)*0.05)*(1+(S.upgrades.quantum||0)*0.10)}
-function incomeFactor(){return officeMult()*endowmentMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.goldfarm?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.research||0)*0.05)*(1+(S.upgrades.globalStore||0)*0.12)}
-function fansFactor(){return endowmentMult()*(hasCosmic("fanGravity")?1.15:1)*(S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(S.decor.vault?1.25:1)*(S.decor.throne?1.20:1)*(S.decor.dog?1.05:1)*(S.decor.streaming?1.08:1)*(S.decor.trophywall?1.10:1)*(S.decor.island?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.brand||0)*0.08)*(1+(S.upgrades.fanEmpire||0)*0.15)}
+function codeFactor(){return officeMult()*endowmentMult()*(1+(S.trainingLevel||0)*0.06)*((S.shardPerks&&S.shardPerks.secondWind)?1.25:1)*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.training||0)*0.05)*(1+(S.upgrades.quantum||0)*0.10)}
+function incomeFactor(){return officeMult()*endowmentMult()*((S.shardPerks&&S.shardPerks.catalogRoyalty)?1.20:1)*(hasCosmic("cosmicFans")?0.95:1)*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.goldfarm?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.research||0)*0.05)*(1+(S.upgrades.globalStore||0)*0.12)}
+function fansFactor(){return endowmentMult()*(hasCosmic("fanGravity")?1.15:1)*(hasCosmic("cosmicFans")?1.25:1)*((S.shardPerks&&S.shardPerks.secondWind)?0.90:1)*(S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(S.decor.vault?1.25:1)*(S.decor.throne?1.20:1)*(S.decor.dog?1.05:1)*(S.decor.streaming?1.08:1)*(S.decor.trophywall?1.10:1)*(S.decor.island?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.brand||0)*0.08)*(1+(S.upgrades.fanEmpire||0)*0.15)}
 function clickPower(){return (1+S.upgrades.keyboard)*mult()*codeFactor()}
 function teamTotal(){return TEAM.reduce(function(a,t){return a+S.team[t.id]},0)}
 function payroll(){return TEAM.reduce(function(a,t){return a+S.team[t.id]*(t.salary||0)},0)}
 function rent(){return OFFICES[S.office].rent||0}
 function decorUpkeep(){return (S.decor.goldfarm?50000:0)+(S.decor.island?300000:0)+(S.decor.satellite?2000000:0)}
-function upkeep(){return payroll()+rent()+decorUpkeep()}
+function upkeep(){return (payroll()+rent()+decorUpkeep()+engineUpkeep()+roomsUpkeep())*((S.shardPerks&&S.shardPerks.crownMonopoly)?1.25:1)*(hasCosmic("eternalStudio")?1.10:1)}
 function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
 function autoCode(){
   var base=S.team.junior*0.5+S.team.senior*3+S.team.designer*10+S.team.producer*30+S.team.studio*240+(S.team.division||0)*1300+(S.team.empire||0)*7700+(S.team.planetary||0)*47000+(S.team.galactic||0)*290000+(S.team.singularity||0)*1750000;
   var speedBonus=Math.min(0.50,S.team.producer*0.02)+Math.min(0.50,(S.team.empire||0)*0.15);
-  return base*(1+speedBonus)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
+  return base*(1+speedBonus)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1)*(Date.now()<(S.trainingUntil||0)?0.6:1)*(Date.now()<(S.jamUntil||0)?0.5:1);
 }
 function salesDecay(g){return Math.max(0.2,Math.pow(0.5,(g.age||0)/900))}
 function effectiveIncome(g){return g.income*salesDecay(g)}
 function updateCost(g){return Math.ceil(25+g.income*80*Math.pow(1.65,g.updates||0))}
 function catalogIncome(){
   var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)},0);
-  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()*publisherFactor()*(1-(S.investorCut||0))*goldenFactor()*seasonFactor()*campaignFactor();
 }
 function fansRate(){
   var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)*0.004*(g.score/60)},0);
-  return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor();
+  return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor()*(seasonId()==="holiday"?1.3:1)+esportsFansRate();
 }
 var MERCH_BASE=2500,MERCH_GROWTH=2.3,MERCH_FANS=1000,MERCH_CAP=25;
 function merchIncome(){return (S.merchLevel||0)*(0.8+Math.min(60,S.fans*0.0004))}
@@ -861,10 +919,10 @@ function normalizeRivals(r){
   });
 }
 var HYPE_MAX=100;
-function hypeMax(){return HYPE_MAX+(hasCosmic("hypeHorizon")?20:0)}
+function hypeMax(){return Math.max(50,HYPE_MAX+(hasCosmic("hypeHorizon")?20:0)-((S.shardPerks&&S.shardPerks.catalogRoyalty)?10:0))}
 function addHype(n){S.project.hype=Math.min(hypeMax(),S.project.hype+n)}
 function score(){
-  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6 + Math.min(S.project.hype,hypeMax())*0.35 - (S.project.scope>=6?10:0); /* Mythic flop risk: critics expect perfection */
+  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6*((S.shardPerks&&S.shardPerks.bugWhisperer)?0.5:1) + Math.min(S.project.hype,hypeMax())*0.35 - (S.project.scope>=6?10:0) + (S.engineLevel||0) + ((S.rooms&&S.rooms.sound)?4:0) - goldenExpectation(); /* Mythic flop risk; engine/sound help; Golden games raise expectations */
   return Math.max(5,Math.min(120,Math.round(raw)));
 }
 function polishCost(){return Math.ceil(20*Math.pow(1.28,S.games)*(1+S.project.quality/45))}
@@ -1228,6 +1286,8 @@ function ensureState(){
   if(typeof S.studioName!=="string")S.studioName="";
   if(typeof S.sound!=="boolean")S.sound=true;
   S.devUnlocked=S.devUnlocked===true;
+  S.resetEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
+  if(typeof S.sessionId!=="string")S.sessionId="";
   S.cosmicLifetimeFix=S.cosmicLifetimeFix===true;
   if(["auto","day","night"].indexOf(S.dayNight)<0)S.dayNight="auto";
   if(!Array.isArray(S.gateScopes)||S.gateScopes.length!==SCOPES.length)S.gateScopes=null;
@@ -1237,6 +1297,35 @@ function ensureState(){
   refreshGates();
   S.office=Math.max(0,Math.min(OFFICES.length-1,Math.floor(+S.office)||0));
   S.fanTier=Math.max(0,Math.min(FAN_TIERS.length-1,Math.floor(+S.fanTier)||0));
+  if(S.publisher&&typeof S.publisher==="object"&&PUBLISHERS.some(function(t){return t.id===S.publisher.tier})){
+    S.publisher={tier:S.publisher.tier,advance:Math.max(0,+S.publisher.advance||0),
+      gamesLeft:Math.max(1,Math.floor(+S.publisher.gamesLeft)||1),gamesTotal:Math.max(1,Math.floor(+S.publisher.gamesTotal)||1)};
+  }else S.publisher=null;
+  ["engineLevel","trainingLevel","investorRounds"].forEach(function(k){
+    S[k]=Math.max(0,Math.floor(+S[k])||0);
+  });
+  S.engineLevel=Math.min(ENGINE_CAP,S.engineLevel);
+  S.trainingLevel=Math.min(TRAINING_CAP,S.trainingLevel);
+  S.investorRounds=Math.min(INVESTOR_CAP,S.investorRounds);
+  S.investorCut=Math.min(0.60,Math.max(0,+S.investorCut||0));
+  ["trainingUntil","campaignUntil","campaignCooldownUntil","jamUntil","jamPrizeAt"].forEach(function(k){
+    if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
+  });
+  if(typeof S.campaignName!=="string")S.campaignName="";
+  if(typeof S.campaignBoost!=="number"||!isFinite(S.campaignBoost)||S.campaignBoost<1)S.campaignBoost=1;
+  if(!S.platforms||typeof S.platforms!=="object")S.platforms={};
+  if(!S.platformOn||typeof S.platformOn!=="object")S.platformOn={};
+  PLATFORMS.forEach(function(pl){S.platforms[pl.id]=!!S.platforms[pl.id];S.platformOn[pl.id]=S.platformOn[pl.id]!==false});
+  if(!S.rooms||typeof S.rooms!=="object")S.rooms={};
+  ROOMS.forEach(function(r){S.rooms[r.id]=!!S.rooms[r.id]});
+  if(!S.packTotals||typeof S.packTotals!=="object")S.packTotals={};
+  Object.keys(S.packTotals).forEach(function(k){S.packTotals[k]=Math.max(0,Math.floor(+S.packTotals[k])||0)});
+  S.catalog.forEach(function(g){
+    g.golden=!!g.golden;g.earlyAccess=!!g.earlyAccess;
+    if(typeof g.eaId!=="string")g.eaId="";
+    g.esportsUntil=Math.max(0,+g.esportsUntil||0);
+    g.esportsRuns=Math.max(0,Math.floor(+g.esportsRuns)||0);
+  });
   if(!S.project||typeof S.project!=="object")S.project=d.project;
   var pr=S.project;
   if(typeof pr.title!=="string"||!pr.title)pr.title=d.project.title;
@@ -1248,6 +1337,9 @@ function ensureState(){
   if(typeof pr.sequelBonus!=="number"||!isFinite(pr.sequelBonus))pr.sequelBonus=1;
   if(typeof pr.sequelOf!=="string")pr.sequelOf="";
   pr.started=!!pr.started;
+  pr.earlyAccess=!!pr.earlyAccess;
+  pr.earlyAccessAt=Math.max(0,+pr.earlyAccessAt||0);
+  if(typeof pr.eaId!=="string")pr.eaId="";
   pr.num=Math.max(1,Math.floor(+pr.num)||1);
 }
 function hotspotChat(id){
@@ -1568,13 +1660,13 @@ function buildChips(){
 }
 function buildShops(){
   $("teamShop").innerHTML=TEAM.map(function(t){
-    return '<div class="item"><div><b>'+t.name+'</b><span class="owned" id="own-'+t.id+'"></span><p>'+t.desc+' · salary '+fmtRate(t.salary)+'/sec</p></div><button type="button" class="btn buy" id="buy-'+t.id+'"></button></div>';
+    return '<div class="item"><div><b>'+t.name+'</b><span class="owned" id="own-'+t.id+'"></span><p>Pro: '+t.desc+'. Con: salary '+fmtRate(t.salary)+'/sec, every second, and hires reset on prestige.</p></div><button type="button" class="btn buy" id="buy-'+t.id+'"></button></div>';
   }).join("");
   $("upgradeShop").innerHTML=UPGRADES.map(function(u){
-    return '<div class="item"><div><b>'+u.name+'</b><span class="owned" id="ownu-'+u.id+'"></span><p>'+u.desc+'</p></div><button type="button" class="btn buy" id="buyu-'+u.id+'"></button></div>';
+    return '<div class="item"><div><b>'+u.name+'</b><span class="owned" id="ownu-'+u.id+'"></span><p>Pro: '+u.desc+'. Con: coins are gone for good and it resets on prestige.</p></div><button type="button" class="btn buy" id="buyu-'+u.id+'"></button></div>';
   }).join("");
   $("decorShop").innerHTML=DECOR.map(function(d){
-    return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>'+d.desc+'</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
+    return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>Pro: '+d.desc+' Con: one-time coin cost, and decor clears on prestige unless you own Decor Vault.</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
   }).join("");
   TEAM.forEach(function(t){$("buy-"+t.id).onclick=function(){
     var plan=buyPlan(t.base,t.growth,S.team[t.id],t.cap);
@@ -1596,11 +1688,12 @@ function buildShops(){
   }});
   buildShardShop();
   buildCosmicShop();
+  buildPackA();
 }
 var armedPerk=null,armedPerkTimer=null;
 function buildShardShop(){
   $("shardShop").innerHTML=SHARD_PERKS.map(function(pk){
-    return '<div class="item"><div><b>'+pk.name+'</b><span class="owned" id="ownp-'+pk.id+'"></span><p>'+pk.desc+'</p></div><button type="button" class="btn buy purpleb" id="buyp-'+pk.id+'"></button></div>';
+    return '<div class="item"><div><b>'+pk.name+'</b><span class="owned" id="ownp-'+pk.id+'"></span><p>'+(pk.desc.indexOf("Con:")>-1?pk.desc:"Pro: "+pk.desc+" Con: spent Shards stop giving +8% each.")+'</p></div><button type="button" class="btn buy purpleb" id="buyp-'+pk.id+'"></button></div>';
   }).join("")+'<div class="item"><div><b>Eternal Crown</b><span class="owned" id="own-eternal"></span><p id="eternalDesc">+12% to everything per level, max Lv 25, until Cosmic Rebirth. Con: spent Shards stop giving +8% each.</p></div><button type="button" class="btn buy purpleb" id="buy-eternal"></button></div>';
   SHARD_PERKS.forEach(function(pk){$("buyp-"+pk.id).onclick=function(){buyPerk(pk)}});
   $("buy-eternal").onclick=function(){buyEternal()};
@@ -1711,7 +1804,10 @@ function renderCatalog(){
     var meta=escapeHtml(g.genre)+(g.sequelOf?' · sequel to '+escapeHtml(g.sequelOf):"")+' · '+fmt(g.fans)+' fans won · sales at '+Math.round(salesDecay(g)*100)+'%'
       +((g.updates||0)?' · '+g.updates+' update'+(g.updates>1?"s":""):"")
       +((g.remasters||0)?' · remastered':"")
-      +((g.dlc||0)?' · '+g.dlc+' DLC':"");
+      +((g.dlc||0)?' · '+g.dlc+' DLC':"")
+      +(g.golden?' · ♛ Golden (+5% catalog, fans expect more)':"")
+      +(g.earlyAccess?' · Early Access — unfinished!':"")
+      +(esportsActive(g)?' · Esports live '+Math.ceil((g.esportsUntil-Date.now())/1000)+'s':"");
     return '<div class="game"><div><b>'+escapeHtml(g.title)+scoreBadge(g.score)+'</b><span>'+meta+'</span></div>'+
       '<div class="earn">+'+fmtRate(effectiveIncome(g)*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor())+'/sec'+
       '<div class="game-actions">'+
@@ -1719,6 +1815,7 @@ function renderCatalog(){
       '<button type="button" class="btn small purpleb" data-sequel="'+i+'">Make sequel</button>'+
       '<button type="button" class="btn small" data-remaster="'+i+'" '+((g.remasters||0)>=1||S.coins<rc?"disabled":"")+' title="Once per game: sales back to 100%, +30% base sales, +3 score">'+((g.remasters||0)>=1?"Remastered ✓":"Remaster · "+fmt(rc))+'</button>'+
       '<button type="button" class="btn small" data-dlc="'+i+'" '+(S.coins<dc2?"disabled":"")+' title="Repeatable: +15% income for this game. Fans react to its score.">DLC · '+fmt(dc2)+'</button>'+
+      (g.score>=80&&!g.earlyAccess?'<button type="button" class="btn small" data-esports="'+i+'" '+(S.coins<esportsCost(g)?"disabled":"")+' title="Pro: passive coins and fans for 3 minutes. Con: prize pool cost, scene decays.">'+(esportsActive(g)?"Esports renew · ":"Esports · ")+fmt(esportsCost(g))+'</button>':"")+
       '</div></div></div>';
   }).join("")+(S.catalog.length>12?'<div class="empty">+ '+(S.catalog.length-12)+' more games still selling</div>':"");
   Array.prototype.forEach.call(document.querySelectorAll("[data-sequel]"),function(b){
@@ -1732,6 +1829,9 @@ function renderCatalog(){
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-dlc]"),function(b){
     b.onclick=function(){releaseDlc(S.catalog[+b.getAttribute("data-dlc")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-esports]"),function(b){
+    b.onclick=function(){startEsports(S.catalog[+b.getAttribute("data-esports")])};
   });
 }
 function releaseUpdate(g){
@@ -1981,14 +2081,14 @@ function renderGrow(){
     $("conventionDesc").textContent=BOOTHS[tier]+" booth. Next convention opens soon.";
     cb.textContent="Next in "+wait+"s";cb.disabled=true;
   }else{
-    $("conventionDesc").textContent=BOOTHS[tier]+" booth (bigger office = bigger booth). Demo “"+S.project.title+"” for +"+(10+tier*3)+" hype and fans.";
+    $("conventionDesc").textContent="Pro: "+BOOTHS[tier]+" booth — demo “"+S.project.title+"” for +"+(10+tier*3)+" hype and fans. Con: booth fee up front and a 3-minute cooldown.";
     cb.textContent="Demo · "+fmt(c)+" coins";cb.disabled=S.coins<c;
   }
   var plan=buyPlan(MERCH_BASE,MERCH_GROWTH,S.merchLevel||0,MERCH_CAP);
   $("merchOwned").textContent="Lv "+(S.merchLevel||0)+"/"+MERCH_CAP+((S.merchLevel||0)>=MERCH_CAP?" MAX":"");
   $("merchDesc").textContent=S.fans<MERCH_FANS
     ?"Shirts, plushies, crown hats. Unlocks at "+fmt(MERCH_FANS)+" fans (you have "+fmt(Math.floor(S.fans))+")."
-    :"Earning +"+fmtRate(merchIncome())+" coins/sec. Grows with your fans; resets on prestige.";
+    :"Pro: earning +"+fmtRate(merchIncome())+" coins/sec, grows with fans. Con: level costs climb fast and it resets on prestige.";
   var mb=$("btnMerch");
   mb.textContent=plan.capped?"MAX":(S.merchLevel?"Upgrade":"Unlock")+" x"+plan.qty+" · "+fmt(plan.cost);
   mb.disabled=S.fans<MERCH_FANS||!plan.afford;
@@ -2019,6 +2119,354 @@ function renderGotyRivals(){
   }).join("")+((S.rivalWins||0)?'<p class="sub" style="margin:10px 0 0">You have outscored rival releases <b>'+S.rivalWins+'</b> time'+(S.rivalWins>1?"s":"")+'.</p>':"");
 }
 
+
+var PUBLISHERS=[
+ {id:"indie",name:"Indie Publisher",fans:0,boost:0.15,cut:0.10,games:3,base:500},
+ {id:"major",name:"Major Publisher",fans:5000,boost:0.35,cut:0.20,games:4,base:20000},
+ {id:"mega",name:"Mega Publisher",fans:100000,boost:0.60,cut:0.30,games:5,base:500000}
+];
+var CAMPAIGNS=[
+ {id:"ads",name:"Ad blitz",base:300,hype:15,boost:1.20,secs:60,desc:"Pro: +15 hype and +20% catalog sales for 60s, plus fans. Con: costs coins up front and goes on cooldown."},
+ {id:"streamer",name:"Streamer collab",base:1500,hype:25,boost:1.35,secs:60,desc:"Pro: +25 hype and +35% catalog sales for 60s, plus more fans. Con: much pricier, same cooldown."},
+ {id:"viral",name:"Viral stunt",base:200,hype:30,boost:1.50,secs:60,desc:"Pro: cheap — 60% chance of +30 hype, +50% sales for 60s and a fan rush. Con: 40% chance it backfires: lose fans and hype."}
+];
+var PLATFORMS=[
+ {id:"console",name:"Console",fans:2000,unlock:15000,audience:0.40,cut:0.15,port:0.50},
+ {id:"mobile",name:"Mobile",fans:20000,unlock:60000,audience:0.30,cut:0.20,port:0.35}
+];
+var ROOMS=[
+ {id:"qa",name:"QA Lab",cost:8000,upkeep:3,desc:"Pro: bugs get fixed automatically while you build. Con: build cost + 3/sec upkeep, resets on prestige."},
+ {id:"sound",name:"Sound Studio",cost:20000,upkeep:6,desc:"Pro: +4 score on every launch. Con: build cost + 6/sec upkeep, resets on prestige."},
+ {id:"marketing",name:"Marketing Floor",cost:35000,upkeep:10,desc:"Pro: hype builds automatically and Marketing taps give 50% more. Con: build cost + 10/sec upkeep, resets on prestige."}
+];
+var ENGINE_CAP=10,TRAINING_CAP=10,INVESTOR_CAP=5;
+function packTotal(key){if(!S.packTotals||typeof S.packTotals!=="object")S.packTotals={};S.packTotals[key]=(S.packTotals[key]||0)+1}
+function publisherTier(){if(!S.publisher)return null;return PUBLISHERS.filter(function(t){return t.id===S.publisher.tier})[0]||null}
+function publisherCut(){var t=publisherTier();if(!t)return 0;return t.cut*(hasCosmic("cosmicPublisher")?0.5:1)}
+function publisherFactor(){var t=publisherTier();if(!t)return 1;return (1+t.boost)*(1-publisherCut())}
+function publisherAdvance(t){return Math.ceil((t.base+S.fans*2+catalogIncomeRaw()*60)*(hasCosmic("cosmicPublisher")?0.75:1))}
+function catalogIncomeRaw(){var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)},0);return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()}
+function publisherBuyout(){if(!S.publisher)return 0;return Math.ceil(S.publisher.advance*(S.publisher.gamesLeft/S.publisher.gamesTotal)*0.8)}
+function engineCost(){return Math.ceil(2000*Math.pow(3.2,S.engineLevel||0))}
+function engineUpkeep(){return (S.engineLevel||0)*2*Math.pow(1.5,(S.engineLevel||0)-1)*(hasCosmic("cosmicEngine")?2:1)}
+function trainingCost(){return Math.ceil(800*Math.pow(2.6,S.trainingLevel||0))}
+function roomsUpkeep(){var u=0;ROOMS.forEach(function(r){if(S.rooms&&S.rooms[r.id])u+=r.upkeep});return u}
+function campaignCost(c){return Math.ceil(c.base*(1+S.games*0.35)+S.fans*0.04)}
+function campaignFactor(){return Date.now()<(S.campaignUntil||0)?(S.campaignBoost||1):1}
+function goldenCount(){return S.catalog.filter(function(g){return g.golden}).length}
+function goldenFactor(){return 1+Math.min(0.25,goldenCount()*0.05)}
+function goldenExpectation(){return Math.min(9,goldenCount()*3)}
+function platformFactor(){
+  var f=1;
+  PLATFORMS.forEach(function(pl){if(S.platforms&&S.platforms[pl.id]&&S.platformOn&&S.platformOn[pl.id])f*=(1+pl.audience)*(1-pl.cut)});
+  return f;
+}
+function platformPortCost(){
+  var c=0;
+  PLATFORMS.forEach(function(pl){if(S.platforms&&S.platforms[pl.id]&&S.platformOn&&S.platformOn[pl.id])c+=devCost()*pl.port});
+  return Math.ceil(c);
+}
+function esportsActive(g){return (g.esportsUntil||0)>Date.now()}
+function esportsCost(g){return Math.ceil(150*Math.pow(4,g.scope||0)*(0.5+(g.score||0)/80)*(1+(g.esportsRuns||0)*0.5))}
+function esportsIncome(){
+  var sum=0;
+  S.catalog.forEach(function(g){if(esportsActive(g))sum+=effectiveIncome(g)*0.4});
+  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+}
+function esportsFansRate(){
+  var sum=0;
+  S.catalog.forEach(function(g){if(esportsActive(g))sum+=2+(g.scope||0)*3});
+  return sum*fansFactor();
+}
+function totalPassiveIncome(){return catalogIncome()+merchIncome()+esportsIncome()}
+var SEASON_MS=240000,seasonOffset=0;
+function seasonId(){
+  var idx=(Math.floor(Date.now()/SEASON_MS)+seasonOffset)%3;
+  return idx===0?"holiday":idx===1?"jam":"quiet";
+}
+function seasonSecsLeft(){return Math.max(0,Math.ceil((SEASON_MS-(Date.now()%SEASON_MS))/1000))}
+function seasonFactor(){return seasonId()==="holiday"?1.25:1}
+function investorAdvance(){
+  var n=S.investorRounds||0;
+  return Math.ceil((1000+S.fans*5+catalogIncomeRaw()*120)*(2.2-0.3*n));
+}
+function investorNextCut(){return 0.05+(S.investorRounds||0)*0.02}
+function checkJamPrize(){
+  if(!S.jamPrizeAt||Date.now()<S.jamPrizeAt)return;
+  S.jamPrizeAt=0;
+  var coins=Math.ceil(400+S.fans*0.5+catalogIncomeRaw()*30);
+  var fans=Math.ceil(40+S.fans*0.02);
+  gainCoins(coins);S.fans+=fans;
+  addLog("Game Jam results: your jam game placed! +"+fmt(coins)+" coins, +"+fmt(fans)+" fans. The team is tired but proud.");
+  toast("Game Jam prize: +"+fmt(coins)+" coins, +"+fmt(fans)+" fans");
+  sfx("launch");checkFanTier();render();autosave(true);
+}
+function buildPackA(){
+  $("publisherShop").innerHTML=PUBLISHERS.map(function(t){
+    return '<div class="item"><div><b>'+t.name+'</b><p id="pubdesc-'+t.id+'"></p></div><button type="button" class="btn buy" id="pub-'+t.id+'">Sign</button></div>';
+  }).join("")+'<div class="item"><div><b>Buy out contract</b><p id="buyoutDesc">Pro: ends the publisher cut right now. Con: the buyout fee is real coins, gone for good.</p></div><button type="button" class="btn buy" id="btnBuyout">Buy out</button></div>';
+  PUBLISHERS.forEach(function(t){$("pub-"+t.id).onclick=function(){signPublisher(t)}});
+  $("btnBuyout").onclick=buyOutPublisher;
+  $("campaignShop").innerHTML=CAMPAIGNS.map(function(c){
+    return '<div class="item"><div><b>'+c.name+'</b><p>'+c.desc+'</p></div><button type="button" class="btn buy" id="camp-'+c.id+'">Run</button></div>';
+  }).join("");
+  CAMPAIGNS.forEach(function(c){$("camp-"+c.id).onclick=function(){runCampaign(c)}});
+  $("platformShop").innerHTML='<div class="item"><div><b>PC</b><span class="owned">Always on</span><p>Pro: your home platform, no cut. Con: PC-only means a smaller audience.</p></div><button type="button" class="btn buy" disabled>On</button></div>'
+    +PLATFORMS.map(function(pl){
+      return '<div class="item"><div><b>'+pl.name+'</b><span class="owned" id="platown-'+pl.id+'"></span><p>Pro: +'+Math.round(pl.audience*100)+'% audience on every launch. Con: the platform keeps '+Math.round(pl.cut*100)+'% and porting costs '+Math.round(pl.port*100)+'% of the dev budget per launch, charged from the advance.</p></div><button type="button" class="btn buy" id="plat-'+pl.id+'">Unlock</button></div>';
+    }).join("");
+  PLATFORMS.forEach(function(pl){$("plat-"+pl.id).onclick=function(){platformAction(pl)}});
+  $("roomShop").innerHTML=ROOMS.map(function(r){
+    return '<div class="item"><div><b>'+r.name+'</b><span class="owned" id="roomown-'+r.id+'"></span><p>'+r.desc+'</p></div><button type="button" class="btn buy" id="room-'+r.id+'">Build</button></div>';
+  }).join("");
+  ROOMS.forEach(function(r){$("room-"+r.id).onclick=function(){buildRoom(r)}});
+  $("btnEngine").onclick=upgradeEngine;
+  $("btnTraining").onclick=startTraining;
+  $("btnInvestor").onclick=takeInvestor;
+  $("btnJam").onclick=enterJam;
+  $("btnEarlyAccess").onclick=launchEarlyAccess;
+}
+function signPublisher(t){
+  if(S.publisher){toast("You already have a publisher deal — buy it out or finish it first.");sfx("error");return}
+  if(S.fans<t.fans){toast(t.name+" wants "+fmt(t.fans)+" fans — you have "+fmt(Math.floor(S.fans))+".");sfx("error");return}
+  var adv=publisherAdvance(t);
+  S.coins+=adv; /* advance is wallet-only, like award prizes: no Shard farming */
+  S.publisher={tier:t.id,advance:adv,gamesLeft:t.games,gamesTotal:t.games};
+  packTotal("publisher");
+  addLog("Signed with "+t.name+": +"+fmt(adv)+" coins advance, catalog sales +"+Math.round(t.boost*100)+"%. Con: they keep "+Math.round(publisherCut()*100)+"% of sales for the next "+t.games+" launches (or until prestige).");
+  toast(t.name+" signed: +"+fmt(adv)+" coins advance");
+  sfx("launch");checkAwards({});render();autosave(true);
+}
+function buyOutPublisher(){
+  if(!S.publisher)return;
+  var fee=publisherBuyout();
+  if(S.coins<fee){toast("Buyout costs "+fmt(fee)+" coins — you have "+fmt(Math.floor(S.coins))+".");sfx("error");return}
+  var name=publisherTier()?publisherTier().name:"Publisher";
+  S.coins-=fee;S.publisher=null;
+  addLog("Bought out the "+name+" contract for "+fmt(fee)+" coins. The cut is gone; so is the sales boost.");
+  toast("Contract bought out — no more publisher cut");
+  sfx("buy");render();autosave(true);
+}
+function upgradeEngine(){
+  if((S.engineLevel||0)>=ENGINE_CAP){toast("Your engine is maxed at Lv "+ENGINE_CAP+".");return}
+  var c=engineCost();
+  if(S.coins<c){toast("Engine Lv "+((S.engineLevel||0)+1)+" costs "+fmt(c)+" coins.");sfx("error");return}
+  S.coins-=c;S.engineLevel=(S.engineLevel||0)+1;
+  var bugNote="";
+  if(S.project.started&&S.project.progress<required()){
+    var added=2+S.engineLevel;S.project.bugs+=added;
+    bugNote=" Switching engines mid-project added +"+added+" bugs.";
+  }
+  addLog("Your engine is now Lv "+S.engineLevel+" (−"+fmt(c)+" coins): +"+S.engineLevel+" score on launches, upkeep "+fmtRate(engineUpkeep())+"/sec."+bugNote);
+  toast("Engine Lv "+S.engineLevel+" — +"+S.engineLevel+" score");
+  sfx("buy");checkAwards({});render();autosave(true);
+}
+function startTraining(){
+  if((S.trainingLevel||0)>=TRAINING_CAP){toast("Staff training is maxed at Lv "+TRAINING_CAP+".");return}
+  if(Date.now()<(S.trainingUntil||0)){toast("Team is still training — back soon.");sfx("error");return}
+  var c=trainingCost();
+  if(S.coins<c){toast("Training costs "+fmt(c)+" coins.");sfx("error");return}
+  S.coins-=c;S.trainingLevel=(S.trainingLevel||0)+1;S.trainingUntil=Date.now()+30000;
+  addLog("Staff training Lv "+S.trainingLevel+" (−"+fmt(c)+" coins): code speed +"+(S.trainingLevel*6)+"% this run. Con: the team codes 40% slower for the next 30s while training.");
+  toast("Training Lv "+S.trainingLevel+" — team slower for 30s, then faster forever (this run)");
+  sfx("buy");render();autosave(true);
+}
+function runCampaign(c){
+  if(Date.now()<(S.campaignUntil||0)){toast("A campaign is already running.");sfx("error");return}
+  if(Date.now()<(S.campaignCooldownUntil||0)){toast("Campaigns cool down for "+Math.ceil((S.campaignCooldownUntil-Date.now())/1000)+"s more.");sfx("error");return}
+  var cost=campaignCost(c);
+  if(S.coins<cost){toast(c.name+" costs "+fmt(cost)+" coins.");sfx("error");return}
+  S.coins-=cost;
+  if(c.id==="viral"&&Math.random()<0.40){
+    var lost=Math.min(Math.floor(S.fans),Math.ceil(20+S.fans*0.03));
+    S.fans-=lost;
+    var hypeLost=Math.min(S.project.hype,10);S.project.hype-=hypeLost;
+    S.campaignCooldownUntil=Date.now()+60000;
+    addLog("Viral stunt backfired (−"+fmt(cost)+" coins): −"+fmt(lost)+" fans, −"+Math.floor(hypeLost)+" hype. The internet has opinions.");
+    toast("Viral stunt backfired: −"+fmt(lost)+" fans");
+    sfx("error");render();autosave(true);return;
+  }
+  S.campaignUntil=Date.now()+c.secs*1000;
+  S.campaignBoost=c.boost;S.campaignName=c.name;
+  S.campaignCooldownUntil=S.campaignUntil+30000;
+  addHype(c.hype);
+  var fansGain=Math.ceil(25*(c.boost)+S.fans*0.02);
+  S.fans+=fansGain;
+  addLog(c.name+" live (−"+fmt(cost)+" coins): +"+c.hype+" hype, +"+fmt(fansGain)+" fans, catalog sales ×"+c.boost.toFixed(2)+" for "+c.secs+"s.");
+  toast(c.name+": +"+c.hype+" hype, sales ×"+c.boost.toFixed(2));
+  sfx("market");checkFanTier();render();autosave(true);
+}
+function platformAction(pl){
+  if(!S.platforms[pl.id]){
+    if(S.fans<pl.fans){toast(pl.name+" unlocks at "+fmt(pl.fans)+" fans.");sfx("error");return}
+    if(S.coins<pl.unlock){toast(pl.name+" dev kits cost "+fmt(pl.unlock)+" coins.");sfx("error");return}
+    S.coins-=pl.unlock;S.platforms[pl.id]=true;S.platformOn[pl.id]=true;
+    addLog(pl.name+" releases unlocked (−"+fmt(pl.unlock)+" coins): +"+Math.round(pl.audience*100)+"% audience per launch. Con: "+Math.round(pl.cut*100)+"% platform cut and porting charged from each advance.");
+    toast(pl.name+" unlocked — future launches reach more players");
+    sfx("buy");render();autosave(true);return;
+  }
+  S.platformOn[pl.id]=!S.platformOn[pl.id];
+  toast(pl.name+" releases "+(S.platformOn[pl.id]?"ON for future launches":"OFF — PC only for now"));
+  sfx("pop");render();autosave(true);
+}
+function buildRoom(r){
+  if(S.rooms[r.id])return;
+  if(S.coins<r.cost){toast(r.name+" costs "+fmt(r.cost)+" coins to build.");sfx("error");return}
+  S.coins-=r.cost;S.rooms[r.id]=true;
+  addLog(r.name+" built (−"+fmt(r.cost)+" coins, +"+r.upkeep+"/sec upkeep). "+r.desc);
+  toast(r.name+" built");
+  sfx("buy");checkAwards({});render();autosave(true);
+}
+function takeInvestor(){
+  if((S.investorRounds||0)>=INVESTOR_CAP){toast("Investors own enough of you — no more rounds this run.");return}
+  var adv=investorAdvance(),cut=investorNextCut();
+  S.coins+=adv; /* wallet-only, like publisher advances */
+  S.investorRounds=(S.investorRounds||0)+1;
+  S.investorCut=Math.min(0.60,(S.investorCut||0)+cut);
+  packTotal("investor");
+  addLog("Investor round "+S.investorRounds+": +"+fmt(adv)+" coins now. Con: investors now keep "+Math.round(S.investorCut*100)+"% of all catalog sales until prestige, and each next round is worse terms.");
+  toast("Investor round "+S.investorRounds+": +"+fmt(adv)+" coins, −"+Math.round(S.investorCut*100)+"% sales");
+  sfx("launch");checkAwards({});render();autosave(true);
+}
+function enterJam(){
+  if(seasonId()!=="jam"){toast("No game jam right now — jams run in Game Jam season.");sfx("error");return}
+  if(Date.now()<(S.jamUntil||0)){toast("Your team is already jamming.");sfx("error");return}
+  S.jamUntil=Date.now()+60000;S.jamPrizeAt=S.jamUntil;
+  packTotal("jam");
+  addLog("Entered the Game Jam: prizes in 60s. Con: half your team's code is diverted to the jam game until then.");
+  toast("Game Jam entered — team code halved for 60s, prizes after");
+  sfx("market");render();autosave(true);
+}
+function launchEarlyAccess(){
+  var p=S.project,req=required();
+  if(!p.started||p.earlyAccess||p.progress>=req||p.progress<req*0.4)return;
+  var sc=score(),g=genre(),sc2=scope();
+  var scale=Math.pow(1.12,S.games);
+  var income=+(1.0*sc2.reward*salesMult()*(sc/55)*scale*platformFactor()*0.6).toFixed(2);
+  var advance=Math.ceil(income*15*mult()*incomeFactor());
+  gainCoins(advance);
+  var fansNote;
+  if(sc>=65){
+    var f=Math.ceil(10*sc2.reward*fansFactor());S.fans+=f;fansNote="+"+fmt(f)+" fans jumped in early.";
+  }else{
+    var lost=Math.min(Math.floor(S.fans),Math.ceil(15+S.fans*0.02));S.fans-=lost;
+    fansNote="Score is rough — −"+fmt(lost)+" fans grumbled about paying for unfinished work.";
+  }
+  p.earlyAccess=true;p.earlyAccessAt=Date.now();
+  p.eaId="ea-"+Date.now().toString(36)+"-"+p.num;
+  S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:0,reviews:[],sequelOf:p.sequelOf||"",age:0,updates:0,earlyAccess:true,eaId:p.eaId});
+  packTotal("earlyAccess");
+  addLog("Early Access: “"+p.title+"” is out unfinished at "+Math.floor(p.progress/req*100)+"% (score so far "+sc+"). +"+fmt(advance)+" coins early, and it earns while you finish. "+fansNote+" Con: leave it unfinished over 3 minutes and fans start drifting away — finish it for the full launch.");
+  toast("Early Access live: +"+fmt(advance)+" coins — now finish it");
+  sfx("market");checkFanTier();renderCatalog();render();autosave(true);
+}
+function startEsports(g){
+  if(!g||g.score<80||g.earlyAccess)return;
+  var c=esportsCost(g);
+  if(S.coins<c){toast("Prize pool costs "+fmt(c)+" coins.");sfx("error");return}
+  S.coins-=c;
+  g.esportsUntil=Date.now()+180000;
+  g.esportsRuns=(g.esportsRuns||0)+1;
+  packTotal("esports");
+  addLog("Esports scene started for “"+g.title+"” (−"+fmt(c)+" coins prize pool): passive coins and fans for 3 minutes. Con: the scene decays — fund a new prize pool to keep it alive.");
+  toast("Esports live for "+g.title+" — 3 minutes of passive fans and coins");
+  sfx("launch");checkAwards({});renderCatalog();render();autosave(true);
+}
+function renderPackA(){
+  var season=seasonId(),left=seasonSecsLeft();
+  $("seasonInfo").innerHTML=season==="holiday"
+    ?"<b>🎄 Holiday Sale season</b> ("+left+"s left) — Pro: catalog sales ×1.25 and fans arrive 30% faster. Con: that's after the holiday discount — full-price margin is gone until the season turns."
+    :season==="jam"
+    ?"<b>🎮 Game Jam season</b> ("+left+"s left) — Pro: enter the jam below for coin/fan prizes. Con: half your team's code is diverted while jamming."
+    :"<b>Quiet season</b> ("+left+"s left) — no seasonal bonus, no seasonal catch. Holiday Sale and Game Jam seasons rotate in.";
+  var jb=$("btnJam");
+  if(Date.now()<(S.jamUntil||0)){
+    $("jamDesc").textContent="Jamming now — prizes in "+Math.ceil((S.jamUntil-Date.now())/1000)+"s. Con in effect: team code halved.";
+    jb.textContent="Jamming…";jb.disabled=true;
+  }else if(season==="jam"){
+    $("jamDesc").textContent="Pro: coin + fan prizes after 60s. Con: half your team's code is diverted for those 60s.";
+    jb.textContent="Enter jam";jb.disabled=false;
+  }else{
+    $("jamDesc").textContent="Pro: coin + fan prizes when Game Jam season is on. Con: half your team's code is diverted while jamming.";
+    jb.textContent="Jam season only";jb.disabled=true;
+  }
+  var tier=publisherTier();
+  $("publisherStatus").innerHTML=tier
+    ?"<b>"+tier.name+" deal active:</b> sales +"+Math.round(tier.boost*100)+"%, they keep "+Math.round(publisherCut()*100)+"% — net ×"+publisherFactor().toFixed(2)+". "+S.publisher.gamesLeft+" launch"+(S.publisher.gamesLeft===1?"":"s")+" left on the contract (prestige also ends it)."
+    :"No publisher deal active. Pro: advance + sales boost. Con: they take a cut of every sale until the contract ends.";
+  PUBLISHERS.forEach(function(t){
+    $("pubdesc-"+t.id).textContent="Pro: +"+fmt(publisherAdvance(t))+" coins advance now and +"+Math.round(t.boost*100)+"% catalog sales. Con: they keep "+Math.round(t.cut*(hasCosmic("cosmicPublisher")?0.5:1)*100)+"% of sales for "+t.games+" launches. Needs "+fmt(t.fans)+" fans.";
+    var b=$("pub-"+t.id);
+    b.textContent=S.publisher?"Deal active":"Sign · +"+fmt(publisherAdvance(t));
+    b.disabled=!!S.publisher||S.fans<t.fans;
+  });
+  var bb=$("btnBuyout");
+  if(S.publisher){
+    $("buyoutDesc").textContent="Pro: ends the "+Math.round(publisherCut()*100)+"% cut (and the boost) right now. Con: fee is gone for good.";
+    bb.textContent="Buy out · "+fmt(publisherBuyout())+" coins";
+    bb.disabled=S.coins<publisherBuyout();
+  }else{
+    $("buyoutDesc").textContent="Pro: ends a publisher cut early. Con: the buyout fee is real coins, gone for good.";
+    bb.textContent="No contract";bb.disabled=true;
+  }
+  $("engineOwned").textContent="Lv "+(S.engineLevel||0)+"/"+ENGINE_CAP+((S.engineLevel||0)>=ENGINE_CAP?" MAX":"");
+  $("engineDesc").textContent="Pro: +"+(S.engineLevel||0)+" score on every launch (+1 per level, max +"+ENGINE_CAP+"). Con: big build costs, upkeep "+fmtRate(engineUpkeep())+"/sec, and upgrading mid-project adds bugs. Resets on prestige.";
+  var eb=$("btnEngine");
+  eb.textContent=(S.engineLevel||0)>=ENGINE_CAP?"MAX":"Build Lv "+((S.engineLevel||0)+1)+" · "+fmt(engineCost());
+  eb.disabled=(S.engineLevel||0)>=ENGINE_CAP||S.coins<engineCost();
+  var trainingLeft=Math.max(0,Math.ceil(((S.trainingUntil||0)-Date.now())/1000));
+  $("trainingOwned").textContent="Lv "+(S.trainingLevel||0)+"/"+TRAINING_CAP+((S.trainingLevel||0)>=TRAINING_CAP?" MAX":"");
+  $("trainingDesc").textContent="Pro: +"+((S.trainingLevel||0)*6)+"% code speed this run (+6% per level). Con: costs coins and the team codes 40% slower for 30s while training"+(trainingLeft?" — training now, "+trainingLeft+"s left":"")+". Resets on prestige.";
+  var tb=$("btnTraining");
+  tb.textContent=(S.trainingLevel||0)>=TRAINING_CAP?"MAX":trainingLeft?"Training… "+trainingLeft+"s":"Train · "+fmt(trainingCost());
+  tb.disabled=(S.trainingLevel||0)>=TRAINING_CAP||trainingLeft>0||S.coins<trainingCost();
+  var campLeft=Math.max(0,Math.ceil(((S.campaignUntil||0)-Date.now())/1000));
+  var coolLeft=Math.max(0,Math.ceil(((S.campaignCooldownUntil||0)-Date.now())/1000));
+  $("campaignStatus").innerHTML=campLeft
+    ?"<b>"+escapeHtml(S.campaignName||"Campaign")+" running:</b> catalog sales ×"+(S.campaignBoost||1).toFixed(2)+" for "+campLeft+"s more."
+    :coolLeft?"Campaigns cooling down — next in "+coolLeft+"s.":"No campaign running. Timed hype + sales boosts; the viral stunt can backfire.";
+  CAMPAIGNS.forEach(function(c){
+    var b=$("camp-"+c.id);
+    b.textContent="Run · "+fmt(campaignCost(c))+" coins";
+    b.disabled=campLeft>0||coolLeft>0||S.coins<campaignCost(c);
+  });
+  PLATFORMS.forEach(function(pl){
+    var owned=!!(S.platforms&&S.platforms[pl.id]),on=!!(S.platformOn&&S.platformOn[pl.id]);
+    $("platown-"+pl.id).textContent=owned?(on?"On":"Off"):"Locked · "+fmt(pl.fans)+" fans";
+    var b=$("plat-"+pl.id);
+    b.textContent=owned?(on?"Turn off":"Turn on"):"Unlock · "+fmt(pl.unlock);
+    b.disabled=!owned&&(S.fans<pl.fans||S.coins<pl.unlock);
+  });
+  ROOMS.forEach(function(r){
+    var owned=!!(S.rooms&&S.rooms[r.id]);
+    $("roomown-"+r.id).textContent=owned?"Built · "+r.upkeep+"/sec":"";
+    var b=$("room-"+r.id);
+    b.textContent=owned?"Built ✓":"Build · "+fmt(r.cost);
+    b.disabled=owned||S.coins<r.cost;
+  });
+  var rounds=S.investorRounds||0;
+  $("investorOwned").textContent="Round "+rounds+"/"+INVESTOR_CAP+(rounds>=INVESTOR_CAP?" MAX":"");
+  $("investorStatus").innerHTML=rounds
+    ?"Investors keep <b>"+Math.round((S.investorCut||0)*100)+"%</b> of catalog sales until prestige. Catalog net factor from deals: ×"+(publisherFactor()*(1-(S.investorCut||0))).toFixed(2)+"."
+    :"No investors yet. Pro: a huge coin injection. Con: a permanent sales cut until prestige.";
+  $("investorDesc").textContent=rounds>=INVESTOR_CAP
+    ?"Pro: you already took the money. Con: investors keep "+Math.round((S.investorCut||0)*100)+"% of sales until prestige — no more rounds."
+    :"Pro: +"+fmt(investorAdvance())+" coins right now (scales with fans and catalog). Con: investors take another "+Math.round(investorNextCut()*100)+"% of all catalog sales until prestige — total "+Math.round(((S.investorCut||0)+investorNextCut())*100)+"%. Each round is worse terms. Advance doesn't earn Shards.";
+  var ib=$("btnInvestor");
+  ib.textContent=rounds>=INVESTOR_CAP?"MAX":"Take round "+(rounds+1)+" · +"+fmt(investorAdvance());
+  ib.disabled=rounds>=INVESTOR_CAP;
+  var p=S.project,req=required(),eaBtn=$("btnEarlyAccess"),eaNote=$("earlyAccessNote");
+  if(p.started&&p.earlyAccess&&p.progress<req){
+    eaBtn.hidden=true;eaNote.hidden=false;
+    var mins=Math.floor((Date.now()-(p.earlyAccessAt||Date.now()))/60000);
+    eaNote.innerHTML="<b>Early Access is live</b> — it earns while you finish. "+(mins>=3?"<b>Fans are drifting away</b> because it has been unfinished for "+mins+" minutes. Finish it!":"Finish within 3 minutes or fans start drifting away.");
+  }else if(p.started&&!p.earlyAccess&&p.progress>=req*0.4&&p.progress<req){
+    eaBtn.hidden=false;eaNote.hidden=false;
+    eaBtn.textContent="Launch Early Access now ("+Math.floor(p.progress/req*100)+"% done)";
+    eaNote.innerHTML="Pro: early coins now and it earns while you finish. Con: a rough score loses fans, and leaving it unfinished over 3 minutes bleeds fans. You still must finish for the full launch.";
+  }else{eaBtn.hidden=true;eaNote.hidden=true}
+}
+
 var lastGateSig="";
 function render(){
   ensureState();
@@ -2029,10 +2477,10 @@ function render(){
   $("buildBlock").hidden=!p.started;
   $("reroll").hidden=p.started;
   $("stCoins").textContent=fmt(S.coins);
-  var gross=catalogIncome()+merchIncome(),up=upkeep(),net=gross-up;
+  var gross=totalPassiveIncome(),up=upkeep(),net=gross-up;
   $("stIncome").textContent=(net>=0?"+":"−")+fmtRate(net)+" / sec net"+(up>0?" · −"+fmtRate(up)+" upkeep":"");
   $("upkeepInfo").hidden=up<=0;
-  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b>"+(decorUpkeep()>0?" · Decor upkeep <b>"+fmtRate(decorUpkeep())+"/sec</b>":"")+" · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
+  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b>"+(decorUpkeep()>0?" · Decor upkeep <b>"+fmtRate(decorUpkeep())+"/sec</b>":"")+(engineUpkeep()>0?" · Engine upkeep <b>"+fmtRate(engineUpkeep())+"/sec</b>":"")+(roomsUpkeep()>0?" · HQ rooms <b>"+fmtRate(roomsUpkeep())+"/sec</b>":"")+" · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
   $("stFans").textContent=fmt(S.fans);
   $("stFansRate").textContent="+"+fmt(fansRate())+" / sec";
   $("fanTierText").textContent="Fan tier: "+FAN_TIERS[fanTierIndex()].name;
@@ -2097,7 +2545,7 @@ function render(){
   }
   $("btnCode").disabled=false;$("btnCode").classList.toggle("ready",p.started&&!done);
   refreshEventChoices();
-  renderGrow();renderGotyRivals();
+  renderGrow();renderGotyRivals();renderPackA();
   TEAM.forEach(function(t){
     $("own-"+t.id).textContent="× "+S.team[t.id]+"/"+t.cap+(S.team[t.id]>=t.cap?" MAX":"");
     var b=$("buy-"+t.id),plan=buyPlan(t.base,t.growth,S.team[t.id],t.cap);
@@ -2174,7 +2622,7 @@ function render(){
     if(!b)return;
     $("ownc-"+pk.id).textContent=owned?"Owned forever":"";
     var afterMult=shardMult()*perkMult()*(1+Math.max(0,(S.cosmicShards||0)-pk.cost)*0.5)*cosmicPerkMult()*(pk.id==="cosmicCrown"&&!owned?1.25:1);
-    $("descc-"+pk.id).textContent=pk.desc+(!owned&&(S.cosmicShards||0)>=pk.cost?" Boost if bought: ×"+fmt(mult())+" → ×"+fmt(afterMult)+".":"");
+    $("descc-"+pk.id).textContent=(pk.desc.indexOf("Con:")>-1?pk.desc:"Pro: "+pk.desc+" Con: spent Cosmic Shards stop giving +50% each.")+(!owned&&(S.cosmicShards||0)>=pk.cost?" Boost if bought: ×"+fmt(mult())+" → ×"+fmt(afterMult)+".":"");
     b.textContent=owned?"Owned ✓":(armedCosmicPerk===pk.id?"Tap again · spend "+fmt(pk.cost)+" Cosmic Shards":"Buy · "+fmt(pk.cost)+" Cosmic Shards");
     b.disabled=owned||(S.cosmicShards||0)<pk.cost;
     b.title=owned?pk.name+" is yours forever":"Buy "+pk.name+" for "+fmt(pk.cost)+" Cosmic Shards (permanent, survives Cosmic Rebirth; spent Cosmic Shards stop giving +50% each)";
@@ -2230,7 +2678,7 @@ $("btnTalk").onclick=function(){
 };
 $("btnFix").onclick=function(){if(!S.project.started)return;S.project.bugs=Math.max(0,S.project.bugs-(1+S.upgrades.qaTools));sfx("fix");render();autosave(true)};
 $("btnPolish").onclick=function(){var c=polishCost();if(!S.project.started||S.coins<c||S.project.quality>=100)return;S.coins-=c;S.project.quality=Math.min(100,S.project.quality+4);sfx("polish");render();autosave(true)};
-$("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=hypeMax())return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35));sfx("market");render();autosave(true)};
+$("btnMarket").onclick=function(){var c=marketCost();if(!S.project.started||S.coins<c||S.project.hype>=hypeMax())return;S.coins-=c;addHype(6*(1+S.upgrades.ads*0.35)*((S.rooms&&S.rooms.marketing)?1.5:1));sfx("market");render();autosave(true)};
 $("reroll").onclick=function(){titleDirty=false;S.project.title=makeTitle(genre());render();autosave(true)};
 $("btnStudioName").onclick=function(){
   var name=(pendingStudioName||$("studioName").value).trim().slice(0,32);
@@ -2263,18 +2711,39 @@ $("btnLaunch").onclick=function(){
   if(p.progress<required())return;
   var sc=score(),g=genre(),sc2=scope();
   var scale=Math.pow(1.12,S.games);
-  var income=+(1.0*sc2.reward*salesMult()*(sc/55)*scale).toFixed(2);
-  var fansWon=Math.ceil((18*sc2.reward*salesMult()*(sc/50)*scale)*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor());
-  var advance=Math.ceil(income*30*mult()*incomeFactor());
+  var platF=platformFactor(),portCost=platformPortCost();
+  var income=+(1.0*sc2.reward*salesMult()*(sc/55)*scale*platF).toFixed(2);
+  var fansWon=Math.ceil((18*sc2.reward*salesMult()*(sc/50)*scale*platF)*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor());
+  var advanceGross=Math.ceil(income*30*mult()*incomeFactor());
+  var advance=Math.max(0,advanceGross-portCost);
+  if(portCost>advanceGross)S.coins=Math.max(0,S.coins-(portCost-advanceGross));
   gainCoins(advance);S.fans+=fansWon;
   var reviews=makeReviews(sc);
-  S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",age:0,updates:0});
+  var isGolden=sc>=96;
+  var eaEntry=p.earlyAccess?S.catalog.filter(function(x){return x.eaId&&x.eaId===p.eaId})[0]:null;
+  if(eaEntry){
+    eaEntry.title=p.title;eaEntry.genre=g.name;eaEntry.genreId=g.id;eaEntry.scope=p.scope;
+    eaEntry.score=sc;eaEntry.income=income;eaEntry.fans=fansWon;eaEntry.reviews=reviews;
+    eaEntry.sequelOf=p.sequelOf||"";eaEntry.age=0;eaEntry.earlyAccess=false;eaEntry.golden=isGolden;
+    S.catalog=S.catalog.filter(function(x){return x!==eaEntry});S.catalog.unshift(eaEntry);
+  }else{
+    S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",age:0,updates:0,golden:isGolden});
+  }
+  if(isGolden)packTotal("golden");
+  var pubNote="";
+  if(S.publisher){
+    S.publisher.gamesLeft--;
+    if(S.publisher.gamesLeft<=0){
+      pubNote=" Publisher contract finished — the cut (and boost) are gone.";
+      S.publisher=null;
+    }else pubNote=" Publisher contract: "+S.publisher.gamesLeft+" launch"+(S.publisher.gamesLeft===1?"":"s")+" left.";
+  }
   S.games++;S.totalGames++;
   if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
   S.scopeCounts[p.scope]=(S.scopeCounts[p.scope]||0)+1;
   var unlockedNext=(p.scope+1<SCOPES.length&&scopeUnlocked(p.scope+1)&&scopeCount(p.scope)===SCOPES[p.scope+1].need&&teamHeadcount()>=SCOPES[p.scope+1].emp)?SCOPES[p.scope+1].name:"";
   var verdict=sc>=90?"a smash hit":sc>=75?"a hit":sc>=55?"a solid seller":"a cult favorite";
-  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance, +"+fmt(fansWon)+" fans. Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet+(unlockedNext?" New game size unlocked: "+unlockedNext+"!":""));
+  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance"+(portCost?" (after "+fmt(portCost)+" porting)":"")+", +"+fmt(fansWon)+" fans."+(eaEntry?" Early Access finished — full release!":"")+(isGolden?" ♛ GOLDEN GAME! Catalog sales +5% this run — con: fans now expect more, so future launches are judged harder (−"+Math.min(9,(goldenCount())*3)+" score).":"")+" Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet+(unlockedNext?" New game size unlocked: "+unlockedNext+"!":"")+pubNote);
   gotyTrack(S.catalog[0]);
   showLaunch(p.title,sc,advance,fansWon,verdict);
   if(currentTab!=="games")$("tabGames").classList.add("alert");
@@ -2309,6 +2778,7 @@ $("btnPrestige").onclick=function(){
     prestigesTotal:(S.prestigesTotal||0)+1,cosmicEarnedTotal:S.cosmicEarnedTotal||0,awardShards:S.awardShards||0,cosmicLifetimeFix:S.cosmicLifetimeFix===true,
     gotyWins:S.gotyWins||0,rivalWins:S.rivalWins||0,remasterTotal:S.remasterTotal||0,dlcTotal:S.dlcTotal||0,
     conventionTotal:S.conventionTotal||0,merchEver:!!S.merchEver,
+    resetEpoch:(S.resetEpoch||0)+1,packTotals:S.packTotals||{},
     keepCoins:perks.parachute?Math.floor(Math.max(0,S.coins)*0.10):0,
     keepFans:perks.fanMemory?Math.floor(Math.max(0,S.fans)*0.25):0,
     decor:perks.decorVault?S.decor:null,decorPos:perks.decorVault?S.decorPos:null};
@@ -2318,7 +2788,7 @@ $("btnPrestige").onclick=function(){
   S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
   S.prestigesTotal=keep.prestigesTotal;S.cosmicEarnedTotal=keep.cosmicEarnedTotal;S.awardShards=keep.awardShards;S.cosmicLifetimeFix=keep.cosmicLifetimeFix;
   S.gotyWins=keep.gotyWins;S.rivalWins=keep.rivalWins;S.remasterTotal=keep.remasterTotal;S.dlcTotal=keep.dlcTotal;
-  S.conventionTotal=keep.conventionTotal;S.merchEver=keep.merchEver;
+  S.conventionTotal=keep.conventionTotal;S.merchEver=keep.merchEver;S.resetEpoch=keep.resetEpoch;S.packTotals=keep.packTotals;
   S.studioName=keep.studioName;S.awards=keep.awards;
   S.sound=keep.sound;S.dayNight=keep.dayNight;S.devUnlocked=keep.devUnlocked;
   S.coins=(perks.headStart?1000:50)+keep.keepCoins;
@@ -2354,8 +2824,9 @@ $("btnCosmic").onclick=function(){
     gotyWins:S.gotyWins||0,rivalWins:S.rivalWins||0,remasterTotal:S.remasterTotal||0,dlcTotal:S.dlcTotal||0,
     conventionTotal:S.conventionTotal||0,merchEver:!!S.merchEver,
     cosmicShards:(S.cosmicShards||0)+cg,cosmicRebirths:(S.cosmicRebirths||0)+1,cosmicPerks:S.cosmicPerks||{},
-    sound:S.sound,dayNight:S.dayNight,devUnlocked:S.devUnlocked===true};
+    sound:S.sound,dayNight:S.dayNight,devUnlocked:S.devUnlocked===true,resetEpoch:(S.resetEpoch||0)+1,packTotals:S.packTotals||{}};
   S=defaultState();
+  S.resetEpoch=keep.resetEpoch;S.packTotals=keep.packTotals;
   S.studioName=keep.studioName;S.awards=keep.awards;S.totalGames=keep.totalGames;
   S.prestigesTotal=keep.prestigesTotal;S.cosmicEarnedTotal=keep.cosmicEarnedTotal;
   S.gotyWins=keep.gotyWins;S.rivalWins=keep.rivalWins;S.remasterTotal=keep.remasterTotal;S.dlcTotal=keep.dlcTotal;
@@ -2557,9 +3028,20 @@ function maybeMarket(){
   if(hot&&S.trends[hot.id]>=1.35&&genreUnlocked(hot))addLog(hot.name+" games are hot right now — they sell for more.");
 }
 
+var TAB_SESSION="tab-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
 function encodeSave(){
   S.savedAt=Date.now();
+  S.sessionId=TAB_SESSION;
+  S.resetEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
   return "CROWNDEV1."+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+}
+function parseSaveHeader(code){
+  try{
+    if(!code||typeof code!=="string"||code.indexOf("CROWNDEV1.")!==0)return null;
+    var obj=JSON.parse(decodeURIComponent(escape(atob(code.slice(10)))));
+    if(!obj||typeof obj!=="object")return null;
+    return {savedAt:+obj.savedAt||0,resetEpoch:Math.max(0,Math.floor(+obj.resetEpoch)||0),sessionId:String(obj.sessionId||"")};
+  }catch(e){return null}
 }
 function decodeSave(text){
   text=(text||"").trim();
@@ -2578,8 +3060,19 @@ function decodeSave(text){
   UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
   DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
   base.merchEver=obj.merchEver===true||base.merchLevel>0;
+  ["engineLevel","trainingLevel","trainingUntil","campaignUntil","campaignCooldownUntil","campaignBoost","investorRounds","investorCut","jamUntil","jamPrizeAt"].forEach(function(k){
+    if(typeof obj[k]==="number"&&isFinite(obj[k]))base[k]=Math.max(0,obj[k]);
+  });
+  base.campaignName=String(obj.campaignName||"").slice(0,40);
+  if(obj.publisher&&typeof obj.publisher==="object")base.publisher=obj.publisher;
+  if(obj.platforms&&typeof obj.platforms==="object")base.platforms=obj.platforms;
+  if(obj.platformOn&&typeof obj.platformOn==="object")base.platformOn=obj.platformOn;
+  if(obj.rooms&&typeof obj.rooms==="object")base.rooms=obj.rooms;
+  if(obj.packTotals&&typeof obj.packTotals==="object")base.packTotals=obj.packTotals;
   base.endowmentLevel=Math.floor(base.endowmentLevel||0);
   base.cosmicLifetimeFix=obj.cosmicLifetimeFix===true;
+  base.resetEpoch=Math.max(0,Math.floor(+obj.resetEpoch)||0);
+  base.sessionId=String(obj.sessionId||"").slice(0,60);
   base.gotyYear=Math.max(1,Math.floor(base.gotyYear)||1);
   base.gotyCount=Math.min(GOTY_EVERY-1,Math.floor(base.gotyCount)||0);
   if(obj.gotyBest&&typeof obj.gotyBest==="object"&&obj.gotyBest.title){
@@ -2638,7 +3131,9 @@ function decodeSave(text){
       scope:Math.min(SCOPES.length-1,Math.floor(num(g.scope))),
       score:Math.min(999,num(g.score)),income:num(g.income),fans:num(g.fans),reviews:reviews,
       sequelOf:String(g.sequelOf||"").slice(0,60),age:num(g.age),updates:Math.floor(num(g.updates)),
-      remasters:Math.min(1,Math.floor(num(g.remasters))),dlc:Math.floor(num(g.dlc))};
+      remasters:Math.min(1,Math.floor(num(g.remasters))),dlc:Math.floor(num(g.dlc)),
+      golden:g.golden===true,earlyAccess:g.earlyAccess===true,eaId:String(g.eaId||"").slice(0,60),
+      esportsUntil:num(g.esportsUntil),esportsRuns:Math.floor(num(g.esportsRuns))};
   });
   if(Array.isArray(obj.log))base.log=obj.log.slice(0,30).map(function(l){
     l=l||{};return {t:String(l.t||"").slice(0,20),msg:String(l.msg||"").slice(0,300)};
@@ -2650,7 +3145,8 @@ function decodeSave(text){
     progress:num(p.progress),quality:num(p.quality,10),bugs:num(p.bugs),hype:num(p.hype),
     trend:Math.min(3,Math.max(0.1,num(p.trend,1))),trendLocked:!!p.trendLocked||!!p.started||num(p.progress)>0,started:!!p.started||num(p.progress)>0,
     sequelOf:String(p.sequelOf||"").slice(0,60),
-    sequelBonus:Math.min(1.5,Math.max(1,num(p.sequelBonus,1)))};
+    sequelBonus:Math.min(1.5,Math.max(1,num(p.sequelBonus,1))),
+    earlyAccess:p.earlyAccess===true,earlyAccessAt:num(p.earlyAccessAt),eaId:String(p.eaId||"").slice(0,60)};
   if(!base.project.trendLocked)base.project.trend=base.trends[base.project.genre];
   return base;
 }
@@ -2671,8 +3167,12 @@ $("btnLoad").onclick=function(){
     var loaded=decodeSave($("saveBox").value);
     var awaySec=Math.max(0,(Date.now()-(loaded.savedAt||Date.now()))/1000);
     S=loaded;
+    var _storedHead=null;try{_storedHead=parseSaveHeader(localStorage.getItem(SAVE_KEY))}catch(e){}
+    S.resetEpoch=Math.max(S.resetEpoch||0,_storedHead?_storedHead.resetEpoch:0)+1;
+    staleTabBlocked=false;lastKnownSavedAt=0;
+    var _sb=document.getElementById("staleSaveBanner");if(_sb)_sb.remove();
     var capped=Math.min(awaySec,4*3600);
-    var earned=Math.max(0,(catalogIncome()+merchIncome()-upkeep())*capped*0.5);
+    var earned=Math.max(0,(totalPassiveIncome()-upkeep())*capped*0.5);
     if(earned>=1){gainCoins(earned);
       addLog("Welcome back! Your catalog earned "+fmt(earned)+" coins while you were away (net of upkeep, half rate, up to 4 hours).");
       toast("Welcome back! +"+fmt(earned)+" offline coins");
@@ -2688,7 +3188,7 @@ var resetArmed=false;
 $("btnReset").onclick=function(){
   if(!resetArmed){resetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){resetArmed=false;$("btnReset").textContent="Start over"},3500);return}
   resetArmed=false;this.textContent="Start over";
-  S=defaultState();$("saveBox").value="";clearAutosave();autosave();clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
+  var _oldEpoch=S.resetEpoch||0;S=defaultState();S.resetEpoch=_oldEpoch+1;$("saveBox").value="";clearAutosave();staleTabBlocked=false;lastKnownSavedAt=0;studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
   addLog("Fresh start. Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
 };
@@ -2750,7 +3250,9 @@ var DEV_ACTIONS={
     nextEvent=0;maybeEvent();
     return "Random event triggered (testing)";
   },
-  conventionReady:function(){S.conventionUntil=0;return "Convention cooldown reset (testing)"}
+  conventionReady:function(){S.conventionUntil=0;return "Convention cooldown reset (testing)"},
+  season:function(){seasonOffset=(seasonOffset+1)%3;return "Season: "+seasonId()+" (testing)"},
+  packA:function(){S.coins+=500000;S.fans+=120000;checkFanTier();return "+500K coins, +120K fans for Pack A testing"}
 };
 Array.prototype.forEach.call(document.querySelectorAll("[data-dev]"),function(b){
   b.onclick=function(){
@@ -2767,7 +3269,7 @@ $("btnDevReset").onclick=function(){
   if(S.devUnlocked!==true)return;
   if(!devResetArmed){devResetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){devResetArmed=false;$("btnDevReset").textContent="Reset save"},3500);return}
   devResetArmed=false;this.textContent="Reset save";
-  S=defaultState();S.devUnlocked=true;
+  var _oldEpoch2=S.resetEpoch||0;S=defaultState();S.devUnlocked=true;S.resetEpoch=_oldEpoch2+1;staleTabBlocked=false;lastKnownSavedAt=0;
   $("saveBox").value="";clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;
   addLog("Fresh start (developer reset). Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
@@ -2819,6 +3321,50 @@ var SAVE_KEY="crowndev-sim-save-v1";
 var SAVE_BACKUP_KEY=SAVE_KEY+"-backup";
 var SAVE_CORRUPT_KEY=SAVE_KEY+"-corrupt";
 var autosaveReady=false,autosaveBlocked=false,lastAutosaveAt=0,lastSaveOk=null;
+var lastKnownSavedAt=0,lastKnownEpoch=0,staleTabBlocked=false;
+function storedSaveIsNewer(){
+  try{
+    var head=parseSaveHeader(localStorage.getItem(SAVE_KEY));
+    if(!head)return false;
+    var myEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
+    if(head.resetEpoch>myEpoch)return true;
+    if(head.resetEpoch===myEpoch&&head.sessionId&&head.sessionId!==TAB_SESSION&&head.savedAt>lastKnownSavedAt)return true;
+    return false;
+  }catch(e){return false}
+}
+function showStaleSaveBanner(){
+  staleTabBlocked=true;
+  setSaveStatus(false,"⚠ A newer save exists (another tab?) — this tab stopped autosaving so it can't overwrite it.");
+  if(document.getElementById("staleSaveBanner"))return;
+  var b=document.createElement("button");
+  b.type="button";b.id="staleSaveBanner";b.className="update-banner";
+  b.style.bottom="auto";b.style.top="calc(10px + env(safe-area-inset-top,0px))";b.style.zIndex="96";
+  b.textContent="A newer save exists (another tab?) — tap to load it";
+  b.onclick=function(){
+    try{
+      var code=localStorage.getItem(SAVE_KEY);
+      if(!validSaveCode(code)){toast("That newer save couldn't be read — your current game is untouched.");return}
+      S=decodeSave(code);
+      lastKnownSavedAt=S.savedAt||Date.now();
+      lastKnownEpoch=S.resetEpoch||0;
+      staleTabBlocked=false;autosaveBlocked=false;
+      studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;
+      b.remove();
+      addLog("Loaded the newer save from your other tab. This tab is in charge of saving now — close the other tab to avoid confusion.");
+      buildChips();renderCatalog();renderReviews();renderAwards();renderLog();render();
+      autosave(true);
+      toast("Newer save loaded");
+    }catch(e){toast("That newer save couldn't be read — your current game is untouched.")}
+  };
+  document.body.appendChild(b);
+}
+window.addEventListener("storage",function(e){
+  if(e.key!==SAVE_KEY||!e.newValue)return;
+  var head=parseSaveHeader(e.newValue);
+  if(!head||head.sessionId===TAB_SESSION)return;
+  var myEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
+  if(head.resetEpoch>myEpoch||(head.resetEpoch===myEpoch&&head.savedAt>lastKnownSavedAt))showStaleSaveBanner();
+});
 function saveClock(){return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
 function setSaveStatus(ok,msg){
   var el=$("autosaveStatus");
@@ -2833,6 +3379,8 @@ function validSaveCode(code){
 }
 function autosave(force){
   if(!autosaveReady)return false;
+  if(staleTabBlocked)return false;
+  if(storedSaveIsNewer()){showStaleSaveBanner();return false}
   var now=Date.now();
   if(!force&&now-lastAutosaveAt<4000)return lastSaveOk;
   lastAutosaveAt=now;
@@ -2846,6 +3394,7 @@ function autosave(force){
     if(autosaveBlocked){
       localStorage.setItem(SAVE_BACKUP_KEY,code);
       if(localStorage.getItem(SAVE_BACKUP_KEY)!==code)throw new Error("backup readback mismatch");
+      lastKnownSavedAt=S.savedAt;lastKnownEpoch=S.resetEpoch||0;
       lastSaveOk=false;
       setSaveStatus(false,"⚠ Your old save couldn't be read, so it's preserved untouched and new progress is saving to the backup slot. Copy a save code (More tab) to be safe.");
       return false;
@@ -2853,6 +3402,7 @@ function autosave(force){
     localStorage.setItem(SAVE_KEY,code);
     if(localStorage.getItem(SAVE_KEY)!==code)throw new Error("readback mismatch");
     if(!prev){try{localStorage.setItem(SAVE_BACKUP_KEY,code)}catch(e){}}
+    lastKnownSavedAt=S.savedAt;lastKnownEpoch=S.resetEpoch||0;
     lastSaveOk=true;
     setSaveStatus(true,"● Saved "+saveClock()+" · autosaves in this browser");
     return true;
@@ -2875,7 +3425,7 @@ window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
-var BUILD_STAMP="1798849846";
+var BUILD_STAMP="1798850162";
 (function autoUpdate(){
   if(BUILD_STAMP==="dev"||!window.fetch)return;
   var pendingStamp=null,checking=false;
@@ -2933,7 +3483,7 @@ var BUILD_STAMP="1798849846";
 var last=Date.now(),lastCatalogRender=0;
 setInterval(function(){
   var now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
-  var inc=(catalogIncome()+merchIncome())*dt;
+  var inc=(totalPassiveIncome())*dt;
   if(inc>0)gainCoins(inc);
   var up=upkeep()*dt;
   if(up>0)S.coins=Math.max(0,S.coins-up);
@@ -2943,10 +3493,15 @@ setInterval(function(){
     var auto=autoCode()*dt;
     if(auto>0)addProgress(auto);
     var tf=unpaidTeam()?0.5:1;
-    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.plant?0.05:0)+(S.decor.hologram?0.3:0)+(S.decor.fishtank?0.12:0)+(S.decor.beanbag?0.08:0))*tf*dt);
-    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.neon?0.08:0)+(S.decor.island?0.5:0)+(S.decor.hologram?0.35:0)+(S.decor.dog?0.10:0)+(S.decor.streaming?0.25:0))*tf*dt);
-    S.project.bugs=Math.max(0,S.project.bugs-(S.team.qa*0.25+((S.team.division||0)*1)+((S.team.empire||0)*4)+((S.team.planetary||0)*12)+((S.team.galactic||0)*36)+((S.team.singularity||0)*108))*tf*dt);
+    S.project.quality=Math.min(100,S.project.quality+(((S.shardPerks&&S.shardPerks.bugWhisperer)?0.8:1)*((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.plant?0.05:0)+(S.decor.hologram?0.3:0)+(S.decor.fishtank?0.12:0)+(S.decor.beanbag?0.08:0)))*tf*dt);
+    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.neon?0.08:0)+(S.decor.island?0.5:0)+(S.decor.hologram?0.35:0)+(S.decor.dog?0.10:0)+(S.decor.streaming?0.25:0)+((S.rooms&&S.rooms.marketing)?0.4:0))*tf*dt);
+    S.project.bugs=Math.max(0,S.project.bugs-(S.team.qa*0.25+((S.team.division||0)*1)+((S.team.empire||0)*4)+((S.team.planetary||0)*12)+((S.team.galactic||0)*36)+((S.team.singularity||0)*108+((S.rooms&&S.rooms.qa)?0.5:0)))*tf*dt);
   }
+  if(S.project.earlyAccess&&S.project.started&&Date.now()-(S.project.earlyAccessAt||0)>180000){
+    S.fans=Math.max(0,S.fans-(1+S.fans*0.002)*dt);
+    S.project.hype=Math.max(0,S.project.hype-0.5*dt);
+  }
+  checkJamPrize();
   maybeMarket();
   maybeEvent();
   maybeRival();
@@ -3000,9 +3555,10 @@ var restored=restored||false;
       var loadedSave=decodeSave(chosen);
       var awaySec=Math.max(0,(Date.now()-(loadedSave.savedAt||Date.now()))/1000);
       S=loadedSave;
+      lastKnownSavedAt=S.savedAt||0;lastKnownEpoch=S.resetEpoch||0;
       studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;
       var cappedAway=Math.min(awaySec,4*3600);
-      var offlineEarned=Math.max(0,(catalogIncome()+merchIncome()-upkeep())*cappedAway*0.5);
+      var offlineEarned=Math.max(0,(totalPassiveIncome()-upkeep())*cappedAway*0.5);
       buildChips();renderCatalog();renderReviews();renderAwards();renderLog();
       if(fromBackup){
         try{localStorage.setItem(SAVE_CORRUPT_KEY,primary)}catch(e){}
