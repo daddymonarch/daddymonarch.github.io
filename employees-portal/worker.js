@@ -57,7 +57,7 @@ function loginForm(msg='',err=false){return page('Employee Login','<h1>DaddyMona
 const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const PROJECT_STATUSES=['assigned','in_progress','delivered','approved','paid','cancelled'];
 const TIME_STATUSES=['open','pending','approved','paid','rejected'];const INVOICE_STATUSES=['draft','sent','upfront_paid','balance_due','paid','void'];function upfrontAmt(inv){return Math.round(inv.total_cents*inv.upfront_pct/100)}function validStripeLink(s){if(!s)return true;try{const u=new URL(s);return u.protocol==='https:'&&(u.hostname==='stripe.com'||u.hostname.endsWith('.stripe.com'))}catch(e){return false}}function invNo(inv){return 'INV-'+String(inv.id).padStart(4,'0')}
-export default{async fetch(req,env){
+async function handle(req,env){
  if(!env.DB)return page('Setup needed','<h1>Setup needed</h1><p>Database binding DB is missing.</p>',500);
  await ensure(env.DB);
  const url=new URL(req.url);const path=url.pathname;const now=Date.now();
@@ -274,4 +274,5 @@ export default{async fetch(req,env){
   }
  }
  return page('Not found','<h1>Not found</h1><p><a href="/">Go home</a></p>',404,{},user);
-}};
+}
+export default{async fetch(req,env){try{return await handle(req,env)}catch(e){console.error(e);return page('Error','<h1>Something went wrong</h1><p class="err">'+esc(e&&e.message?e.message:String(e))+'</p><p><a href="/login">Back to login</a></p>',500)}}};
