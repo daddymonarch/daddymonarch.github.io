@@ -11,3 +11,20 @@ Cloudflare Worker + D1. Passwords are stored only as salted PBKDF2-SHA256 hashes
 - **Invoices:** admin invoice creator at /admin/invoices — client, project, total, upfront % (negotiable, default 40% upfront / 60% on delivery), status, printable/shareable invoice link (/invoice/<token>), optional Stripe invoice/payment link field. The portal never charges anyone; James creates any Stripe invoice/link in Stripe and pastes it in.
 
 Deploy: committing to main triggers the Cloudflare Workers Build for employees-portal (root directory employees-portal).
+
+## Stripe admin invoicing (40/60)
+
+Admin -> Invoices -> "Stripe invoicing (40/60 template)" creates a Stripe **draft** for the upfront (default 40%) or balance (60%) phase using the standard 40/60 template terms, then sends it only after a separate confirmation. Amounts are computed server-side from the portal invoice total and upfront %; duplicates per invoice/phase/mode are blocked and Stripe idempotency keys are used.
+
+**Secret handling — parked for James:** no key is in this repo. James enters it himself as a Cloudflare Worker secret (never in GitHub, D1, or the browser):
+
+```sh
+cd employees-portal
+npx wrangler secret put STRIPE_SECRET_KEY   # paste a TEST restricted key first
+```
+
+Or Cloudflare dashboard -> Workers -> daddymonarch-portal -> Settings -> Variables and Secrets -> Add secret `STRIPE_SECRET_KEY`. Prefer a restricted key limited to Customers + Invoices write.
+
+**Verify in test/draft first:** with a test key (`sk_test_`/`rk_test_`) the panel shows test mode; create a draft, check the amount/terms/hosted invoice in Stripe test mode, then send the test invoice. No real charge is possible in test mode.
+
+**Live gate:** a live key is refused unless James also sets the Worker variable `STRIPE_LIVE_ENABLED=true`, and each live send additionally needs the "James approved live send" checkbox. Do not enable live until the test draft/send flow is verified.
