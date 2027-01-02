@@ -1,0 +1,16 @@
+name = "employees-portal"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "employees-portal"
+database_id = "b6aee59c-ab90-4a7b-8fcd-7f4fd526af6f"
+
+
+
+
+
+
+
