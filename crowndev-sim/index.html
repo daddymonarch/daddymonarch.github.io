@@ -342,7 +342,9 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <button class="btn" id="btnDiary" type="button" style="width:100%;margin-top:10px">Post a dev diary</button>
         <p class="sub" id="diaryNote" style="margin:8px 0 0"></p>
         <p class="sub" id="repLine" style="margin:8px 0 0"></p>
-        </div><button class="btn greenb launch" id="btnLaunch" type="button" disabled>Finish the game to launch</button>
+        </div><button class="btn" id="btnAiNpcs" type="button" style="width:100%;margin-top:10px">AI NPCs feature: off</button>
+        <p class="sub" id="aiNpcsNote" style="margin:8px 0 0"></p>
+        <button class="btn greenb launch" id="btnLaunch" type="button" disabled>Finish the game to launch</button>
         <button class="btn launch" id="btnEarlyAccess" type="button" hidden>Early Access</button>
         <p class="sub" id="earlyAccessNote" style="margin:8px 0 0" hidden></p>
       </section>
@@ -457,6 +459,27 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
           </div>
         </details>
       </section>
+    <section class="card" aria-labelledby="onlineH">
+        <h2 id="onlineH">Online &amp; big moves</h2>
+        <p class="sub">Servers, buyouts, movie deals and charity. Every one has a <b>pro</b> and a <b>con</b>. Per-game actions (multiplayer, live-service, movie deal, open-source) are on each game in the <b>Games</b> tab. All of this resets on prestige.</p>
+        <div class="notice" id="onlineStatus" style="margin:0 0 10px"></div>
+        <details class="fold"><summary>Multiplayer servers &amp; live-service</summary>
+          <p class="sub" style="margin-top:6px"><b>Multiplayer servers</b> (hit games, score 75+, Games tab): <b>Pro:</b> subscription coins/sec scaling with the game's score and your fans. <b>Con:</b> setup cost, server upkeep every second, and random outages stop the income (reputation −2 unless insured; you can pay for an emergency fix).<br><b>Live-service mode</b> (score 80+, Games tab): <b>Pro:</b> ongoing season income from one hit. <b>Con:</b> every 90s season auto-charges a content cost — if you can't pay, the season is skipped, health crashes and reputation drops. Shutting it down also costs reputation and fans.</p>
+        </details>
+        <details class="fold"><summary>Buy a rival studio</summary>
+          <p class="sub" style="margin-top:6px">One buyout per rival slot per run. A new rival rises in the slot about 2 minutes later.</p>
+          <div class="shop expanded" id="acqShop"></div>
+        </details>
+        <details class="fold"><summary>Anti-piracy DRM &amp; charity bundle</summary>
+          <div class="shop expanded" style="margin-top:8px">
+            <div class="item"><div><b>Anti-piracy DRM</b><span class="owned" id="drmOwned"></span><p id="drmDesc"></p></div><button type="button" class="btn buy" id="btnDrm">Turn on</button></div>
+            <div class="item"><div><b>Charity bundle</b><span class="owned" id="charityOwned"></span><p id="charityDesc"></p></div><button type="button" class="btn buy" id="btnCharity">Run bundle</button></div>
+          </div>
+        </details>
+        <details class="fold"><summary>Movie deals, open-source &amp; AI NPCs</summary>
+          <p class="sub" style="margin-top:6px"><b>IP licensing / movie deal</b> (score 80+, Games tab): <b>Pro:</b> massive one-time payout. <b>Con:</b> rights locked — no sequels, remasters or DLC for that title until prestige, and deals have a cooldown.<br><b>Open-source an old game</b> (Games tab, once sales have cooled): <b>Pro:</b> reputation and fans burst. <b>Con:</b> that game's income ends permanently.<br><b>AI NPCs</b> is a feature toggle on the game you're building (Play tab): <b>Pro:</b> +5 score and +15% launch fans. <b>Con:</b> server upkeep while building and after launch, plus a backlash chance on launch day.</p>
+        </details>
+      </section>
       </aside>
     </div>
   </div>
@@ -478,7 +501,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Your games</h2>
-        <p class="sub">Sales cool off over time. Updates refresh a game; sequels bring its fans back — but <b>franchise fatigue</b> cuts sequel sales if you ship the same series again too soon (shown on the sequel button). Remasters revive an old game once; DLC boosts income — fans love it on great games, grumble on weak ones, and both move your reputation. <b>Modding support</b> (toggle per game): sales cool half as fast and fans trickle in, but it costs upkeep and mod drama can cost fans. <b>Collector's box</b> (score 80+, once per game): big coin burst if it sells through, unsold-stock loss if fans are too few. Score 96+ = ♛ Golden (+5% catalog sales, but fans judge your next games harder). Score 80+ games can run an esports scene: passive coins/fans, but the prize pool costs and the scene decays.</p>
+        <p class="sub">Sales cool off over time. Updates refresh a game; sequels bring its fans back — but <b>franchise fatigue</b> cuts sequel sales if you ship the same series again too soon (shown on the sequel button). Remasters revive an old game once; DLC boosts income — fans love it on great games, grumble on weak ones, and both move your reputation. <b>Modding support</b> (toggle per game): sales cool half as fast and fans trickle in, but it costs upkeep and mod drama can cost fans. <b>Collector's box</b> (score 80+, once per game): big coin burst if it sells through, unsold-stock loss if fans are too few. Score 96+ = ♛ Golden (+5% catalog sales, but fans judge your next games harder). Score 80+ games can run an esports scene: passive coins/fans, but the prize pool costs and the scene decays. <b>Multiplayer servers</b> (75+): subscription income, but upkeep + outages. <b>Live-service</b> (80+): season income, but each season auto-charges content costs. <b>Movie deal</b> (80+): huge payout, but sequel/remaster/DLC rights lock until prestige. <b>Open-source</b> an old game: reputation/fans burst, but its income ends forever.</p>
         <div class="catalog" id="catalog"><div class="empty">No games launched yet. Your first hit starts here.</div></div>
       </section>
     <section class="card">
@@ -518,7 +541,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <div class="notice" id="cosmicInfo">Reach 10,000 Shards to unlock Cosmic Rebirth.</div>
         <button class="btn cosmicb" id="btnCosmic" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Cosmic Rebirth locked</button>
         <details class="fold"><summary>What resets / what stays</summary>
-          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team (incl. star employees), upgrades, Crown Endowment, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder, publisher/investor deals, engine, training, platforms, HQ rooms, crunch/mood, insurance, accessibility, cloud saves/cross-play, franchise fatigue, and reputation (back to 50 — a new universe doesn't know you yet).<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games, and your Hall of Fame.</p>
+          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team (incl. star employees), upgrades, Crown Endowment, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder, publisher/investor deals, engine, training, platforms, HQ rooms, crunch/mood, insurance, accessibility, cloud saves/cross-play, franchise fatigue, multiplayer/live-service servers, rival buyouts, DRM, charity bundles, movie-deal rights, open-sourced games, AI NPCs upkeep, and reputation (back to 50 — a new universe doesn't know you yet).<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games, and your Hall of Fame.</p>
         </details>
       </section>
     <section class="card">
@@ -606,6 +629,12 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
             <button class="btn" type="button" data-dev="repUp">+10 reputation</button>
             <button class="btn" type="button" data-dev="repDown">−10 reputation</button>
             <button class="btn" type="button" data-dev="moodLow">Mood: exhausted</button>
+          </div>
+          <div class="dev-label">Pack C testing</div>
+          <div class="dev-grid">
+            <button class="btn" type="button" data-dev="packC">Pack C: coins+fans+hit game</button>
+            <button class="btn" type="button" data-dev="outage">Server outage now</button>
+            <button class="btn" type="button" data-dev="packCReady">Pack C: cooldowns ready</button>
           </div>
           <div class="dev-label">Danger zone</div>
           <div class="dev-grid">
@@ -805,7 +834,14 @@ var AWARDS=[
  {id:"physical1",glyph:"◆",name:"Collector's Edition",desc:"Sell through a collector's box",bonus:6000,test:function(c){return !!((S.packTotals||{}).physical)}},
  {id:"jamChallenge1",glyph:"★",name:"Jam Champion",desc:"Win a Game Jam challenge",bonus:5000,test:function(c){return !!((S.packTotals||{}).jamChallenge)}},
  {id:"hall5",glyph:"♛",name:"Hall of Legends",desc:"Fill all 5 Hall of Fame spots",bonus:100000,test:function(c){return (S.hallOfFame||[]).length>=5}},
- {id:"rep90",glyph:"♥",name:"Beloved Studio",desc:"Reach 90 reputation",bonus:30000,test:function(c){return (S.reputation||0)>=90}}
+ {id:"rep90",glyph:"♥",name:"Beloved Studio",desc:"Reach 90 reputation",bonus:30000,test:function(c){return (S.reputation||0)>=90}},
+ {id:"multiplayer1",glyph:"◆",name:"Servers Online",desc:"Turn on multiplayer servers for a hit game",bonus:10000,test:function(c){return !!((S.packTotals||{}).multiplayer)}},
+ {id:"acquisition1",glyph:"♛",name:"Hostile Takeover",desc:"Buy out a rival studio",bonus:50000,test:function(c){return !!((S.packTotals||{}).acquisition)}},
+ {id:"ip1",glyph:"★",name:"Now a Major Motion Picture",desc:"License a hit game for a movie deal",bonus:40000,test:function(c){return !!((S.packTotals||{}).ipDeal)}},
+ {id:"charity1",glyph:"♥",name:"For a Good Cause",desc:"Run a charity bundle",bonus:8000,test:function(c){return !!((S.packTotals||{}).charity)}},
+ {id:"live1",glyph:"◆",name:"Live Service Legend",desc:"Convert a hit game to live-service",bonus:15000,test:function(c){return !!((S.packTotals||{}).liveService)}},
+ {id:"openSource1",glyph:"✓",name:"Open Source Hero",desc:"Open-source an old game",bonus:6000,test:function(c){return !!((S.packTotals||{}).openSource)}},
+ {id:"aiNpcs1",glyph:"◆",name:"The NPCs Remember",desc:"Launch a game with the AI NPCs feature",bonus:12000,test:function(c){return !!((S.packTotals||{}).aiNpcs)}}
 ];
 var OUTLETS=["Pixel Post","The Daily Grind","Loot Goblin Weekly","Crit Happens","Save Point Times","Button Mashers Union","The Cozy Gamer","Patch Notes Daily"];
 var REVIEW_POOLS=[
@@ -851,7 +887,7 @@ function sequelTitle(title){
 }
 function freshProject(num){
   var g=GENRES[0];
-  return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1,earlyAccess:false,earlyAccessAt:0,eaId:"",diaries:0,diaryCooldownUntil:0,fatigue:0,franchiseRoot:""};
+  return {num:num,title:makeTitle(g),genre:g.id,scope:0,progress:0,quality:10,bugs:0,hype:0,trend:1,trendLocked:false,started:false,sequelOf:"",sequelBonus:1,earlyAccess:false,earlyAccessAt:0,eaId:"",diaries:0,diaryCooldownUntil:0,fatigue:0,franchiseRoot:"",aiNpcs:false};
 }
 function defaultState(){
   var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,cosmicShards:0,cosmicRebirths:0,cosmicPerks:{},prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
@@ -864,6 +900,7 @@ function defaultState(){
     reputation:50,mood:80,crunchOn:false,stars:[],starOffer:null,insurance:false,
     accessibilityLevel:0,cloudSaves:false,crossPlay:false,hallOfFame:[],recentFranchises:[],
     jamOfferUntil:0,jamChallengeUntil:0,
+    drmOn:false,charityUntil:0,charityCooldownUntil:0,ipCooldownUntil:0,acquisitions:0,
     sound:true,dayNight:"auto",decorPos:{},devUnlocked:false,gateScopes:null,gateGenres:null,resetEpoch:0,sessionId:""};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
   DECOR.forEach(function(d){s.decor[d.id]=false});
@@ -948,7 +985,7 @@ function teamTotal(){return TEAM.reduce(function(a,t){return a+S.team[t.id]},0)}
 function payroll(){return TEAM.reduce(function(a,t){return a+S.team[t.id]*(t.salary||0)},0)}
 function rent(){return OFFICES[S.office].rent||0}
 function decorUpkeep(){return (S.decor.goldfarm?50000:0)+(S.decor.island?300000:0)+(S.decor.satellite?2000000:0)}
-function upkeep(){return (payroll()*(S.crunchOn?1.5:1)+starPayroll()+rent()+decorUpkeep()+engineUpkeep()+roomsUpkeep()+(S.insurance?insurancePremium():0)+moddingUpkeep()+cloudUpkeep())*((S.shardPerks&&S.shardPerks.crownMonopoly)?1.25:1)*(hasCosmic("eternalStudio")?1.10:1)}
+function upkeep(){return (payroll()*(S.crunchOn?1.5:1)+starPayroll()+rent()+decorUpkeep()+engineUpkeep()+roomsUpkeep()+(S.insurance?insurancePremium():0)+moddingUpkeep()+cloudUpkeep()+multiplayerUpkeep()+aiNpcsUpkeep())*((S.shardPerks&&S.shardPerks.crownMonopoly)?1.25:1)*(hasCosmic("eternalStudio")?1.10:1)}
 function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
 function autoCode(){
   var base=S.team.junior*0.5+S.team.senior*3+S.team.designer*10+S.team.producer*30+S.team.studio*240+(S.team.division||0)*1300+(S.team.empire||0)*7700+(S.team.planetary||0)*47000+(S.team.galactic||0)*290000+(S.team.singularity||0)*1750000;
@@ -956,31 +993,33 @@ function autoCode(){
   return base*(1+speedBonus)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1)*(Date.now()<(S.trainingUntil||0)?0.6:1)*(Date.now()<(S.jamUntil||0)?0.5:1)*(S.crunchOn?1.5:1)*moodFactor()*(Date.now()<(S.jamChallengeUntil||0)?0.5:1);
 }
 function salesDecay(g){return Math.max(0.2,Math.pow(0.5,(g.age||0)/(g.modding?1800:900)))}
-function effectiveIncome(g){return g.income*salesDecay(g)}
+function effectiveIncome(g){return g.openSource?0:g.income*salesDecay(g)}
 function updateCost(g){return Math.ceil(25+g.income*80*Math.pow(1.65,g.updates||0))}
 function catalogIncome(){
   var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)},0);
-  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()*publisherFactor()*(1-(S.investorCut||0))*goldenFactor()*seasonFactor()*campaignFactor();
+  return sum*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()*publisherFactor()*(1-(S.investorCut||0))*goldenFactor()*seasonFactor()*campaignFactor()*(S.drmOn?1.15:1)*(charityActive()?0:1);
 }
 function fansRate(){
   var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)*0.004*(g.score/60)},0);
-  return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor()*(seasonId()==="holiday"?1.3:1)+esportsFansRate()+moddingFansRate();
+  return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor()*(seasonId()==="holiday"?1.3:1)+esportsFansRate()+moddingFansRate()+(charityActive()?(2+Math.sqrt(Math.max(0,S.fans))*0.05)*fansFactor():0);
 }
 var MERCH_BASE=2500,MERCH_GROWTH=2.3,MERCH_FANS=1000,MERCH_CAP=25;
 function merchIncome(){return (S.merchLevel||0)*(0.8+Math.min(60,S.fans*0.0004))}
 var RIVAL_NAMES=["PixelForge Studios","NoScope Interactive","Goblin Mode Games"];
+var RIVAL_POOL=RIVAL_NAMES.concat(["Lootbox Larry Games","SynergySoft","Moonshot Interactive","Couch Co-op Co.","Procedural Pete Studios","AAA Batteries Inc","Indie Darling LLC","Kernel Panic Games"]);
 function normalizeRivals(r){
   return RIVAL_NAMES.map(function(name,i){
     var x=(Array.isArray(r)&&r[i]&&typeof r[i]==="object")?r[i]:{};
-    return {name:name,lastScore:Math.max(0,Math.min(120,Math.floor(+x.lastScore)||0)),
-      lastTitle:String(x.lastTitle||"").slice(0,60)};
+    var stored=String(x.name||"").slice(0,40);
+    return {name:RIVAL_POOL.indexOf(stored)>-1?stored:name,lastScore:Math.max(0,Math.min(120,Math.floor(+x.lastScore)||0)),
+      lastTitle:String(x.lastTitle||"").slice(0,60),respawnAt:Math.max(0,+x.respawnAt||0)};
   });
 }
 var HYPE_MAX=100;
 function hypeMax(){return Math.max(50,HYPE_MAX+(hasCosmic("hypeHorizon")?20:0)-((S.shardPerks&&S.shardPerks.catalogRoyalty)?10:0))}
 function addHype(n){S.project.hype=Math.min(hypeMax(),S.project.hype+n)}
 function score(){
-  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6*((S.shardPerks&&S.shardPerks.bugWhisperer)?0.5:1) + Math.min(S.project.hype,hypeMax())*0.35 - (S.project.scope>=6?10:0) + (S.engineLevel||0) + ((S.rooms&&S.rooms.sound)?4:0) + Math.min(6,starCount()*2) - goldenExpectation() - hallExpectation(); /* Mythic flop risk; engine/sound/stars help; Golden + Hall of Fame raise expectations */
+  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6*((S.shardPerks&&S.shardPerks.bugWhisperer)?0.5:1) + Math.min(S.project.hype,hypeMax())*0.35 - (S.project.scope>=6?10:0) + (S.engineLevel||0) + ((S.rooms&&S.rooms.sound)?4:0) + Math.min(6,starCount()*2) - goldenExpectation() - hallExpectation() + (S.project.aiNpcs?5:0); /* Mythic flop risk; engine/sound/stars/AI NPCs help; Golden + Hall of Fame raise expectations */
   return Math.max(5,Math.min(120,Math.round(raw)));
 }
 function polishCost(){return Math.ceil(20*Math.pow(1.28,S.games)*(1+S.project.quality/45))}
@@ -1413,6 +1452,21 @@ function ensureState(){
     g.modding=g.modding===true;g.physical=g.physical===true;
     if(typeof g.franchiseRoot!=="string")g.franchiseRoot="";
   });
+  S.drmOn=S.drmOn===true;
+  ["charityUntil","charityCooldownUntil","ipCooldownUntil"].forEach(function(k){
+    if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
+  });
+  S.acquisitions=Math.max(0,Math.floor(+S.acquisitions)||0);
+  S.catalog.forEach(function(g){
+    g.multiplayer=g.multiplayer===true;g.liveService=g.liveService===true;
+    g.openSource=g.openSource===true;g.ipLicensed=g.ipLicensed===true;
+    g.aiNpcs=g.aiNpcs===true;g.acquired=g.acquired===true;
+    g.mpOutageUntil=Math.max(0,+g.mpOutageUntil||0);
+    g.liveHealth=Math.max(0,Math.min(100,(typeof g.liveHealth==="number"&&isFinite(g.liveHealth))?g.liveHealth:100));
+    g.liveSeasons=Math.max(0,Math.floor(+g.liveSeasons)||0);
+    g.liveSeasonAt=Math.max(0,+g.liveSeasonAt||0);
+    if(g.openSource){g.multiplayer=false;g.liveService=false;g.modding=false}
+  });
   if(!S.project||typeof S.project!=="object")S.project=d.project;
   var pr=S.project;
   if(typeof pr.title!=="string"||!pr.title)pr.title=d.project.title;
@@ -1428,6 +1482,7 @@ function ensureState(){
   pr.diaryCooldownUntil=Math.max(0,+pr.diaryCooldownUntil||0);
   pr.fatigue=Math.max(0,Math.min(4,Math.floor(+pr.fatigue)||0));
   if(typeof pr.franchiseRoot!=="string")pr.franchiseRoot="";
+  pr.aiNpcs=pr.aiNpcs===true;
   pr.earlyAccess=!!pr.earlyAccess;
   pr.earlyAccessAt=Math.max(0,+pr.earlyAccessAt||0);
   if(typeof pr.eaId!=="string")pr.eaId="";
@@ -1781,6 +1836,7 @@ function buildShops(){
   buildCosmicShop();
   buildPackA();
   buildPackB();
+  buildPackC();
 }
 var armedPerk=null,armedPerkTimer=null;
 function buildShardShop(){
@@ -1901,17 +1957,31 @@ function renderCatalog(){
       +(g.earlyAccess?' · Early Access — unfinished!':"")
       +(esportsActive(g)?' · Esports live '+Math.ceil((g.esportsUntil-Date.now())/1000)+'s':"")
       +(g.modding?' · Modding on (sales cool half as fast, upkeep '+fmtRate(moddingUpkeepFor(g))+'/sec)':"")
-      +(g.physical?' · Collector\'s box done':"");
+      +(g.physical?' · Collector\'s box done':"")
+      +(g.acquired?' · Acquired back catalog':"")
+      +(g.openSource?' · <b>Open Source</b> — income ended, community owns it now':"")
+      +(g.ipLicensed?' · <b>Movie deal — rights locked</b> (no sequel/remaster/DLC until prestige)':"")
+      +(g.aiNpcs?' · AI NPCs feature (server upkeep '+fmtRate(aiNpcsGameUpkeep(g))+'/sec)':"")
+      +(g.multiplayer?(mpOutageActive(g)?' · <b>⚠ Multiplayer outage</b> '+Math.ceil((g.mpOutageUntil-Date.now())/1000)+'s — subscription income stopped':' · Multiplayer live (+'+fmtRate(mpGross(g))+'/sec subs, −'+fmtRate(mpUpkeepFor(g))+'/sec servers)'):"")
+      +(g.liveService?' · Live-service season '+(g.liveSeasons||0)+' · health '+Math.round(g.liveHealth||0)+'% · +'+fmtRate(liveGross(g))+'/sec · next season cost '+fmt(liveSeasonCost(g))+' in '+Math.max(0,Math.ceil(((g.liveSeasonAt||0)-Date.now())/1000))+'s':"");
+    var locked=!!g.ipLicensed,os=!!g.openSource,acq=!!g.acquired;
+    var earnRate=effectiveIncome(g)*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()+(g.multiplayer&&!mpOutageActive(g)?mpGross(g):0)+(g.liveService?liveGross(g):0);
     return '<div class="game"><div><b>'+escapeHtml(g.title)+scoreBadge(g.score)+'</b><span>'+meta+'</span></div>'+
-      '<div class="earn">+'+fmtRate(effectiveIncome(g)*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor())+'/sec'+
+      '<div class="earn">+'+fmtRate(earnRate)+'/sec'+
       '<div class="game-actions">'+
-      '<button type="button" class="btn small" data-update="'+i+'" '+(S.coins<uc?"disabled":"")+' title="Refresh sales to 100% and +12% base sales">Update · '+fmt(uc)+'</button>'+
-      '<button type="button" class="btn small purpleb" data-sequel="'+i+'" title="'+sequelFatigueNote(g)+'">Make sequel'+(franchiseFatigue(g)>0?' · ⚠ fatigue −'+(franchiseFatigue(g)*12)+'% sales':"")+'</button>'+
-      '<button type="button" class="btn small" data-remaster="'+i+'" '+((g.remasters||0)>=1||S.coins<rc?"disabled":"")+' title="Once per game: sales back to 100%, +30% base sales, +3 score">'+((g.remasters||0)>=1?"Remastered ✓":"Remaster · "+fmt(rc))+'</button>'+
-      '<button type="button" class="btn small" data-dlc="'+i+'" '+(S.coins<dc2?"disabled":"")+' title="Repeatable: +15% income for this game. Fans react to its score.">DLC · '+fmt(dc2)+'</button>'+
-      (g.score>=80&&!g.earlyAccess?'<button type="button" class="btn small" data-esports="'+i+'" '+(S.coins<esportsCost(g)?"disabled":"")+' title="Pro: passive coins and fans for 3 minutes. Con: prize pool cost, scene decays.">'+(esportsActive(g)?"Esports renew · ":"Esports · ")+fmt(esportsCost(g))+'</button>':"")+
-      '<button type="button" class="btn small" data-modding="'+i+'" title="Pro: sales cool half as fast and modders bring fans. Con: upkeep every second and occasional mod drama costs fans.">'+(g.modding?"Modding on ✓ (tap to turn off)":"Modding support: off")+'</button>'+
-      (g.score>=80&&!g.earlyAccess?'<button type="button" class="btn small" data-physical="'+i+'" '+((g.physical||S.coins<physicalCost(g))?"disabled":"")+' title="Pro: one-time coin burst if the collector\'s box sells through. Con: production cost up front; if it flops you only recover 30% (unsold stock). Sell-through chance grows with fans.">'+(g.physical?"Collector's box ✓":"Collector's box · "+fmt(physicalCost(g))+" · "+Math.round(physicalChance(g)*100)+"% sell-through")+'</button>':"")+
+      (os?'<button type="button" class="btn small" disabled title="Open source: income ended permanently. Pro was the reputation and fans burst.">Open Source ✓</button>'
+        :'<button type="button" class="btn small" data-update="'+i+'" '+(S.coins<uc?"disabled":"")+' title="Refresh sales to 100% and +12% base sales">Update · '+fmt(uc)+'</button>')+
+      (!acq?'<button type="button" class="btn small purpleb" data-sequel="'+i+'" '+(locked?"disabled":"")+' title="'+(locked?"Rights locked by the movie deal until prestige — no sequels.":sequelFatigueNote(g))+'">'+(locked?"Sequel · rights locked":"Make sequel"+(franchiseFatigue(g)>0?' · ⚠ fatigue −'+(franchiseFatigue(g)*12)+'% sales':""))+'</button>':"")+
+      (!acq&&!os?'<button type="button" class="btn small" data-remaster="'+i+'" '+((g.remasters||0)>=1||locked||S.coins<rc?"disabled":"")+' title="'+(locked?"Rights locked by the movie deal until prestige — no remasters.":"Once per game: sales back to 100%, +30% base sales, +3 score")+'">'+((g.remasters||0)>=1?"Remastered ✓":locked?"Remaster · rights locked":"Remaster · "+fmt(rc))+'</button>':"")+
+      (!acq&&!os?'<button type="button" class="btn small" data-dlc="'+i+'" '+(locked||S.coins<dc2?"disabled":"")+' title="'+(locked?"Rights locked by the movie deal until prestige — no DLC.":"Repeatable: +15% income for this game. Fans react to its score.")+'">'+(locked?"DLC · rights locked":"DLC · "+fmt(dc2))+'</button>':"")+
+      (g.score>=80&&!g.earlyAccess&&!os&&!acq?'<button type="button" class="btn small" data-esports="'+i+'" '+(S.coins<esportsCost(g)?"disabled":"")+' title="Pro: passive coins and fans for 3 minutes. Con: prize pool cost, scene decays.">'+(esportsActive(g)?"Esports renew · ":"Esports · ")+fmt(esportsCost(g))+'</button>':"")+
+      (!os&&!acq?'<button type="button" class="btn small" data-modding="'+i+'" title="Pro: sales cool half as fast and modders bring fans. Con: upkeep every second and occasional mod drama costs fans.">'+(g.modding?"Modding on ✓ (tap to turn off)":"Modding support: off")+'</button>':"")+
+      (g.score>=80&&!g.earlyAccess&&!os&&!acq?'<button type="button" class="btn small" data-physical="'+i+'" '+((g.physical||S.coins<physicalCost(g))?"disabled":"")+' title="Pro: one-time coin burst if the collector\'s box sells through. Con: production cost up front; if it flops you only recover 30% (unsold stock). Sell-through chance grows with fans.">'+(g.physical?"Collector's box ✓":"Collector's box · "+fmt(physicalCost(g))+" · "+Math.round(physicalChance(g)*100)+"% sell-through")+'</button>':"")+
+      (g.score>=75&&!g.earlyAccess&&!os&&!acq?'<button type="button" class="btn small" data-multiplayer="'+i+'" '+(!g.multiplayer&&S.coins<mpSetupCost(g)?"disabled":"")+' title="Pro: subscription coins/sec scaling with score and fans. Con: setup cost, server upkeep every second, random outages stop income (reputation −2 unless insured).">'+(g.multiplayer?"Multiplayer on ✓ (tap to shut down)":"Multiplayer servers · "+fmt(mpSetupCost(g)))+'</button>':"")+
+      (g.multiplayer&&mpOutageActive(g)?'<button type="button" class="btn small" data-mpfix="'+i+'" '+(S.coins<mpFixCost(g)?"disabled":"")+' title="Pro: end the outage now and restart subscription income. Con: emergency fix fee, gone for good.">Fix servers now · '+fmt(mpFixCost(g))+'</button>':"")+
+      (g.score>=80&&!g.earlyAccess&&!os&&!acq?'<button type="button" class="btn small" data-live="'+i+'" '+(!g.liveService&&S.coins<liveSetupCost(g)?"disabled":"")+' title="Pro: ongoing season income from this hit. Con: every 90s season auto-charges a content cost; unpaid seasons crash health and reputation. Shutting down costs reputation and fans.">'+(g.liveService?"Live-service on ✓ (tap to shut down)":"Live-service mode · "+fmt(liveSetupCost(g)))+'</button>':"")+
+      (g.score>=80&&!g.earlyAccess&&!os&&!acq?'<button type="button" class="btn small" data-ip="'+i+'" '+(locked||Date.now()<(S.ipCooldownUntil||0)?"disabled":"")+' title="Pro: massive one-time movie payout (wallet coins, no Shards). Con: sequel, remaster and DLC rights lock until prestige; deals have a 3-minute cooldown.">'+(locked?"Movie deal ✓ rights locked":Date.now()<(S.ipCooldownUntil||0)?"Movie deal · cooldown "+Math.ceil(((S.ipCooldownUntil||0)-Date.now())/1000)+"s":"Movie deal · +"+fmt(ipPayout(g)))+'</button>':"")+
+      (!os&&!acq&&!g.earlyAccess?'<button type="button" class="btn small" data-opensource="'+i+'" '+(openSourceEligible(g)?"":"disabled")+' title="Pro: reputation and fans burst. Con: this game\'s income ends permanently (multiplayer/live-service/modding end too). Unlocks once sales have cooled.">'+(openSourceEligible(g)?"Open-source this game":"Open-source · sales still hot")+'</button>':"")+
       '</div></div></div>';
   }).join("")+(S.catalog.length>12?'<div class="empty">+ '+(S.catalog.length-12)+' more games still selling</div>':"");
   Array.prototype.forEach.call(document.querySelectorAll("[data-sequel]"),function(b){
@@ -1935,9 +2005,25 @@ function renderCatalog(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-physical]"),function(b){
     b.onclick=function(){releasePhysical(S.catalog[+b.getAttribute("data-physical")])};
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-multiplayer]"),function(b){
+    b.onclick=function(){toggleMultiplayer(S.catalog[+b.getAttribute("data-multiplayer")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mpfix]"),function(b){
+    b.onclick=function(){fixOutage(S.catalog[+b.getAttribute("data-mpfix")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-live]"),function(b){
+    b.onclick=function(){toggleLiveService(S.catalog[+b.getAttribute("data-live")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ip]"),function(b){
+    b.onclick=function(){licenseIp(S.catalog[+b.getAttribute("data-ip")])};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-opensource]"),function(b){
+    b.onclick=function(){openSourceGame(S.catalog[+b.getAttribute("data-opensource")])};
+  });
 }
 function releaseUpdate(g){
   if(!g)return;
+  if(g.openSource){toast("“"+g.title+"” is open source — the community updates it now.");sfx("error");return}
   var c=updateCost(g);
   if(S.coins<c){toast("Not enough coins — that update costs "+fmt(c)+".");return}
   S.coins-=c;
@@ -1953,6 +2039,7 @@ function releaseUpdate(g){
 }
 function makeSequel(entry){
   if(!entry)return;
+  if(entry.ipLicensed){toast("Rights locked — the movie deal owns “"+entry.title+"” sequels until prestige.");sfx("error");return}
   if(S.project.started){toast("Finish “"+S.project.title+"” first, then start the sequel.");return}
   var gid=entry.genreId||(GENRES.filter(function(g){return g.name===entry.genre})[0]||GENRES[0]).id;
   var g=GENRES.filter(function(x){return x.id===gid})[0]||GENRES[0];
@@ -2008,6 +2095,8 @@ function remasterCost(g){return Math.ceil(200*Math.pow(4,g.scope||0)*(0.5+(g.sco
 function dlcCost(g){return Math.ceil(120*Math.pow(3.2,g.scope||0)*(0.5+(g.score||0)/80)*Math.pow(1.9,g.dlc||0))}
 function remasterGame(g){
   if(!g||(g.remasters||0)>=1)return;
+  if(g.ipLicensed){toast("Rights locked — no remasters of “"+g.title+"” until prestige (movie deal).");sfx("error");return}
+  if(g.openSource){toast("“"+g.title+"” is open source — the community remasters it now, for free.");sfx("error");return}
   var c=remasterCost(g);
   if(S.coins<c){toast("Not enough coins — that remaster costs "+fmt(c)+".");sfx("error");return}
   S.coins-=c;
@@ -2023,6 +2112,8 @@ function remasterGame(g){
 }
 function releaseDlc(g){
   if(!g)return;
+  if(g.ipLicensed){toast("Rights locked — no DLC for “"+g.title+"” until prestige (movie deal).");sfx("error");return}
+  if(g.openSource){toast("“"+g.title+"” is open source — DLC would be free mods now.");sfx("error");return}
   var c=dlcCost(g);
   if(S.coins<c){toast("Not enough coins — that DLC costs "+fmt(c)+".");sfx("error");return}
   S.coins-=c;
@@ -2101,7 +2192,9 @@ function showInfoModal(title,text){
 var nextRivalAt=Date.now()+100000;
 function rivalRelease(force){
   S.rivals=normalizeRivals(S.rivals);
-  var r=S.rivals[Math.floor(Math.random()*S.rivals.length)];
+  var active=S.rivals.filter(function(x){return !(x.respawnAt>Date.now())});
+  if(!active.length)return "All rival slots are rebuilding after your buyouts.";
+  var r=active[Math.floor(Math.random()*active.length)];
   var g=GENRES[Math.floor(Math.random()*GENRES.length)];
   r.lastTitle=makeTitle(g);
   r.lastScore=Math.max(30,Math.min(98,Math.round(48+Math.random()*34+S.office*2)));
@@ -2208,7 +2301,7 @@ function renderGrow(){
 }
 var gotyRivalSig="";
 function renderGotyRivals(){
-  var sig=(S.gotyYear||1)+"|"+(S.gotyCount||0)+"|"+(S.gotyBest?S.gotyBest.title+S.gotyBest.score:"")+"|"+(S.gotyWins||0)+"|"+(S.rivalWins||0)+"|"+JSON.stringify(S.rivals||null);
+  var sig=Math.floor(Date.now()/5000)+"|"+(S.gotyYear||1)+"|"+(S.gotyCount||0)+"|"+(S.gotyBest?S.gotyBest.title+S.gotyBest.score:"")+"|"+(S.gotyWins||0)+"|"+(S.rivalWins||0)+"|"+JSON.stringify(S.rivals||null);
   if(sig===gotyRivalSig)return;
   gotyRivalSig=sig;
   var best=S.gotyBest;
@@ -2219,7 +2312,7 @@ function renderGotyRivals(){
   S.rivals=normalizeRivals(S.rivals);
   $("rivalsList").innerHTML=S.rivals.map(function(r){
     return '<div class="rival-row"><b>'+escapeHtml(r.name)+'</b><span>'
-      +(r.lastScore?"Latest: “"+escapeHtml(r.lastTitle)+"” · score "+r.lastScore:"No releases yet — they're watching you.")
+      +(r.respawnAt>Date.now()?"Rebuilding after your buyout — a new rival rises in "+Math.ceil((r.respawnAt-Date.now())/1000)+"s":r.lastScore?"Latest: “"+escapeHtml(r.lastTitle)+"” · score "+r.lastScore:"No releases yet — they're watching you.")
       +'</span></div>';
   }).join("")+((S.rivalWins||0)?'<p class="sub" style="margin:10px 0 0">You have outscored rival releases <b>'+S.rivalWins+'</b> time'+(S.rivalWins>1?"s":"")+'.</p>':"");
 }
@@ -2283,7 +2376,7 @@ function esportsFansRate(){
   S.catalog.forEach(function(g){if(esportsActive(g))sum+=2+(g.scope||0)*3});
   return sum*fansFactor();
 }
-function totalPassiveIncome(){return catalogIncome()+merchIncome()+esportsIncome()}
+function totalPassiveIncome(){return catalogIncome()+merchIncome()+esportsIncome()+multiplayerIncome()+liveServiceIncome()}
 var SEASON_MS=240000,seasonOffset=0;
 function seasonId(){
   var idx=(Math.floor(Date.now()/SEASON_MS)+seasonOffset)%3;
@@ -2626,6 +2719,7 @@ function physicalChance(g){
 }
 function toggleModding(g){
   if(!g)return;
+  if(g.openSource){toast("“"+g.title+"” is open source — modding is free and built in.");sfx("error");return}
   g.modding=!g.modding;
   if(g.modding)addLog("Modding support ON for “"+g.title+"”: pro — sales cool half as fast and modders bring fans. Con — upkeep "+fmtRate(moddingUpkeepFor(g))+"/sec and occasional mod drama can cost fans.");
   else addLog("Modding support OFF for “"+g.title+"”: upkeep stops, sales cool at the normal rate again.");
@@ -2965,6 +3059,327 @@ function renderPackB(){
   }
 }
 
+var CHARITY_MS=60000,CHARITY_COOLDOWN_MS=300000,IP_COOLDOWN_MS=180000,LIVE_SEASON_MS=90000,ACQ_FANS=5000;
+function charityActive(){return Date.now()<(S.charityUntil||0)}
+function mpSetupCost(g){return Math.ceil(1000*Math.pow(4,g.scope||0)*((g.score||75)/75))}
+function mpGross(g){
+  return (effectiveIncome(g)*0.35+Math.sqrt(Math.min(Math.max(0,S.fans),100000000))*0.03*((g.score||75)/75))
+    *(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+}
+function mpUpkeepFor(g){return mpGross(g)*0.25+2*Math.pow(2,g.scope||0)}
+function mpOutageActive(g){return Date.now()<(g.mpOutageUntil||0)}
+function mpFixCost(g){return Math.ceil(mpSetupCost(g)*0.15+mpGross(g)*30)}
+function multiplayerIncome(){
+  var sum=0;
+  S.catalog.forEach(function(g){if(g.multiplayer&&!mpOutageActive(g))sum+=mpGross(g)});
+  return sum;
+}
+function multiplayerUpkeep(){
+  var sum=0;
+  S.catalog.forEach(function(g){if(g.multiplayer)sum+=mpUpkeepFor(g)});
+  return sum;
+}
+function toggleMultiplayer(g){
+  if(!g||g.score<75||g.earlyAccess||g.openSource||g.acquired)return;
+  if(g.multiplayer){
+    g.multiplayer=false;g.mpOutageUntil=0;
+    var lost=Math.min(Math.floor(S.fans),Math.ceil(10+S.fans*0.005));
+    S.fans-=lost;addRep(-1);
+    addLog("Multiplayer servers shut down for “"+g.title+"”: upkeep and outage risk end. Con: −"+fmt(lost)+" fans, reputation −1 — players liked those servers.");
+    toast("Multiplayer off for "+g.title+" — fans grumble");
+    sfx("pop");renderCatalog();render();autosave(true);return;
+  }
+  var c=mpSetupCost(g);
+  if(S.coins<c){toast("Multiplayer servers for “"+g.title+"” cost "+fmt(c)+" coins to set up.");sfx("error");return}
+  S.coins-=c;g.multiplayer=true;g.mpOutageUntil=0;
+  packTotal("multiplayer");
+  addLog("Multiplayer servers live for “"+g.title+"” (−"+fmt(c)+" coins setup): pro — subscriptions +"+fmtRate(mpGross(g))+"/sec, scaling with its score and your fans. Con — server upkeep "+fmtRate(mpUpkeepFor(g))+"/sec and random outages stop the income (reputation −2 unless insured; emergency fixes cost coins).");
+  toast("Multiplayer live for "+g.title+": +"+fmtRate(mpGross(g))+"/sec subs");
+  sfx("launch");checkAwards({});renderCatalog();render();autosave(true);
+}
+function triggerOutage(g,force){
+  if(!g||!g.multiplayer||mpOutageActive(g))return;
+  if(S.insurance){
+    g.mpOutageUntil=Date.now()+20000;
+    addLog("🛡 Server outage on “"+g.title+"” — insurance covered the emergency crew, so no reputation hit and it's back in 20s. Con: subscription income still stops until then, and upkeep keeps billing.");
+    toast("Outage on "+g.title+" — insurance covered it, back in 20s");
+    sfx("error");
+  }else{
+    g.mpOutageUntil=Date.now()+45000;
+    addRep(-2);
+    addLog("⚠ Server outage on “"+g.title+"”: subscription income stopped for 45s, reputation −2, upkeep still billing. Pay the emergency fix on its Games-tab card to end it now, or get insurance (Studio life) so the next one is covered.");
+    toast("⚠ Outage on "+g.title+" — income stopped, reputation −2");
+    sfx("error");
+  }
+  renderCatalog();render();autosave(true);
+}
+function fixOutage(g){
+  if(!g||!mpOutageActive(g))return;
+  var c=mpFixCost(g);
+  if(S.coins<c){toast("Emergency server fix costs "+fmt(c)+" coins.");sfx("error");return}
+  S.coins-=c;g.mpOutageUntil=0;
+  addLog("Emergency fix paid for “"+g.title+"” (−"+fmt(c)+" coins): servers back up, subscriptions flowing again.");
+  toast("Servers fixed for "+g.title);
+  sfx("buy");renderCatalog();render();autosave(true);
+}
+function liveSetupCost(g){return Math.ceil(2500*Math.pow(4.5,g.scope||0)*((g.score||80)/80))}
+function liveGross(g){
+  return effectiveIncome(g)*0.55*(Math.max(0,Math.min(100,g.liveHealth==null?100:g.liveHealth))/100)
+    *(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+}
+function liveServiceIncome(){
+  var sum=0;
+  S.catalog.forEach(function(g){if(g.liveService)sum+=liveGross(g)});
+  return sum;
+}
+function liveSeasonCost(g){return Math.ceil(liveSetupCost(g)*0.22*(1+Math.min(10,g.liveSeasons||0)*0.15))}
+function toggleLiveService(g){
+  if(!g||g.score<80||g.earlyAccess||g.openSource||g.acquired)return;
+  if(g.liveService){
+    g.liveService=false;g.liveSeasonAt=0;
+    var lost=Math.min(Math.floor(S.fans),Math.ceil(30+S.fans*0.01));
+    S.fans-=lost;addRep(-4);
+    addLog("Live-service shut down for “"+g.title+"”: season costs end. Con: −"+fmt(lost)+" fans and reputation −4 — players hate sunset announcements.");
+    toast("Live-service ended for "+g.title+" — reputation −4");
+    sfx("error");renderCatalog();render();autosave(true);return;
+  }
+  var c=liveSetupCost(g);
+  if(S.coins<c){toast("Converting “"+g.title+"” to live-service costs "+fmt(c)+" coins.");sfx("error");return}
+  S.coins-=c;g.liveService=true;g.liveHealth=100;g.liveSeasons=0;g.liveSeasonAt=Date.now()+LIVE_SEASON_MS;
+  packTotal("liveService");
+  addLog("“"+g.title+"” is now live-service (−"+fmt(c)+" coins setup): pro — season income +"+fmtRate(liveGross(g))+"/sec. Con — every 90s a new season auto-charges "+fmt(liveSeasonCost(g))+" coins for content; if you can't pay, the season is skipped, health crashes and reputation drops. Health also fades between seasons.");
+  toast(g.title+" is live-service: +"+fmtRate(liveGross(g))+"/sec, seasons bill every 90s");
+  sfx("launch");checkAwards({});renderCatalog();render();autosave(true);
+}
+function ipPayout(g){
+  return Math.ceil(20000*Math.pow(3,g.scope||0)
+    +effectiveIncome(g)*500*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()
+    +S.fans*1.5);
+}
+function licenseIp(g){
+  if(!g||g.score<80||g.earlyAccess||g.openSource||g.acquired||g.ipLicensed)return;
+  var wait=Math.ceil(((S.ipCooldownUntil||0)-Date.now())/1000);
+  if(wait>0){toast("Studios are still negotiating — next movie deal in "+wait+"s.");sfx("error");return}
+  var pay=ipPayout(g);
+  S.coins+=pay; /* wallet-only, like publisher/investor money: no Shard farming */
+  g.ipLicensed=true;
+  S.ipCooldownUntil=Date.now()+IP_COOLDOWN_MS;
+  packTotal("ipDeal");
+  addLog("🎬 Movie deal signed for “"+g.title+"”: +"+fmt(pay)+" coins (wallet coins — they don't earn Shards). Con: rights locked until prestige — no sequels, remasters or DLC for this title. The popcorn is on them.");
+  toast("🎬 Movie deal: +"+fmt(pay)+" coins — rights locked until prestige");
+  sfx("launch");checkAwards({});renderCatalog();render();autosave(true);
+}
+function openSourceEligible(g){
+  return !!g&&!g.openSource&&!g.acquired&&!g.earlyAccess&&((g.age||0)>=240||salesDecay(g)<=0.6);
+}
+function openSourceGame(g){
+  if(!openSourceEligible(g))return;
+  var wasEarning=effectiveIncome(g)*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor();
+  g.openSource=true;
+  var ended=[];
+  if(g.multiplayer){g.multiplayer=false;g.mpOutageUntil=0;ended.push("multiplayer servers")}
+  if(g.liveService){g.liveService=false;g.liveSeasonAt=0;ended.push("live-service")}
+  if(g.modding){g.modding=false;ended.push("modding upkeep")}
+  var repGain=(g.score>=80?5:3);
+  var fansGain=Math.ceil(50+(g.fans||0)*0.10+(g.score||0)*2);
+  addRep(repGain);S.fans+=fansGain;
+  packTotal("openSource");
+  addLog("“"+g.title+"” is now open source: pro — reputation +"+repGain+", +"+fmt(fansGain)+" fans, and the community keeps it alive forever. Con — its income (was +"+fmtRate(wasEarning)+"/sec) ends permanently"+(ended.length?", and its "+ended.join(", ")+" ended with it":"")+".");
+  toast("Open source hero: +"+fmt(fansGain)+" fans, reputation +"+repGain);
+  sfx("launch");checkFanTier();checkAwards({});renderCatalog();render();autosave(true);
+}
+function acqPrice(i){
+  var r=normalizeRivals(S.rivals)[i];
+  return Math.ceil((40000*(S.office+1)+S.fans*6+catalogIncomeRaw()*240)
+    *(1+(S.acquisitions||0)*1.25)*(0.8+((r&&r.lastScore)||70)/100));
+}
+function acquireRival(i){
+  S.rivals=normalizeRivals(S.rivals);
+  var r=S.rivals[i];if(!r)return;
+  if(r.respawnAt>Date.now()){toast(r.name+" is still rebuilding after your last buyout.");sfx("error");return}
+  if(S.fans<ACQ_FANS){toast("Buyouts unlock at "+fmt(ACQ_FANS)+" fans — banks want proof you're real.");sfx("error");return}
+  var price=acqPrice(i);
+  if(S.coins<price){toast("Buying "+r.name+" costs "+fmt(price)+" coins — you have "+fmt(Math.floor(S.coins))+".");sfx("error");return}
+  S.coins-=price;
+  var rivalFans=Math.ceil(5000*(S.office+1)+S.fans*0.15);
+  var fansFollow=Math.ceil(rivalFans*0.4);
+  S.fans+=fansFollow;
+  var juniors=Math.min(TEAM[0].cap-S.team.junior,3+S.office);
+  if(juniors>0)S.team.junior+=juniors;
+  var seniors=S.office>=2?Math.min(TEAM[2].cap-S.team.senior,1):0;
+  if(seniors>0)S.team.senior+=seniors;
+  var entry={title:r.name+" back catalog",genre:"Acquired catalog",genreId:"",scope:Math.min(3,S.office),
+    score:r.lastScore||72,income:Math.max(5,+(price*0.00012).toFixed(2)),fans:fansFollow,reviews:[],
+    sequelOf:"",franchiseRoot:"",age:0,updates:0,acquired:true};
+  S.catalog.unshift(entry);
+  S.acquisitions=(S.acquisitions||0)+1;
+  packTotal("acquisition");
+  var oldName=r.name;
+  var used=S.rivals.map(function(x){return x.name});
+  var replacement=RIVAL_POOL.filter(function(n){return used.indexOf(n)<0})[0]||oldName;
+  S.rivals[i]={name:replacement,lastScore:0,lastTitle:"",respawnAt:Date.now()+120000};
+  addLog("🤝 Bought "+oldName+" for "+fmt(price)+" coins: pro — their back catalog now earns for you, +"+fmt(fansFollow)+" of their fans followed"+(juniors>0?", and "+juniors+" Junior Dev"+(juniors>1?"s":"")+(seniors>0?" + a Senior Dev":"")+" joined your team":"")+". Con — huge price, only 40% of their fans followed ("+fmt(rivalFans-fansFollow)+" walked), and a new rival ("+replacement+") rises in that slot in about 2 minutes.");
+  toast("Bought "+oldName+"! +"+fmt(fansFollow)+" fans, catalog acquired");
+  sfx("launch");checkFanTier();checkAwards({});renderCatalog();render();autosave(true);
+}
+function toggleDrm(){
+  S.drmOn=!S.drmOn;
+  if(S.drmOn)addLog("Anti-piracy DRM ON: pro — catalog sales +15% (fewer lost sales). Con — reputation drains slowly and fans trickle away the whole time it's on. Turning it off stops the drain.");
+  else addLog("Anti-piracy DRM OFF: reputation drain and fan trickle-loss stop. Con: the +15% sales protection is gone.");
+  toast(S.drmOn?"DRM on — +15% sales, reputation draining":"DRM off — fans breathe again");
+  sfx("pop");render();autosave(true);
+}
+function charityQuality(){
+  if(!S.catalog.length)return 0;
+  var top=S.catalog.slice(0,5);
+  return top.reduce(function(a,g){return a+Math.min(100,g.score||0)},0)/top.length;
+}
+function runCharity(){
+  if(charityActive()){toast("The charity bundle is already live.");sfx("error");return}
+  if(!S.catalog.length){toast("Ship a game first — a charity bundle needs games in it.");sfx("error");return}
+  var wait=Math.ceil(((S.charityCooldownUntil||0)-Date.now())/1000);
+  if(wait>0){toast("Next charity bundle in "+wait+"s — don't wear out the goodwill.");sfx("error");return}
+  var q=charityQuality();
+  var repGain=Math.min(8,4+Math.round(q/25));
+  var fansGain=Math.ceil(100+S.fans*0.05+q*8);
+  addRep(repGain);S.fans+=fansGain;
+  S.charityUntil=Date.now()+CHARITY_MS;
+  S.charityCooldownUntil=Date.now()+CHARITY_COOLDOWN_MS;
+  packTotal("charity");
+  addLog("💛 Charity bundle live for 60s: pro — reputation +"+repGain+", +"+fmt(fansGain)+" fans, and fans keep trickling in while it runs. Con — your catalog earns NOTHING during the bundle window. Merch, esports, multiplayer subs and live-service still pay.");
+  toast("💛 Charity bundle: +"+fmt(fansGain)+" fans, reputation +"+repGain+" — catalog earns 0 for 60s");
+  sfx("launch");checkFanTier();checkAwards({});render();autosave(true);
+}
+function aiNpcsProjectUpkeep(){
+  var p=S.project;
+  if(!p||!p.aiNpcs||!p.started)return 0;
+  return (2+10*Math.pow(p.scope||0,2))*(1+S.games*0.1);
+}
+function aiNpcsGameUpkeep(g){
+  if(!g.aiNpcs||g.openSource)return 0;
+  return effectiveIncome(g)*0.08*(1+S.upgrades.monetize*0.20)*mult()*incomeFactor()+(1+Math.pow(g.scope||0,2));
+}
+function aiNpcsUpkeep(){
+  var sum=aiNpcsProjectUpkeep();
+  S.catalog.forEach(function(g){sum+=aiNpcsGameUpkeep(g)});
+  return sum;
+}
+function toggleAiNpcs(){
+  S.project.aiNpcs=!S.project.aiNpcs;
+  if(S.project.aiNpcs)addLog("AI NPCs feature ON for “"+S.project.title+"” (a feature in your game — NPCs that improvise dialogue): pro — +5 launch score and +15% launch fans. Con — server upkeep while building and after launch, plus a 25% backlash chance on launch day (fan + reputation hit).");
+  else addLog("AI NPCs feature OFF for “"+S.project.title+"”: server upkeep and backlash risk end. Con: no +5 score / +15% launch fans.");
+  toast(S.project.aiNpcs?"AI NPCs on — +5 score, servers billing":"AI NPCs off");
+  sfx("pop");render();autosave(true);
+}
+var nextOutageCheckAt=Date.now()+45000;
+function maybePackC(dt){
+  var now=Date.now();
+  if(S.drmOn){
+    addRep(-0.01*dt);
+    S.fans=Math.max(0,S.fans-(0.3+S.fans*0.0004)*dt);
+  }
+  if(S.charityUntil&&now>=S.charityUntil){
+    S.charityUntil=0;
+    addLog("💛 Charity bundle ended — catalog sales are earning again. The goodwill (reputation and fans) stays.");
+    toast("Charity bundle ended — catalog earning again");
+    render();autosave(true);
+  }
+  if(now>=nextOutageCheckAt){
+    nextOutageCheckAt=now+45000;
+    S.catalog.forEach(function(g){
+      if(g.multiplayer&&!mpOutageActive(g)&&Math.random()<0.18)triggerOutage(g,false);
+    });
+  }
+  var seasonChanged=false;
+  S.catalog.forEach(function(g){
+    if(!g.liveService)return;
+    g.liveHealth=Math.max(40,(g.liveHealth==null?100:g.liveHealth)-dt*(40/90));
+    if(g.liveSeasonAt&&now>=g.liveSeasonAt){
+      if(now-g.liveSeasonAt>LIVE_SEASON_MS){g.liveSeasonAt=now+LIVE_SEASON_MS;return}
+      var cost=liveSeasonCost(g);
+      g.liveSeasons=(g.liveSeasons||0)+1;
+      g.liveSeasonAt=now+LIVE_SEASON_MS;
+      seasonChanged=true;
+      if(S.coins>=cost){
+        S.coins-=cost;g.liveHealth=100;
+        var fansGain=Math.ceil(20+(g.fans||0)*0.02);S.fans+=fansGain;
+        addLog("Live-service season "+g.liveSeasons+" shipped for “"+g.title+"” (−"+fmt(cost)+" coins content cost): health back to 100%, +"+fmt(fansGain)+" fans. Income holds at +"+fmtRate(liveGross(g))+"/sec.");
+        toast(g.title+" season "+g.liveSeasons+" shipped — health 100%");
+        sfx("coin");
+      }else{
+        g.liveHealth=Math.max(10,(g.liveHealth||40)-45);
+        addRep(-2);
+        addLog("⚠ Live-service season "+g.liveSeasons+" for “"+g.title+"” was SKIPPED — content cost "+fmt(cost)+" coins wasn't covered. Health crashed to "+Math.round(g.liveHealth)+"%, income decaying fast, reputation −2. Keep a coin buffer or shut it down.");
+        toast("⚠ "+g.title+" season skipped — health "+Math.round(g.liveHealth)+"%, reputation −2");
+        sfx("error");
+      }
+    }
+  });
+  if(seasonChanged){checkFanTier();renderCatalog();render();autosave(true)}
+  S.rivals=normalizeRivals(S.rivals);
+  var respawned=false;
+  S.rivals.forEach(function(r){
+    if(r.respawnAt&&now>=r.respawnAt){
+      r.respawnAt=0;respawned=true;
+      addLog("A new rival has risen: "+r.name+" took over the empty slot and is watching your launches.");
+      toast("New rival: "+r.name);
+    }
+  });
+  if(respawned){render();autosave(true)}
+}
+function buildPackC(){
+  $("acqShop").innerHTML=[0,1,2].map(function(i){
+    return '<div class="item"><div><b id="acqname-'+i+'">Rival studio</b><span class="owned" id="acqown-'+i+'"></span><p id="acqdesc-'+i+'"></p></div><button type="button" class="btn buy" id="acq-'+i+'">Buy out</button></div>';
+  }).join("");
+  [0,1,2].forEach(function(i){$("acq-"+i).onclick=function(){acquireRival(i)}});
+  $("btnDrm").onclick=toggleDrm;
+  $("btnCharity").onclick=runCharity;
+  $("btnAiNpcs").onclick=toggleAiNpcs;
+}
+function renderPackC(){
+  var now=Date.now();
+  var mpGames=S.catalog.filter(function(g){return g.multiplayer});
+  var liveGames=S.catalog.filter(function(g){return g.liveService});
+  var bits=[];
+  if(mpGames.length)bits.push("Multiplayer: <b>"+mpGames.length+" game"+(mpGames.length>1?"s":"")+"</b> · +"+fmtRate(multiplayerIncome())+"/sec subs · −"+fmtRate(multiplayerUpkeep())+"/sec servers"+(mpGames.some(mpOutageActive)?" · <b>⚠ outage live</b>":""));
+  if(liveGames.length)bits.push("Live-service: <b>"+liveGames.length+" game"+(liveGames.length>1?"s":"")+"</b> · +"+fmtRate(liveServiceIncome())+"/sec · seasons auto-charge every 90s");
+  if(S.drmOn)bits.push("<b>DRM on</b>: +15% catalog sales, reputation draining");
+  if(charityActive())bits.push("<b>💛 Charity bundle live</b>: catalog earns 0 for "+Math.ceil((S.charityUntil-now)/1000)+"s more, fans trickling in");
+  if(S.acquisitions)bits.push("Rival buyouts this run: <b>"+S.acquisitions+"</b>");
+  $("onlineStatus").innerHTML=bits.length?bits.join("<br>")
+    :"Nothing online yet. Ship a hit (75+), then turn on multiplayer or live-service from the Games tab. Pro: new income streams. Con: upkeep, outages and season bills.";
+  S.rivals=normalizeRivals(S.rivals);
+  S.rivals.forEach(function(r,i){
+    var price=acqPrice(i),respawning=r.respawnAt>now;
+    $("acqname-"+i).textContent=r.name;
+    $("acqown-"+i).textContent=respawning?"Rebuilding · "+Math.ceil((r.respawnAt-now)/1000)+"s":r.lastScore?"Latest score "+r.lastScore:"No releases yet";
+    $("acqdesc-"+i).textContent=respawning
+      ?"Pro: a fresh rival rises here soon, ready to be bought later. Con: this slot can't be bought or beaten until then."
+      :"Pro: gain their back-catalog income, part of their team, and 40% of their fans. Con: "+fmt(price)+" coins, 60% of their fans walk, and a new rival replaces them in ~2 minutes. Each slot once per run; price climbs with your fans, catalog and past buyouts. Needs "+fmt(ACQ_FANS)+" fans.";
+    var b=$("acq-"+i);
+    b.textContent=respawning?"Rebuilding…":S.fans<ACQ_FANS?"Locked · "+fmt(ACQ_FANS)+" fans":"Buy out · "+fmt(price);
+    b.disabled=respawning||S.fans<ACQ_FANS||S.coins<price;
+  });
+  $("drmOwned").textContent=S.drmOn?"On · +15% sales":"Off";
+  $("drmDesc").textContent=S.drmOn
+    ?"Pro: catalog sales +15% right now (fewer lost sales). Con: reputation draining ~0.6/min and fans trickling away while it stays on. Turn it off to stop both."
+    :"Pro: catalog sales +15% (fewer lost sales). Con: reputation drains slowly and fans trickle away the whole time it's on. Turning it off stops the drain.";
+  $("btnDrm").textContent=S.drmOn?"Turn DRM off":"Turn DRM on";
+  var charityWait=Math.max(0,Math.ceil(((S.charityCooldownUntil||0)-now)/1000));
+  $("charityOwned").textContent=charityActive()?"Live · "+Math.ceil((S.charityUntil-now)/1000)+"s left":charityWait?"Cooldown · "+charityWait+"s":"Ready";
+  $("charityDesc").textContent=charityActive()
+    ?"Pro: reputation and fans already spiked, fans still trickling in. Con in effect: catalog earns NOTHING for "+Math.ceil((S.charityUntil-now)/1000)+"s more."
+    :"Pro: reputation + fans spike scaling with your catalog quality, fans trickle in during the bundle. Con: catalog earns NOTHING for the 60s bundle window, then a cooldown. Needs at least 1 shipped game.";
+  var cb=$("btnCharity");
+  cb.textContent=charityActive()?"Bundle live…":!S.catalog.length?"Ship a game first":charityWait?"Cooldown · "+charityWait+"s":"Run charity bundle";
+  cb.disabled=charityActive()||!S.catalog.length||charityWait>0;
+  var p=S.project,ab=$("btnAiNpcs");
+  ab.textContent="AI NPCs feature: "+(p.aiNpcs?"ON ✓ (tap to turn off)":"off (tap to turn on)");
+  $("aiNpcsNote").textContent=p.aiNpcs
+    ?"Pro: +5 launch score and +15% launch fans for “"+p.title+"”. Con: server upkeep "+(p.started?fmtRate(aiNpcsProjectUpkeep())+"/sec while building, then a cut of its sales after launch":"once development starts, then a cut of its sales after launch")+", plus a 25% backlash chance on launch day."
+    :"AI NPCs (a feature in your game — NPCs that improvise dialogue): pro — +5 launch score and +15% launch fans. Con — server upkeep while building and after launch, plus a 25% backlash chance on launch day.";
+}
+
 var lastGateSig="";
 function render(){
   ensureState();
@@ -2978,7 +3393,7 @@ function render(){
   var gross=totalPassiveIncome(),up=upkeep(),net=gross-up;
   $("stIncome").textContent=(net>=0?"+":"−")+fmtRate(net)+" / sec net"+(up>0?" · −"+fmtRate(up)+" upkeep":"");
   $("upkeepInfo").hidden=up<=0;
-  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b>"+(decorUpkeep()>0?" · Decor upkeep <b>"+fmtRate(decorUpkeep())+"/sec</b>":"")+(engineUpkeep()>0?" · Engine upkeep <b>"+fmtRate(engineUpkeep())+"/sec</b>":"") +(roomsUpkeep()>0?" · HQ rooms <b>"+fmtRate(roomsUpkeep())+"/sec</b>":"")+(starPayroll()>0?" · Star salaries <b>"+fmtRate(starPayroll())+"/sec</b>":"")+(S.crunchOn?" · Crunch overtime <b>+"+fmtRate(payroll()*0.5)+"/sec</b>":"")+(S.insurance?" · Insurance <b>"+fmtRate(insurancePremium())+"/sec</b>":"")+(moddingUpkeep()>0?" · Modding upkeep <b>"+fmtRate(moddingUpkeep())+"/sec</b>":"")+(cloudUpkeep()>0?" · Server upkeep <b>"+fmtRate(cloudUpkeep())+"/sec</b>":"")+" · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
+  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b>"+(decorUpkeep()>0?" · Decor upkeep <b>"+fmtRate(decorUpkeep())+"/sec</b>":"")+(engineUpkeep()>0?" · Engine upkeep <b>"+fmtRate(engineUpkeep())+"/sec</b>":"") +(roomsUpkeep()>0?" · HQ rooms <b>"+fmtRate(roomsUpkeep())+"/sec</b>":"")+(starPayroll()>0?" · Star salaries <b>"+fmtRate(starPayroll())+"/sec</b>":"")+(S.crunchOn?" · Crunch overtime <b>+"+fmtRate(payroll()*0.5)+"/sec</b>":"")+(S.insurance?" · Insurance <b>"+fmtRate(insurancePremium())+"/sec</b>":"")+(moddingUpkeep()>0?" · Modding upkeep <b>"+fmtRate(moddingUpkeep())+"/sec</b>":"")+(cloudUpkeep()>0?" · Server upkeep <b>"+fmtRate(cloudUpkeep())+"/sec</b>":"")+(multiplayerUpkeep()>0?" · Multiplayer servers <b>"+fmtRate(multiplayerUpkeep())+"/sec</b>":"")+(aiNpcsUpkeep()>0?" · AI NPCs servers <b>"+fmtRate(aiNpcsUpkeep())+"/sec</b>":"")+(S.drmOn?" · <b>DRM on</b> (+15% sales, reputation draining)":"")+(charityActive()?" · <b>Charity bundle live</b> (catalog earns 0)":"")+" · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
   $("stFans").textContent=fmt(S.fans);
   $("stFansRate").textContent="+"+fmt(fansRate())+" / sec";
   $("fanTierText").textContent="Fan tier: "+FAN_TIERS[fanTierIndex()].name;
@@ -3043,7 +3458,7 @@ function render(){
   }
   $("btnCode").disabled=false;$("btnCode").classList.toggle("ready",p.started&&!done);
   refreshEventChoices();
-  renderGrow();renderGotyRivals();renderPackA();renderPackB();
+  renderGrow();renderGotyRivals();renderPackA();renderPackB();renderPackC();
   TEAM.forEach(function(t){
     $("own-"+t.id).textContent="× "+S.team[t.id]+"/"+t.cap+(S.team[t.id]>=t.cap?" MAX":"");
     var b=$("buy-"+t.id),plan=buyPlan(t.base,t.growth,S.team[t.id],t.cap);
@@ -3211,7 +3626,7 @@ $("btnLaunch").onclick=function(){
   var scale=Math.pow(1.12,S.games);
   var platF=platformFactor(),portCost=platformPortCost();
   var income=+(1.0*sc2.reward*salesMult()*(sc/55)*scale*platF).toFixed(2);
-  var fansWon=Math.ceil((18*sc2.reward*salesMult()*(sc/50)*scale*platF)*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor());
+  var fansWon=Math.ceil((18*sc2.reward*salesMult()*(sc/50)*scale*platF)*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor()*(p.aiNpcs?1.15:1));
   var advanceGross=Math.ceil(income*30*mult()*incomeFactor());
   var advance=Math.max(0,advanceGross-portCost);
   if(portCost>advanceGross)S.coins=Math.max(0,S.coins-(portCost-advanceGross));
@@ -3223,10 +3638,10 @@ $("btnLaunch").onclick=function(){
   if(eaEntry){
     eaEntry.title=p.title;eaEntry.genre=g.name;eaEntry.genreId=g.id;eaEntry.scope=p.scope;
     eaEntry.score=sc;eaEntry.income=income;eaEntry.fans=fansWon;eaEntry.reviews=reviews;
-    eaEntry.sequelOf=p.sequelOf||"";eaEntry.franchiseRoot=root;eaEntry.age=0;eaEntry.earlyAccess=false;eaEntry.golden=isGolden;
+    eaEntry.sequelOf=p.sequelOf||"";eaEntry.franchiseRoot=root;eaEntry.age=0;eaEntry.earlyAccess=false;eaEntry.golden=isGolden;eaEntry.aiNpcs=!!p.aiNpcs;
     S.catalog=S.catalog.filter(function(x){return x!==eaEntry});S.catalog.unshift(eaEntry);
   }else{
-    S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",franchiseRoot:root,age:0,updates:0,golden:isGolden,modding:false,physical:false});
+    S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",franchiseRoot:root,age:0,updates:0,golden:isGolden,modding:false,physical:false,aiNpcs:!!p.aiNpcs});
   }
   if(!Array.isArray(S.recentFranchises))S.recentFranchises=[];
   S.recentFranchises.unshift(root);S.recentFranchises=S.recentFranchises.slice(0,8);
@@ -3238,6 +3653,15 @@ $("btnLaunch").onclick=function(){
     diaryNote=" Dev-diary hype backfired: −"+fmt(diaryLost)+" fans, reputation −3 extra.";
   }else if((p.diaries||0)>0&&sc>=75){
     repDelta+=1;diaryNote=" Dev diaries paid off — fans felt part of it. Reputation +1 extra.";
+  }
+  var aiNote="";
+  if(p.aiNpcs){
+    packTotal("aiNpcs");
+    if(Math.random()<0.25){
+      var aiLost=Math.min(Math.floor(S.fans),Math.ceil(20+S.fans*0.02));
+      S.fans-=aiLost;repDelta-=4;
+      aiNote=" AI NPCs backlash: players posted clips of the NPCs saying weird things — −"+fmt(aiLost)+" fans, reputation −4 extra. Server upkeep for the feature continues.";
+    }else aiNote=" AI NPCs feature landed well (+5 score, +15% launch fans) — server upkeep continues while the game sells.";
   }
   addRep(repDelta);
   var hallNote=hallOfFameTrack(S.catalog[0])?" 🏛 Pinned in the Hall of Fame (+2% sales/fans, −1 score judging on future launches).":"";
@@ -3263,7 +3687,7 @@ $("btnLaunch").onclick=function(){
   S.scopeCounts[p.scope]=(S.scopeCounts[p.scope]||0)+1;
   var unlockedNext=(p.scope+1<SCOPES.length&&scopeUnlocked(p.scope+1)&&scopeCount(p.scope)===SCOPES[p.scope+1].need&&teamHeadcount()>=SCOPES[p.scope+1].emp)?SCOPES[p.scope+1].name:"";
   var verdict=sc>=90?"a smash hit":sc>=75?"a hit":sc>=55?"a solid seller":"a cult favorite";
-  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance"+(portCost?" (after "+fmt(portCost)+" porting)":"")+", +"+fmt(fansWon)+" fans."+(eaEntry?" Early Access finished — full release!":"")+(isGolden?" ♛ GOLDEN GAME! Catalog sales +5% this run — con: fans now expect more, so future launches are judged harder (−"+Math.min(9,(goldenCount())*3)+" score).":"")+" Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet +(unlockedNext?" New game size unlocked: "+unlockedNext+"!":"")+pubNote+" Reputation "+(repDelta>=0?"+":"")+repDelta+" (now "+Math.round(S.reputation)+"/100)."+diaryNote+hallNote+jamNote);
+  addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance"+(portCost?" (after "+fmt(portCost)+" porting)":"")+", +"+fmt(fansWon)+" fans."+(eaEntry?" Early Access finished — full release!":"")+(isGolden?" ♛ GOLDEN GAME! Catalog sales +5% this run — con: fans now expect more, so future launches are judged harder (−"+Math.min(9,(goldenCount())*3)+" score).":"")+" Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet +(unlockedNext?" New game size unlocked: "+unlockedNext+"!":"")+pubNote+" Reputation "+(repDelta>=0?"+":"")+repDelta+" (now "+Math.round(S.reputation)+"/100)."+diaryNote+aiNote+hallNote+jamNote);
   gotyTrack(S.catalog[0]);
   showLaunch(p.title,sc,advance,fansWon,verdict);
   if(currentTab!=="games")$("tabGames").classList.add("alert");
@@ -3603,6 +4027,9 @@ function decodeSave(text){
   if(Array.isArray(obj.hallOfFame))base.hallOfFame=obj.hallOfFame;
   if(Array.isArray(obj.recentFranchises))base.recentFranchises=obj.recentFranchises;
   base.jamOfferUntil=num(obj.jamOfferUntil);base.jamChallengeUntil=num(obj.jamChallengeUntil);
+  base.drmOn=obj.drmOn===true;
+  base.charityUntil=num(obj.charityUntil);base.charityCooldownUntil=num(obj.charityCooldownUntil);
+  base.ipCooldownUntil=num(obj.ipCooldownUntil);base.acquisitions=Math.floor(num(obj.acquisitions));
   base.endowmentLevel=Math.floor(base.endowmentLevel||0);
   base.cosmicLifetimeFix=obj.cosmicLifetimeFix===true;
   base.resetEpoch=Math.max(0,Math.floor(+obj.resetEpoch)||0);
@@ -3668,7 +4095,11 @@ function decodeSave(text){
       remasters:Math.min(1,Math.floor(num(g.remasters))),dlc:Math.floor(num(g.dlc)),
       golden:g.golden===true,earlyAccess:g.earlyAccess===true,eaId:String(g.eaId||"").slice(0,60),
       esportsUntil:num(g.esportsUntil),esportsRuns:Math.floor(num(g.esportsRuns)),
-      modding:g.modding===true,physical:g.physical===true,franchiseRoot:String(g.franchiseRoot||"").slice(0,60)};
+      modding:g.modding===true,physical:g.physical===true,franchiseRoot:String(g.franchiseRoot||"").slice(0,60),
+      multiplayer:g.multiplayer===true,liveService:g.liveService===true,openSource:g.openSource===true,
+      ipLicensed:g.ipLicensed===true,aiNpcs:g.aiNpcs===true,acquired:g.acquired===true,
+      mpOutageUntil:num(g.mpOutageUntil),liveHealth:Math.min(100,num(g.liveHealth,100)),
+      liveSeasons:Math.floor(num(g.liveSeasons)),liveSeasonAt:num(g.liveSeasonAt)};
   });
   if(Array.isArray(obj.log))base.log=obj.log.slice(0,30).map(function(l){
     l=l||{};return {t:String(l.t||"").slice(0,20),msg:String(l.msg||"").slice(0,300)};
@@ -3683,7 +4114,8 @@ function decodeSave(text){
     sequelBonus:Math.min(1.5,Math.max(1,num(p.sequelBonus,1))),
     earlyAccess:p.earlyAccess===true,earlyAccessAt:num(p.earlyAccessAt),eaId:String(p.eaId||"").slice(0,60),
     diaries:Math.min(3,Math.floor(num(p.diaries))),diaryCooldownUntil:num(p.diaryCooldownUntil),
-    fatigue:Math.min(4,Math.floor(num(p.fatigue))),franchiseRoot:String(p.franchiseRoot||"").slice(0,60)};
+    fatigue:Math.min(4,Math.floor(num(p.fatigue))),franchiseRoot:String(p.franchiseRoot||"").slice(0,60),
+    aiNpcs:p.aiNpcs===true};
   if(!base.project.trendLocked)base.project.trend=base.trends[base.project.genre];
   return base;
 }
@@ -3795,7 +4227,22 @@ var DEV_ACTIONS={
   jamChallenge:function(){S.jamOfferUntil=Date.now()+120000;return "Jam Challenge offer created (testing) — see Studio life"},
   repUp:function(){addRep(10);return "Reputation now "+Math.round(S.reputation)+"/100 (testing)"},
   repDown:function(){addRep(-10);return "Reputation now "+Math.round(S.reputation)+"/100 (testing)"},
-  moodLow:function(){S.mood=15;return "Team mood set to exhausted (testing)"}
+  moodLow:function(){S.mood=15;return "Team mood set to exhausted (testing)"},
+  packC:function(){
+    S.coins+=5000000;S.fans+=50000;
+    if(!S.catalog.some(function(g){return g.score>=80&&!g.earlyAccess&&!g.openSource&&!g.acquired})){
+      S.catalog.unshift({title:"Test Hit Deluxe",genre:"RPG",genreId:"rpg",scope:2,score:88,income:40,fans:5000,reviews:[],sequelOf:"",franchiseRoot:"Test Hit Deluxe",age:600,updates:0});
+    }
+    checkFanTier();renderCatalog();
+    return "+5M coins, +50K fans, hit game in catalog for Pack C testing";
+  },
+  outage:function(){
+    var g=S.catalog.filter(function(x){return x.multiplayer})[0];
+    if(!g)return null;
+    triggerOutage(g,true);renderCatalog();
+    return "Server outage triggered on "+g.title+" (testing)";
+  },
+  packCReady:function(){S.charityCooldownUntil=0;S.ipCooldownUntil=0;return "Charity + movie-deal cooldowns reset (testing)"}
 };
 Array.prototype.forEach.call(document.querySelectorAll("[data-dev]"),function(b){
   b.onclick=function(){
@@ -3968,7 +4415,7 @@ window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
-var BUILD_STAMP="1798850350";
+var BUILD_STAMP="1798851079";
 (function autoUpdate(){
   if(BUILD_STAMP==="dev"||!window.fetch)return;
   var pendingStamp=null,checking=false;
@@ -4046,6 +4493,7 @@ setInterval(function(){
   }
   checkJamPrize();
   maybePackB(dt);
+  maybePackC(dt);
   maybeMarket();
   maybeEvent();
   maybeRival();
