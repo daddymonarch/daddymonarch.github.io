@@ -12,9 +12,9 @@ Cloudflare Worker + D1. Passwords are stored only as salted PBKDF2-SHA256 hashes
 
 Deploy: committing to main triggers the Cloudflare Workers Build for employees-portal (root directory employees-portal).
 
-## Stripe admin invoicing (40/60)
+## Stripe admin invoicing (40/60 or no split)
 
-Admin -> Invoices -> "Stripe invoicing (40/60 template)" creates a Stripe **draft** for the upfront (default 40%) or balance (60%) phase using the standard 40/60 template terms, then sends it only after a separate confirmation. Amounts are computed server-side from the portal invoice total and upfront %; duplicates per invoice/phase/mode are blocked and Stripe idempotency keys are used.
+Admin -> Invoices -> "Stripe invoicing (40/60 or no split)" creates a Stripe **draft** for the upfront (default 40%), balance (60%), or no split (100%) option, then sends it only after a separate confirmation. Amounts are computed server-side from the portal invoice total and upfront %; duplicates per invoice/phase/mode are blocked, an invoice cannot use both the 40/60 split and no split in the same mode, and Stripe idempotency keys are used.
 
 **Secret handling — parked for James:** no key is in this repo. James enters it himself as a Cloudflare Worker secret (never in GitHub, D1, or the browser):
 
