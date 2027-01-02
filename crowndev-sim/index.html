@@ -415,7 +415,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </section>
     <section class="card">
         <h2>Prestige</h2>
-        <p class="sub">Restart for Shards, earned from <b>lifetime (all-time) coins</b> — repeating a run doesn't re-earn Shards you've already earned. Each <b>unspent</b> Shard gives <b>+8% code &amp; sales</b>. Awards, Shard Shop perks and Cosmic Shards stay. Office resets to the garage.</p>
+        <p class="sub">Restart for Shards, earned from <b>lifetime coins</b> (reset to 0 by Cosmic Rebirth) — repeating a run doesn't re-earn Shards you've already earned. Each <b>unspent</b> Shard gives <b>+8% code &amp; sales</b>. Awards, Shard Shop perks and Cosmic Shards stay. Office resets to the garage.</p>
         <div class="notice" id="prestigeInfo">Earn more to unlock prestige.</div>
         <button class="btn purpleb" id="btnPrestige" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Prestige</button>
       </section>
@@ -431,7 +431,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <div class="notice" id="cosmicInfo">Reach 10,000 Shards to unlock Cosmic Rebirth.</div>
         <button class="btn cosmicb" id="btnCosmic" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Cosmic Rebirth locked</button>
         <details class="fold"><summary>What resets / what stays</summary>
-          <p class="sub" style="margin:0"><b>Resets:</b> coins, fans, team, upgrades, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
+          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team, upgrades, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
         </details>
       </section>
     <section class="card">
@@ -654,7 +654,7 @@ var AWARDS=[
  {id:"aaa",glyph:"◆",name:"AAA Ambition",desc:"Launch a AAA or Mega game",bonus:3000,test:function(c){return c.scope>=4}},
  {id:"prestige",glyph:"✦",name:"Reborn Studio",desc:"Prestige for the first time",bonus:1000,test:function(c){return S.prestiges>=1}},
  {id:"office",glyph:"⌂",name:"Corner Office",desc:"Reach Crown HQ or higher",bonus:5000,test:function(c){return S.office>=3}},
- {id:"million",glyph:"$",name:"Million-Coin Studio",desc:"Earn 1M coins all-time",bonus:9000,test:function(c){return S.lifetimeCoins>=1000000}},
+ {id:"million",glyph:"$",name:"Million-Coin Studio",desc:"Earn 1M lifetime coins",bonus:9000,test:function(c){return S.lifetimeCoins>=1000000}},
  {id:"prestige3",glyph:"✦",name:"Third Time Reborn",desc:"Prestige 3 times all-time",bonus:5000,test:function(c){return Math.max(S.prestiges,S.prestigesTotal||0)>=3}},
  {id:"prestige10",glyph:"✦",name:"Eternal Return",desc:"Prestige 10 times all-time",bonus:50000,shardBonus:50,test:function(c){return Math.max(S.prestiges,S.prestigesTotal||0)>=10}},
  {id:"cosmic1",glyph:"☄",name:"Cosmic Rebirth",desc:"Do your first Cosmic Rebirth",bonus:25000,shardBonus:25,test:function(c){return (S.cosmicRebirths||0)>=1}},
@@ -720,7 +720,7 @@ function freshProject(num){
 function defaultState(){
   var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,cosmicShards:0,cosmicRebirths:0,cosmicPerks:{},prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
     team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0],savedAt:Date.now(),
-    prestigesTotal:0,cosmicEarnedTotal:0,awardShards:0,gotyYear:1,gotyCount:0,gotyBest:null,gotyWins:0,
+    prestigesTotal:0,cosmicEarnedTotal:0,awardShards:0,cosmicLifetimeFix:false,gotyYear:1,gotyCount:0,gotyBest:null,gotyWins:0,
     rivals:null,rivalWins:0,remasterTotal:0,dlcTotal:0,conventionTotal:0,conventionUntil:0,merchLevel:0,merchEver:false,
     sound:true,dayNight:"auto",decorPos:{},devUnlocked:false};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
@@ -1171,6 +1171,7 @@ function ensureState(){
   if(typeof S.studioName!=="string")S.studioName="";
   if(typeof S.sound!=="boolean")S.sound=true;
   S.devUnlocked=S.devUnlocked===true;
+  S.cosmicLifetimeFix=S.cosmicLifetimeFix===true;
   if(["auto","day","night"].indexOf(S.dayNight)<0)S.dayNight="auto";
   S.office=Math.max(0,Math.min(OFFICES.length-1,Math.floor(+S.office)||0));
   S.fanTier=Math.max(0,Math.min(FAN_TIERS.length-1,Math.floor(+S.fanTier)||0));
@@ -1685,7 +1686,7 @@ function renderAwards(){
     var prize="+"+fmt(a.bonus)+" coins"+(a.shardBonus?" + "+fmt(a.shardBonus)+" Shards":"");
     return '<div class="award'+(won?" won":"")+'"><div class="glyph">'+a.glyph+'</div><b>'+a.name+'</b><span>'+a.desc+(won?" · Won!":" · "+prize)+'</span></div>';
   }).join("");
-  $("awardsSub").textContent=S.awards.length+" of "+AWARDS.length+" won — each pays a coin prize.";
+  $("awardsSub").textContent=S.awards.length+" of "+AWARDS.length+" won — each pays a coin prize. Prize coins don't count toward lifetime coins or Shards.";
 }
 function checkAwards(ctx){
   ctx=ctx||{};
@@ -1694,7 +1695,7 @@ function checkAwards(ctx){
     if(S.awards.indexOf(a.id)>-1)return;
     var ok=false;
     try{ok=a.test(ctx)}catch(e){ok=false}
-    if(ok){S.awards.push(a.id);gainCoins(a.bonus);
+    if(ok){S.awards.push(a.id);S.coins+=a.bonus;/* Prize coins are wallet-only, like dev coins: counting them as lifetime coins made Cosmic Rebirth look like it never reset lifetime (cosmic awards alone paid 175K straight back in). */
       if(a.shardBonus){S.shards+=a.shardBonus;S.awardShards=(S.awardShards||0)+a.shardBonus}
       fresh.push(a)}
   });
@@ -2012,10 +2013,10 @@ function render(){
   var pg=prestigeGain(),needNext=nextShardNeed();
   var keepBits="Awards, Shard Shop perks"+(((S.cosmicShards||0)>0||COSMIC_PERKS.some(function(pk){return hasCosmic(pk.id)}))?" and Cosmic Shards/perks":"")+" stay. Office resets to the garage"+(S.shardPerks.decorVault?" (your decor stays, thanks to Decor Vault)":", decor clears")+".";
   $("prestigeInfo").innerHTML=pg>=1
-    ?"Prestige now for <b>"+fmt(pg)+" Shards</b>. Shards come from lifetime (all-time) coins ("+fmt(S.lifetimeCoins)+" so far) — repeating a run doesn't re-earn Shards; the Shard after those needs <b>"+fmt(needNext)+" more lifetime coins</b>. Each unspent Shard gives +8% code &amp; sales. "+keepBits
+    ?"Prestige now for <b>"+fmt(pg)+" Shards</b>. Shards come from lifetime coins ("+fmt(S.lifetimeCoins)+" lifetime coins so far) — repeating a run doesn't re-earn Shards; the Shard after those needs <b>"+fmt(needNext)+" more lifetime coins</b>. Each unspent Shard gives +8% code &amp; sales. "+keepBits
     :(S.prestiges>=1||S.shards>0||S.shardsSpent>0
-      ?"No new Shards yet — earn <b>"+fmt(needNext)+" more lifetime (all-time) coins</b> for your next Shard; repeating a run doesn't re-earn Shards. Your "+fmt(S.shards)+" Shards stay yours (+8% code &amp; sales each while unspent), and Shards you spend in the Shard Shop can't be re-earned. You can still prestige to restart the run. "+keepBits
-      :"Earn <b>"+fmt(needNext)+" more lifetime (all-time) coins</b> to unlock your first Shard. Each unspent Shard gives +8% code &amp; sales. "+keepBits);
+      ?"No new Shards yet — earn <b>"+fmt(needNext)+" more lifetime coins</b> for your next Shard ("+fmt(S.lifetimeCoins)+" lifetime coins so far); repeating a run doesn't re-earn Shards. Your "+fmt(S.shards)+" Shards stay yours (+8% code &amp; sales each while unspent), and Shards you spend in the Shard Shop can't be re-earned."+(S.prestiges>=1?" You can still prestige to restart the run.":"")+" "+keepBits
+      :"Earn <b>"+fmt(needNext)+" more lifetime coins</b> to unlock your first Shard ("+fmt(S.lifetimeCoins)+" lifetime coins so far). Each unspent Shard gives +8% code &amp; sales. "+keepBits);
   $("btnPrestige").disabled=pg<1&&S.prestiges<1;
   if(!prestigeArmed)$("btnPrestige").textContent=pg>=1?"Prestige for "+fmt(pg)+" Shards":(S.prestiges>=1?"Prestige (0 new Shards)":"Prestige locked");
   (function(){
@@ -2192,7 +2193,7 @@ $("btnPrestige").onclick=function(){
     cosmicShards:S.cosmicShards||0,cosmicRebirths:S.cosmicRebirths||0,cosmicPerks:S.cosmicPerks||{},
     prestiges:S.prestiges+1,totalGames:S.totalGames,lifetimeCoins:S.lifetimeCoins,
     studioName:S.studioName,awards:S.awards,sound:S.sound,dayNight:S.dayNight,devUnlocked:S.devUnlocked===true,
-    prestigesTotal:(S.prestigesTotal||0)+1,cosmicEarnedTotal:S.cosmicEarnedTotal||0,awardShards:S.awardShards||0,
+    prestigesTotal:(S.prestigesTotal||0)+1,cosmicEarnedTotal:S.cosmicEarnedTotal||0,awardShards:S.awardShards||0,cosmicLifetimeFix:S.cosmicLifetimeFix===true,
     gotyWins:S.gotyWins||0,rivalWins:S.rivalWins||0,remasterTotal:S.remasterTotal||0,dlcTotal:S.dlcTotal||0,
     conventionTotal:S.conventionTotal||0,merchEver:!!S.merchEver,
     keepCoins:perks.parachute?Math.floor(Math.max(0,S.coins)*0.10):0,
@@ -2202,7 +2203,7 @@ $("btnPrestige").onclick=function(){
   S.shards=keep.shards;S.shardsSpent=keep.shardsSpent;S.shardPerks=keep.shardPerks;S.eternalCrowns=keep.eternalCrowns;
   S.cosmicShards=keep.cosmicShards;S.cosmicRebirths=keep.cosmicRebirths;S.cosmicPerks=keep.cosmicPerks;
   S.prestiges=keep.prestiges;S.totalGames=keep.totalGames;S.lifetimeCoins=keep.lifetimeCoins;
-  S.prestigesTotal=keep.prestigesTotal;S.cosmicEarnedTotal=keep.cosmicEarnedTotal;S.awardShards=keep.awardShards;
+  S.prestigesTotal=keep.prestigesTotal;S.cosmicEarnedTotal=keep.cosmicEarnedTotal;S.awardShards=keep.awardShards;S.cosmicLifetimeFix=keep.cosmicLifetimeFix;
   S.gotyWins=keep.gotyWins;S.rivalWins=keep.rivalWins;S.remasterTotal=keep.remasterTotal;S.dlcTotal=keep.dlcTotal;
   S.conventionTotal=keep.conventionTotal;S.merchEver=keep.merchEver;
   S.studioName=keep.studioName;S.awards=keep.awards;
@@ -2248,13 +2249,16 @@ $("btnCosmic").onclick=function(){
   S.conventionTotal=keep.conventionTotal;S.merchEver=keep.merchEver;
   S.cosmicShards=keep.cosmicShards;S.cosmicRebirths=keep.cosmicRebirths;S.cosmicPerks=keep.cosmicPerks;
   S.sound=keep.sound;S.dayNight=keep.dayNight;S.devUnlocked=keep.devUnlocked;
+  S.lifetimeCoins=0;S.runCoins=0;S.shards=0;S.shardsSpent=0;S.awardShards=0;
+  S.cosmicLifetimeFix=true;
   applyCosmicStartPerks();
   addLog("Cosmic Rebirth! +"+fmt(cg)+" Cosmic Shard"+(cg===1?"":"s")
     +(first&&raw>COSMIC_FIRST_CAP?" (first rebirth cap — your "+fmt(oldShards)+" Shards would have been "+fmt(raw)+")":"")
-    +". Cosmic boost is now ×"+fmt(cosmicMult())+" to everything. Coins, fans, team, upgrades, games, Shards, perks, Eternal Crown, office, decor and the size ladder all reset; awards, your studio name and Cosmic Shop perks stayed. Shards re-earn from scratch now.");
+    +". Cosmic boost is now ×"+fmt(cosmicMult())+" to everything. Coins, lifetime coins (back to 0), fans, team, upgrades, games, Shards, perks, Eternal Crown, office, decor and the size ladder all reset; awards, your studio name and Cosmic Shop perks stayed. Shards re-earn from scratch now — first Shard at 6,000 lifetime coins.");
   toast("Cosmic Rebirth! +"+fmt(cg)+" Cosmic Shards · ×"+fmt(cosmicMult())+" boost");
   sfx("launch");
   checkAwards({});
+  S.lifetimeCoins=0;S.runCoins=0;
   buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
   switchTab("play");
 };
@@ -2461,6 +2465,7 @@ function decodeSave(text){
   UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
   DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
   base.merchEver=obj.merchEver===true||base.merchLevel>0;
+  base.cosmicLifetimeFix=obj.cosmicLifetimeFix===true;
   base.gotyYear=Math.max(1,Math.floor(base.gotyYear)||1);
   base.gotyCount=Math.min(GOTY_EVERY-1,Math.floor(base.gotyCount)||0);
   if(obj.gotyBest&&typeof obj.gotyBest==="object"&&obj.gotyBest.title){
@@ -2491,6 +2496,13 @@ function decodeSave(text){
   base.office=Math.min(OFFICES.length-1,Math.floor(num(obj.office)));
   base.fanTier=Math.min(FAN_TIERS.length-1,Math.floor(num(obj.fanTier)));
   if(Array.isArray(obj.awards))base.awards=obj.awards.filter(function(id){return AWARDS.some(function(a){return a.id===id})});
+  if(!base.cosmicLifetimeFix&&(base.awards.indexOf("cosmic1")>-1||base.awards.indexOf("cosmic20")>-1)){
+    var cosmicPrize=0;
+    AWARDS.forEach(function(a){if((a.id==="cosmic1"||a.id==="cosmic20")&&base.awards.indexOf(a.id)>-1)cosmicPrize+=a.bonus});
+    base.lifetimeCoins=Math.max(0,base.lifetimeCoins-cosmicPrize);
+    base.runCoins=Math.max(0,base.runCoins-cosmicPrize);
+    base.cosmicLifetimeFix=true;
+  }
   base.studioName=String(obj.studioName||"").slice(0,32);
   GENRES.forEach(function(g){base.trends[g.id]=Math.min(1.8,Math.max(0.7,num(obj.trends&&obj.trends[g.id],base.trends[g.id])))});
   if(Array.isArray(obj.catalog))base.catalog=obj.catalog.slice(0,200).map(function(g){
@@ -2737,7 +2749,7 @@ window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
-var BUILD_STAMP="1798848061";
+var BUILD_STAMP="1798849424";
 (function autoUpdate(){
   if(BUILD_STAMP==="dev"||!window.fetch)return;
   var pendingStamp=null,checking=false;
