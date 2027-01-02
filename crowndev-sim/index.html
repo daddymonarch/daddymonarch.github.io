@@ -318,7 +318,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         </div>
         <div class="notice" id="startNotice"><b>Not started yet.</b> Pick the genre and size and name the game first — your team won't start work until you tap <b>Start Development</b> below.</div>
 
-        <div id="setupBlock"><div class="label">Genre</div>
+        <div id="setupBlock"><p class="sub" style="margin:12px 0 0">Genres and game sizes unlock with fans/shipped games <b>and</b> enough employees — hire help in the shop.</p><div class="label">Genre</div>
         <div class="chips" id="genres"></div>
 
         <div class="label">Game size</div>
@@ -354,19 +354,27 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
       </div>
     <section class="card">
         <h2>Hire help</h2>
-        <p class="sub">They work automatically. Salaries come out every second.</p>
+        <p class="sub">They work automatically. Salaries come out every second. Top roles run to Crown Singularity — tap Show all to see them.</p>
         <div class="notice" id="upkeepInfo" style="margin:0 0 12px">No payroll or rent yet.</div>
-        <div class="shop" id="teamShop"></div><button type="button" class="btn small showmore" data-showmore="teamShop" aria-expanded="false">Show all 10 roles</button>
+        <div class="shop" id="teamShop"></div><button type="button" class="btn small showmore" data-showmore="teamShop" aria-expanded="false">Show all 13 roles</button>
       </section>
     <section class="card">
         <h2>Upgrades</h2>
+        <p class="sub">Endgame tiers (Quantum Workstations and friends) are at the end of the list.</p>
         <div class="shop" id="upgradeShop"></div><button type="button" class="btn small showmore" data-showmore="upgradeShop" aria-expanded="false">Show all upgrades</button>
       </section>
     <section class="card">
         <h2>Office &amp; decor</h2>
-        <p class="sub">Bigger office, faster everything. Decor is draggable in the scene.</p>
+        <p class="sub">Bigger office, faster everything — all the way to a Dyson Studio around a star. Decor is draggable in the scene; mega decor costs billions.</p>
         <button class="btn primary" id="btnOffice" type="button" style="width:100%;min-height:54px">Upgrade office</button>
         <details class="fold"><summary>Office decor</summary><div class="shop expanded" id="decorShop"></div></details>
+      </section>
+    <section class="card">
+        <h2>Endgame investments</h2>
+        <p class="sub">For when coins pile up faster than you can spend them.</p>
+        <div class="shop expanded">
+          <div class="item"><div><b>Crown Endowment</b><span class="owned" id="endowmentOwned"></span><p id="endowmentDesc">+2% to everything per level, max Lv 30. Con: coins are locked in — no refund, and prestige wipes it.</p></div><button type="button" class="btn buy" id="btnEndowment">Invest</button></div>
+        </div>
       </section>
     <section class="card">
         <h2>Grow your studio</h2>
@@ -431,7 +439,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
         <div class="notice" id="cosmicInfo">Reach 10,000 Shards to unlock Cosmic Rebirth.</div>
         <button class="btn cosmicb" id="btnCosmic" type="button" style="width:100%;margin-top:12px;min-height:54px" disabled>Cosmic Rebirth locked</button>
         <details class="fold"><summary>What resets / what stays</summary>
-          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team, upgrades, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
+          <p class="sub" style="margin:0"><b>Resets:</b> coins, lifetime coins, fans, team, upgrades, Crown Endowment, games, Shards, Shard Shop perks, Eternal Crown, office, decor, size ladder.<br><b>Stays:</b> studio name, awards, Cosmic Shards, Cosmic Shop perks, all-time games.</p>
         </details>
       </section>
     <section class="card">
@@ -478,6 +486,8 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
             <button class="btn" type="button" data-dev="coins10k">+10K coins</button>
             <button class="btn" type="button" data-dev="coins1m">+1M coins</button>
             <button class="btn" type="button" data-dev="coins1b">+1B coins</button>
+            <button class="btn" type="button" data-dev="coins100b">+100B coins</button>
+            <button class="btn" type="button" data-dev="coins1t">+1T coins</button>
           </div>
           <div class="dev-label">Shards &amp; fans</div>
           <div class="dev-grid">
@@ -548,49 +558,56 @@ textarea{width:100%;min-height:92px;resize:vertical;background:var(--card2);colo
 (function(){
 "use strict";
 var GENRES=[
- {id:"platformer",name:"Platformer",fans:0,mult:1,words:["Crown","Pixel","Leap","Kingdom","Bounce","Turbo"]},
- {id:"puzzle",name:"Puzzle",fans:0,mult:0.95,words:["Gem","Riddle","Crown","Logic","Prism","Vault"]},
- {id:"rpg",name:"RPG",fans:120,mult:1.2,words:["Realm","Blade","Crown","Dragon","Quest","Ashes"]},
- {id:"sim",name:"Simulator",fans:600,mult:1.25,words:["Tycoon","Empire","Studio","Crown","Factory","Mayor"]},
- {id:"horror",name:"Horror",fans:2500,mult:1.35,words:["Hollow","Midnight","Crown","Whisper","Crypt","Static"]},
- {id:"farming",name:"Farming Sim",fans:3500,mult:1.4,words:["Harvest","Crown","Meadow","Golden","Acres","Sunrise"]},
- {id:"strategy",name:"Strategy",fans:10000,mult:1.5,words:["Empire","Crown","Siege","Throne","Legion","Dominion"]},
- {id:"roguelike",name:"Roguelike",fans:20000,mult:1.55,words:["Abyss","Crown","Rune","Endless","Crypt","Fate"]},
- {id:"racing",name:"Racing",fans:40000,mult:1.65,words:["Turbo","Crown","Drift","Velocity","Apex","Nitro"]},
- {id:"idle",name:"Idle",fans:75000,mult:1.75,words:["Endless","Crown","Infinite","Clicker","Empire","Forever"]},
- {id:"sandbox",name:"Sandbox",fans:150000,mult:1.9,words:["Infinite","Crown","Worldforge","Realm","Creator","Odyssey"]},
- {id:"battleroyale",name:"Battle Royale",fans:300000,mult:2.1,words:["Crown","Drop","Last","Zone","Victory","Arena"]}
+ {id:"platformer",name:"Platformer",fans:0,mult:1,emp:0,words:["Crown","Pixel","Leap","Kingdom","Bounce","Turbo"]},
+ {id:"puzzle",name:"Puzzle",fans:0,mult:0.95,emp:1,words:["Gem","Riddle","Crown","Logic","Prism","Vault"]},
+ {id:"rpg",name:"RPG",fans:120,mult:1.2,emp:3,words:["Realm","Blade","Crown","Dragon","Quest","Ashes"]},
+ {id:"sim",name:"Simulator",fans:600,mult:1.25,emp:4,words:["Tycoon","Empire","Studio","Crown","Factory","Mayor"]},
+ {id:"horror",name:"Horror",fans:2500,mult:1.35,emp:6,words:["Hollow","Midnight","Crown","Whisper","Crypt","Static"]},
+ {id:"farming",name:"Farming Sim",fans:3500,mult:1.4,emp:7,words:["Harvest","Crown","Meadow","Golden","Acres","Sunrise"]},
+ {id:"strategy",name:"Strategy",fans:10000,mult:1.5,emp:9,words:["Empire","Crown","Siege","Throne","Legion","Dominion"]},
+ {id:"roguelike",name:"Roguelike",fans:20000,mult:1.55,emp:11,words:["Abyss","Crown","Rune","Endless","Crypt","Fate"]},
+ {id:"racing",name:"Racing",fans:40000,mult:1.65,emp:14,words:["Turbo","Crown","Drift","Velocity","Apex","Nitro"]},
+ {id:"idle",name:"Idle",fans:75000,mult:1.75,emp:17,words:["Endless","Crown","Infinite","Clicker","Empire","Forever"]},
+ {id:"sandbox",name:"Sandbox",fans:150000,mult:1.9,emp:21,words:["Infinite","Crown","Worldforge","Realm","Creator","Odyssey"]},
+ {id:"battleroyale",name:"Battle Royale",fans:300000,mult:2.1,emp:25,words:["Crown","Drop","Last","Zone","Victory","Arena"]}
 ];
 var SCOPES=[
- {name:"Small",req:50,reward:1,need:0,devCost:8},
- {name:"Medium",req:170,reward:2.6,need:1,devCost:25},
- {name:"Large",req:560,reward:6.5,need:2,devCost:110},
- {name:"Huge",req:1900,reward:17,need:2,devCost:450},
- {name:"AAA",req:6500,reward:45,need:3,devCost:2000},
- {name:"Mega",req:23000,reward:130,need:3,devCost:7500}
+ {name:"Small",req:50,reward:1,need:0,devCost:8,emp:0},
+ {name:"Medium",req:170,reward:2.6,need:1,devCost:25,emp:2},
+ {name:"Large",req:560,reward:6.5,need:2,devCost:110,emp:5},
+ {name:"Huge",req:1900,reward:17,need:2,devCost:450,emp:10},
+ {name:"AAA",req:6500,reward:45,need:3,devCost:2000,emp:20},
+ {name:"Mega",req:23000,reward:130,need:3,devCost:7500,emp:35},
+ {name:"Mythic",req:20000000000,reward:12000,need:3,devCost:250000000,emp:50}
 ];
 var TEAM=[
- {id:"junior",name:"Junior Dev",desc:"+1 code every second",base:60,growth:1.20,salary:0.04},
- {id:"artist",name:"Artist",desc:"Slowly raises quality while you build",base:160,growth:1.21,salary:0.09},
- {id:"senior",name:"Senior Dev",desc:"+6 code every second",base:650,growth:1.21,salary:0.40},
- {id:"qa",name:"QA Tester",desc:"Fixes bugs on their own",base:950,growth:1.22,salary:0.55},
- {id:"marketer",name:"Marketer",desc:"Slowly builds hype while you build",base:1600,growth:1.22,salary:0.90},
- {id:"designer",name:"Game Designer",desc:"+18 code every second, raises quality",base:5200,growth:1.23,salary:2.6},
- {id:"producer",name:"Producer",desc:"+50 code every second, team works 2% faster each (max +50% from Producers)",base:32000,growth:1.24,salary:14},
- {id:"studio",name:"Whole Studio Wing",desc:"+450 code every second, raises quality and hype",base:260000,growth:1.26,salary:110},
- {id:"division",name:"Global Division",desc:"+2,400 code every second, raises quality and hype, fixes bugs",base:3200000,growth:1.27,salary:1300},
- {id:"empire",name:"Crown Empire",desc:"+14,000 code every second, team works 15% faster each (max +50% from Crown Empires), raises quality and hype, fixes bugs",base:42000000,growth:1.28,salary:16000}
+ {id:"junior",name:"Junior Dev",desc:"+0.5 code every second",base:60,growth:1.20,salary:0.04,cap:40},
+ {id:"artist",name:"Artist",desc:"Slowly raises quality while you build",base:160,growth:1.21,salary:0.09,cap:15},
+ {id:"senior",name:"Senior Dev",desc:"+3 code every second",base:650,growth:1.21,salary:0.40,cap:30},
+ {id:"qa",name:"QA Tester",desc:"Fixes bugs on their own",base:950,growth:1.22,salary:0.55,cap:15},
+ {id:"marketer",name:"Marketer",desc:"Slowly builds hype while you build",base:1600,growth:1.22,salary:0.90,cap:15},
+ {id:"designer",name:"Game Designer",desc:"+10 code every second, raises quality",base:5200,growth:1.23,salary:2.6,cap:25},
+ {id:"producer",name:"Producer",desc:"+30 code every second, team works 2% faster each (max +50% from Producers)",base:32000,growth:1.24,salary:14,cap:25},
+ {id:"studio",name:"Whole Studio Wing",desc:"+240 code every second, raises quality and hype",base:260000,growth:1.26,salary:110,cap:15},
+ {id:"division",name:"Global Division",desc:"+1,300 code every second, raises quality and hype, fixes bugs",base:3200000,growth:1.27,salary:1300,cap:10},
+ {id:"empire",name:"Crown Empire",desc:"+7,700 code every second, team works 15% faster each (max +50% from Crown Empires), raises quality and hype, fixes bugs",base:42000000,growth:1.28,salary:16000,cap:8},
+ {id:"planetary",name:"Planetary Division",desc:"+47,000 code every second, raises quality and hype, fixes bugs. Con: steep salary, paid every second",base:600000000,growth:1.29,salary:250000,cap:5},
+ {id:"galactic",name:"Galactic Empire",desc:"+290,000 code every second, raises quality and hype, fixes bugs. Con: huge salary, paid every second",base:9000000000,growth:1.30,salary:2000000,cap:3},
+ {id:"singularity",name:"Crown Singularity",desc:"+1,750,000 code every second, raises quality and hype, fixes bugs. Con: enormous salary, paid every second",base:140000000000,growth:1.31,salary:18000000,cap:2}
 ];
 var UPGRADES=[
- {id:"keyboard",name:"Better Keyboards",desc:"+1 code per tap, each level",base:75,growth:1.75},
- {id:"engine",name:"Crown Engine",desc:"Team codes 25% faster, each level",base:500,growth:2.0},
- {id:"monetize",name:"Storefront Deals",desc:"Your games earn 20% more, each level",base:800,growth:2.05},
- {id:"qaTools",name:"Bug Squasher Tools",desc:"Fix 1 more bug per tap, each level",base:350,growth:1.9},
- {id:"ads",name:"Ad Network",desc:"Marketing builds 35% more hype, each level",base:600,growth:2.0},
- {id:"fanclub",name:"Fan Club",desc:"Win 30% more fans, each level",base:1200,growth:2.1},
- {id:"training",name:"Training Program",desc:"Studio investment: +5% code from taps and team, each level",base:600,growth:2.05},
- {id:"research",name:"Research Lab",desc:"Studio investment: +5% game sales, each level",base:900,growth:2.1},
- {id:"brand",name:"Brand Campaigns",desc:"Studio investment: +8% fans, each level",base:750,growth:2.05}
+ {id:"keyboard",name:"Better Keyboards",desc:"+1 code per tap, each level",base:75,growth:1.75,cap:30},
+ {id:"engine",name:"Crown Engine",desc:"Team codes 25% faster, each level",base:500,growth:2.0,cap:8},
+ {id:"monetize",name:"Storefront Deals",desc:"Your games earn 20% more, each level",base:800,growth:2.05,cap:20},
+ {id:"qaTools",name:"Bug Squasher Tools",desc:"Fix 1 more bug per tap, each level",base:350,growth:1.9,cap:12},
+ {id:"ads",name:"Ad Network",desc:"Marketing builds 35% more hype, each level",base:600,growth:2.0,cap:12},
+ {id:"fanclub",name:"Fan Club",desc:"Win 30% more fans, each level",base:1200,growth:2.1,cap:20},
+ {id:"training",name:"Training Program",desc:"Studio investment: +5% code from taps and team, each level",base:600,growth:2.05,cap:15},
+ {id:"research",name:"Research Lab",desc:"Studio investment: +5% game sales, each level",base:900,growth:2.1,cap:15},
+ {id:"brand",name:"Brand Campaigns",desc:"Studio investment: +8% fans, each level",base:750,growth:2.05,cap:15},
+ {id:"quantum",name:"Quantum Workstations",desc:"Endgame: +10% code from taps and team, each level. Con: resets on prestige, no refunds",base:250000000,growth:2.2,cap:8},
+ {id:"globalStore",name:"Global Storefronts",desc:"Endgame: +12% game sales, each level. Con: resets on prestige, no refunds",base:400000000,growth:2.2,cap:8},
+ {id:"fanEmpire",name:"Fan Empire",desc:"Endgame: +15% fans, each level. Con: resets on prestige, no refunds",base:300000000,growth:2.2,cap:8}
 ];
 var OFFICES=[
  {name:"Garage",cost:0,rent:0,wall:"#232743",floor:"#171a2e",blurb:"One desk, big dreams."},
@@ -599,7 +616,10 @@ var OFFICES=[
  {name:"Crown HQ",cost:180000,rent:12,wall:"#3a2f63",floor:"#261e4d",blurb:"Skyline views and a trophy shelf."},
  {name:"Crown Tower",cost:1800000,rent:90,wall:"#4a3560",floor:"#2e2148",blurb:"Your name on the building. Gold crown on top."},
  {name:"Crown Campus",cost:18000000,rent:700,wall:"#2f4a5e",floor:"#1e3342",blurb:"A whole campus. Cafeteria, arcade, nap pods."},
- {name:"Crown Spire",cost:180000000,rent:5250,wall:"#5e2f4a",floor:"#3d1e33",blurb:"A spire above the clouds. The crown glows for miles."}
+ {name:"Crown Spire",cost:180000000,rent:5250,wall:"#5e2f4a",floor:"#3d1e33",blurb:"A spire above the clouds. The crown glows for miles."},
+ {name:"Crown Orbital HQ",cost:2500000000,rent:120000,wall:"#1d2a4a",floor:"#121a33",blurb:"Pro: +10% code & sales vs the Spire. Con: 120K/sec rent, due every second."},
+ {name:"Crown Moonbase",cost:40000000000,rent:1800000,wall:"#3a3f4a",floor:"#22262e",blurb:"Pro: +10% code & sales vs Orbital. Con: 1.8M/sec rent — the Moon is not cheap."},
+ {name:"Crown Dyson Studio",cost:750000000000,rent:30000000,wall:"#4a2f1d",floor:"#2e1d12",blurb:"Pro: best office bonus in the game. Con: 30M/sec rent, star-powered or not."}
 ];
 var DECOR=[
  {id:"plant",name:"Office Plant",desc:"Slowly raises quality. It believes in you.",cost:350},
@@ -616,7 +636,10 @@ var DECOR=[
  {id:"trophywall",name:"Trophy Wall",desc:"Every award on display. Win 10% more fans from everything.",cost:2000000},
  {id:"vault",name:"Fan Vault",desc:"Win 25% more fans from everything.",cost:12000000},
  {id:"crownstatue",name:"Crown Statue",desc:"A monument to you. Everything earns 5% more.",cost:25000000},
- {id:"throne",name:"Crown Throne",desc:"Everything earns 20% more. Sit like royalty.",cost:90000000}
+ {id:"throne",name:"Crown Throne",desc:"Everything earns 20% more. Sit like royalty.",cost:90000000},
+ {id:"goldfarm",name:"Solid-Gold Server Farm",desc:"Pro: your games earn 15% more. Con: 50K/sec upkeep to keep it gleaming.",cost:1200000000},
+ {id:"island",name:"Private Island HQ Model",desc:"Pro: win 15% more fans, hype builds faster. Con: 300K/sec upkeep for the model island.",cost:8000000000},
+ {id:"satellite",name:"Orbital Crown Satellite",desc:"Pro: everything earns 10% more. Con: 2M/sec upkeep to keep it in orbit.",cost:60000000000}
 ];
 var SHARD_PERKS=[
  {id:"headStart",name:"Head Start",desc:"Start every run with 1,000 coins. Also grants 1,000 coins right now.",cost:5},
@@ -626,7 +649,7 @@ var SHARD_PERKS=[
  {id:"decorVault",name:"Decor Vault",desc:"Your office decor survives prestige, bonuses and all. The office still resets.",cost:150},
  {id:"crownLegacy",name:"Crown Legacy",desc:"+50% to everything, on top of your Shard multiplier. Lasts until Cosmic Rebirth.",cost:300}
 ];
-var ETERNAL_BASE=20,ETERNAL_GROWTH=1.65,ETERNAL_BONUS=0.12;
+var ETERNAL_BASE=20,ETERNAL_GROWTH=1.65,ETERNAL_BONUS=0.12,ETERNAL_CAP=25;
 var COSMIC_PERKS=[
  {id:"cosmicBlueprint",name:"Cosmic Blueprint",desc:"Medium games are unlocked from the start of every run — no re-climbing the first rung. Applies right now too.",cost:2},
  {id:"cosmicIntern",name:"Cosmic Intern",desc:"+1 Junior Dev at the start of every run, even after Cosmic Rebirth. One joins right now too.",cost:2},
@@ -669,7 +692,11 @@ var AWARDS=[
  {id:"convention1",glyph:"★",name:"Show Floor Star",desc:"Demo at a convention",bonus:1500,test:function(c){return (S.conventionTotal||0)>=1}},
  {id:"convention10",glyph:"★",name:"Convention Circuit",desc:"Demo at 10 conventions all-time",bonus:20000,test:function(c){return (S.conventionTotal||0)>=10}},
  {id:"rival1",glyph:"⚔",name:"Rival Beaten",desc:"Outscore a rival studio release",bonus:1000,test:function(c){return (S.rivalWins||0)>=1}},
- {id:"rival10",glyph:"⚔",name:"Industry Top Dog",desc:"Outscore rival releases 10 times",bonus:15000,test:function(c){return (S.rivalWins||0)>=10}}
+ {id:"rival10",glyph:"⚔",name:"Industry Top Dog",desc:"Outscore rival releases 10 times",bonus:15000,test:function(c){return (S.rivalWins||0)>=10}},
+ {id:"mythic",glyph:"◆",name:"Mythic Launch",desc:"Ship a Mythic game",bonus:500000,test:function(c){return c.scope>=6||scopeCount(6)>=1}},
+ {id:"orbital",glyph:"☄",name:"Beyond Earth",desc:"Move into Crown Orbital HQ or higher",bonus:2000000,test:function(c){return S.office>=7}},
+ {id:"dyson",glyph:"♛",name:"Star-Powered Studio",desc:"Move into the Crown Dyson Studio",bonus:50000000,test:function(c){return S.office>=9}},
+ {id:"endowment10",glyph:"$",name:"Crown Endowment",desc:"Reach Crown Endowment Lv 10",bonus:5000000,test:function(c){return (S.endowmentLevel||0)>=10}}
 ];
 var OUTLETS=["Pixel Post","The Daily Grind","Loot Goblin Weekly","Crit Happens","Save Point Times","Button Mashers Union","The Cozy Gamer","Patch Notes Daily"];
 var REVIEW_POOLS=[
@@ -719,13 +746,15 @@ function freshProject(num){
 }
 function defaultState(){
   var s={v:2,studioName:"",coins:50,fans:0,shards:0,shardsSpent:0,shardPerks:{},eternalCrowns:0,cosmicShards:0,cosmicRebirths:0,cosmicPerks:{},prestiges:0,games:0,totalGames:0,runCoins:0,lifetimeCoins:0,
-    team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0],savedAt:Date.now(),
+    team:{},upgrades:{},catalog:[],log:[],project:null,trends:{},office:0,decor:{},awards:[],fanTier:0,scopeCounts:[0,0,0,0,0,0,0],savedAt:Date.now(),
     prestigesTotal:0,cosmicEarnedTotal:0,awardShards:0,cosmicLifetimeFix:false,gotyYear:1,gotyCount:0,gotyBest:null,gotyWins:0,
-    rivals:null,rivalWins:0,remasterTotal:0,dlcTotal:0,conventionTotal:0,conventionUntil:0,merchLevel:0,merchEver:false,
-    sound:true,dayNight:"auto",decorPos:{},devUnlocked:false};
+    rivals:null,rivalWins:0,remasterTotal:0,dlcTotal:0,conventionTotal:0,conventionUntil:0,merchLevel:0,merchEver:false,endowmentLevel:0,
+    sound:true,dayNight:"auto",decorPos:{},devUnlocked:false,gateScopes:null,gateGenres:null};
   TEAM.forEach(function(t){s.team[t.id]=0});UPGRADES.forEach(function(u){s.upgrades[u.id]=0});
   DECOR.forEach(function(d){s.decor[d.id]=false});
   GENRES.forEach(function(g){s.trends[g.id]=+(0.85+Math.random()*0.6).toFixed(2)});
+  s.gateScopes=SCOPES.map(function(sc,i){return i===0});
+  s.gateGenres={};GENRES.forEach(function(g){s.gateGenres[g.id]=(g.fans<=0&&g.emp<=0)});
   s.project=freshProject(1);
   s.project.trend=s.trends[s.project.genre];
   return s;
@@ -747,7 +776,28 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&
 function genre(){return GENRES.filter(function(g){return g.id===S.project.genre})[0]||GENRES[0]}
 function scope(){return SCOPES[S.project.scope]}
 function scopeCount(i){return (S.scopeCounts&&S.scopeCounts[i])||0}
-function scopeUnlocked(i){return i<=0||scopeCount(i-1)>=SCOPES[i].need}
+function teamHeadcount(st){st=st||S;return TEAM.reduce(function(a,t){return a+((st.team&&st.team[t.id])||0)},0)}
+function refreshGates(st){
+  st=st||S;
+  if(!Array.isArray(st.gateScopes)||st.gateScopes.length!==SCOPES.length)
+    st.gateScopes=SCOPES.map(function(sc,i){return i===0||(((st.scopeCounts&&st.scopeCounts[i-1])||0)>=sc.need)});
+  if(!st.gateGenres||typeof st.gateGenres!=="object"){
+    st.gateGenres={};GENRES.forEach(function(g){st.gateGenres[g.id]=(st.fans||0)>=g.fans});
+  }
+  var heads=teamHeadcount(st);
+  SCOPES.forEach(function(sc,i){
+    if(st.gateScopes[i])return;
+    var ladder=i<=0||(((st.scopeCounts&&st.scopeCounts[i-1])||0)>=sc.need);
+    var staffed=heads>=sc.emp||(i===1&&st.cosmicPerks&&st.cosmicPerks.cosmicBlueprint);
+    if(ladder&&staffed)st.gateScopes[i]=true;
+  });
+  GENRES.forEach(function(g){
+    if(st.gateGenres[g.id])return;
+    if((st.fans||0)>=g.fans&&heads>=g.emp)st.gateGenres[g.id]=true;
+  });
+}
+function scopeUnlocked(i){refreshGates();return i<=0||!!S.gateScopes[i]}
+function genreUnlocked(g){refreshGates();return !!S.gateGenres[g.id]}
 function scopeRemaining(i){return Math.max(0,SCOPES[i].need-scopeCount(i-1))}
 function highestUnlockedScope(){var h=0;for(var i=1;i<SCOPES.length;i++){if(scopeUnlocked(i))h=i}return h}
 function marketTrend(id){var v=S.trends&&S.trends[id];return (typeof v==="number"&&isFinite(v))?v:1}
@@ -768,22 +818,24 @@ function mult(){return shardMult()*perkMult()*cosmicMult()*cosmicPerkMult()}
 function applyCosmicStartPerks(){
   if(hasCosmic("cosmicIntern"))S.team.junior+=1;
   if(hasCosmic("cosmicBlueprint")){
-    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
     S.scopeCounts[0]=Math.max(S.scopeCounts[0]||0,SCOPES[1].need);
   }
 }
 function officeMult(){return 1+S.office*0.10}
-function codeFactor(){return officeMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(1+(S.upgrades.training||0)*0.05)}
-function incomeFactor(){return officeMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(1+(S.upgrades.research||0)*0.05)}
-function fansFactor(){return (hasCosmic("fanGravity")?1.15:1)*(S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(S.decor.vault?1.25:1)*(S.decor.throne?1.20:1)*(S.decor.dog?1.05:1)*(S.decor.streaming?1.08:1)*(S.decor.trophywall?1.10:1)*(1+(S.upgrades.brand||0)*0.08)}
+function endowmentMult(){return 1+(S.endowmentLevel||0)*0.02}
+function codeFactor(){return officeMult()*endowmentMult()*(S.decor.coffee?1.08:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.training||0)*0.05)*(1+(S.upgrades.quantum||0)*0.10)}
+function incomeFactor(){return officeMult()*endowmentMult()*(S.decor.server?1.12:1)*(S.decor.goldcrown?1.10:1)*(S.decor.throne?1.20:1)*(S.decor.crownstatue?1.05:1)*(S.decor.goldfarm?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.research||0)*0.05)*(1+(S.upgrades.globalStore||0)*0.12)}
+function fansFactor(){return endowmentMult()*(hasCosmic("fanGravity")?1.15:1)*(S.decor.arcade?1.15:1)*(S.decor.goldcrown?1.10:1)*(S.decor.vault?1.25:1)*(S.decor.throne?1.20:1)*(S.decor.dog?1.05:1)*(S.decor.streaming?1.08:1)*(S.decor.trophywall?1.10:1)*(S.decor.island?1.15:1)*(S.decor.satellite?1.10:1)*(1+(S.upgrades.brand||0)*0.08)*(1+(S.upgrades.fanEmpire||0)*0.15)}
 function clickPower(){return (1+S.upgrades.keyboard)*mult()*codeFactor()}
 function teamTotal(){return TEAM.reduce(function(a,t){return a+S.team[t.id]},0)}
 function payroll(){return TEAM.reduce(function(a,t){return a+S.team[t.id]*(t.salary||0)},0)}
 function rent(){return OFFICES[S.office].rent||0}
-function upkeep(){return payroll()+rent()}
+function decorUpkeep(){return (S.decor.goldfarm?50000:0)+(S.decor.island?300000:0)+(S.decor.satellite?2000000:0)}
+function upkeep(){return payroll()+rent()+decorUpkeep()}
 function unpaidTeam(){return S.coins<=0.01&&upkeep()>catalogIncome()}
 function autoCode(){
-  var base=S.team.junior*1+S.team.senior*6+S.team.designer*18+S.team.producer*50+S.team.studio*450+(S.team.division||0)*2400+(S.team.empire||0)*14000;
+  var base=S.team.junior*0.5+S.team.senior*3+S.team.designer*10+S.team.producer*30+S.team.studio*240+(S.team.division||0)*1300+(S.team.empire||0)*7700+(S.team.planetary||0)*47000+(S.team.galactic||0)*290000+(S.team.singularity||0)*1750000;
   var speedBonus=Math.min(0.50,S.team.producer*0.02)+Math.min(0.50,(S.team.empire||0)*0.15);
   return base*(1+speedBonus)*(1+S.upgrades.engine*0.25)*mult()*codeFactor()*(unpaidTeam()?0.5:1);
 }
@@ -798,7 +850,7 @@ function fansRate(){
   var sum=S.catalog.reduce(function(a,g){return a+effectiveIncome(g)*0.004*(g.score/60)},0);
   return sum*(1+S.upgrades.fanclub*0.30)*mult()*fansFactor();
 }
-var MERCH_BASE=2500,MERCH_GROWTH=2.3,MERCH_FANS=1000;
+var MERCH_BASE=2500,MERCH_GROWTH=2.3,MERCH_FANS=1000,MERCH_CAP=25;
 function merchIncome(){return (S.merchLevel||0)*(0.8+Math.min(60,S.fans*0.0004))}
 var RIVAL_NAMES=["PixelForge Studios","NoScope Interactive","Goblin Mode Games"];
 function normalizeRivals(r){
@@ -812,7 +864,7 @@ var HYPE_MAX=100;
 function hypeMax(){return HYPE_MAX+(hasCosmic("hypeHorizon")?20:0)}
 function addHype(n){S.project.hype=Math.min(hypeMax(),S.project.hype+n)}
 function score(){
-  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6 + Math.min(S.project.hype,hypeMax())*0.35;
+  var raw=Math.min(S.project.quality,100) - S.project.bugs*1.6 + Math.min(S.project.hype,hypeMax())*0.35 - (S.project.scope>=6?10:0); /* Mythic flop risk: critics expect perfection */
   return Math.max(5,Math.min(120,Math.round(raw)));
 }
 function polishCost(){return Math.ceil(20*Math.pow(1.28,S.games)*(1+S.project.quality/45))}
@@ -825,19 +877,21 @@ function bulkCost(base,growth,owned,qty){
   for(var i=0;i<qty;i++)total+=Math.ceil(base*Math.pow(growth,owned+i));
   return total;
 }
-function maxAffordable(base,growth,owned){
+function maxAffordable(base,growth,owned,cap){
   var qty=0,total=0;
-  while(qty<10000){
+  var limit=(typeof cap==="number")?Math.max(0,cap-owned):10000;
+  while(qty<Math.min(10000,limit)){
     var next=Math.ceil(base*Math.pow(growth,owned+qty));
     if(!isFinite(next)||total+next>S.coins)break;
     total+=next;qty++;
   }
   return qty;
 }
-function buyPlan(base,growth,owned){
-  var qty=buyQty==="max"?maxAffordable(base,growth,owned):buyQty;
+function buyPlan(base,growth,owned,cap){
+  var room=(typeof cap==="number")?Math.max(0,cap-owned):Infinity;
+  var qty=buyQty==="max"?maxAffordable(base,growth,owned,cap):Math.min(buyQty,room);
   var cost=qty>0?bulkCost(base,growth,owned,qty):Math.ceil(base*Math.pow(growth,owned));
-  return{qty:qty,cost:cost,afford:qty>0&&S.coins>=cost};
+  return{qty:qty,cost:cost,afford:qty>0&&S.coins>=cost,capped:room<=0};
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-buyqty]"),function(b){
   b.onclick=function(){
@@ -1044,7 +1098,10 @@ var DECOR_FLAVOR={
   beanbag:"Where the best ideas (and naps) happen. Drag it to the brainstorm corner.",
   streaming:"Ring light on, chat excited. Drag your setup to its best angle.",
   trophywall:"Every award you've won, on display. Drag it where visitors see it first.",
-  crownstatue:"A monument to your studio. Slightly extra. Completely earned. Drag it proudly."
+  crownstatue:"A monument to your studio. Slightly extra. Completely earned. Drag it proudly.",
+  goldfarm:"Solid gold, liquid-cooled, slightly showing off. Drag the farm wherever it gleams best.",
+  island:"A scale model of the island HQ you'll buy one day. Drag your future around.",
+  satellite:"It orbits above the office, beaming your crown to the world. Drag its control model anywhere."
 };
 function decorChat(id){
   var d=DECOR.filter(function(x){return x.id===id})[0];
@@ -1145,7 +1202,7 @@ function ensureState(){
   SHARD_PERKS.forEach(function(pk){S.shardPerks[pk.id]=!!S.shardPerks[pk.id]});
   if(!S.cosmicPerks||typeof S.cosmicPerks!=="object")S.cosmicPerks={};
   COSMIC_PERKS.forEach(function(pk){S.cosmicPerks[pk.id]=!!S.cosmicPerks[pk.id]});
-  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
   for(var sci=0;sci<SCOPES.length;sci++){
     var scv=+S.scopeCounts[sci];
     S.scopeCounts[sci]=(isFinite(scv)&&scv>0)?Math.floor(scv):0;
@@ -1155,7 +1212,7 @@ function ensureState(){
   if(!Array.isArray(S.log))S.log=[];
   if(!S.trends||typeof S.trends!=="object")S.trends=d.trends;
   GENRES.forEach(function(g){if(typeof S.trends[g.id]!=="number"||!isFinite(S.trends[g.id]))S.trends[g.id]=1});
-  ["prestigesTotal","cosmicEarnedTotal","awardShards","gotyWins","rivalWins","remasterTotal","dlcTotal","conventionTotal","merchLevel"].forEach(function(k){
+  ["prestigesTotal","cosmicEarnedTotal","awardShards","gotyWins","rivalWins","remasterTotal","dlcTotal","conventionTotal","merchLevel","endowmentLevel"].forEach(function(k){
     if(typeof S[k]!=="number"||!isFinite(S[k])||S[k]<0)S[k]=0;S[k]=Math.floor(S[k]);
   });
   S.gotyYear=Math.max(1,Math.floor(+S.gotyYear)||1);
@@ -1173,6 +1230,11 @@ function ensureState(){
   S.devUnlocked=S.devUnlocked===true;
   S.cosmicLifetimeFix=S.cosmicLifetimeFix===true;
   if(["auto","day","night"].indexOf(S.dayNight)<0)S.dayNight="auto";
+  if(!Array.isArray(S.gateScopes)||S.gateScopes.length!==SCOPES.length)S.gateScopes=null;
+  else S.gateScopes=S.gateScopes.map(function(v){return !!v});
+  if(!S.gateGenres||typeof S.gateGenres!=="object")S.gateGenres=null;
+  else GENRES.forEach(function(g){S.gateGenres[g.id]=!!S.gateGenres[g.id]});
+  refreshGates();
   S.office=Math.max(0,Math.min(OFFICES.length-1,Math.floor(+S.office)||0));
   S.fanTier=Math.max(0,Math.min(FAN_TIERS.length-1,Math.floor(+S.fanTier)||0));
   if(!S.project||typeof S.project!=="object")S.project=d.project;
@@ -1378,6 +1440,27 @@ function renderOffice(){
   if(lvl>=6){
     s+='<path d="M292 34 L306 12 L320 28 L334 12 L348 34 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="2" stroke-linejoin="round"/>';
   }
+  if(lvl===7){
+    s+='<circle cx="72" cy="176" r="34" fill="#2b6cb0"/><path d="M48 160 q18 -14 34 -4 q-8 14 -26 12 Z M70 192 q16 -6 28 4 q-14 12 -30 4 Z" fill="#43d68a"/><ellipse cx="72" cy="176" rx="52" ry="14" fill="none" stroke="#67e8f9" stroke-width="2.5" transform="rotate(-14 72 176)"/><circle class="star" cx="150" cy="150" r="2.4" fill="#fff"/><circle class="star" cx="120" cy="210" r="2" fill="#fff"/>';
+  }
+  if(lvl===8){
+    s+='<circle cx="76" cy="168" r="30" fill="#cbd5e0"/><circle cx="64" cy="158" r="7" fill="#a0aec0"/><circle cx="88" cy="178" r="9" fill="#a0aec0"/><circle cx="84" cy="152" r="5" fill="#a0aec0"/><circle class="star" cx="150" cy="140" r="2.4" fill="#fff"/><circle class="star" cx="130" cy="205" r="2" fill="#fff"/><ellipse cx="320" cy="348" rx="300" ry="16" fill="rgba(203,213,224,.18)"/>';
+  }
+  if(lvl>=9){
+    s+='<circle cx="76" cy="170" r="30" fill="#f6ad2d"/><circle cx="76" cy="170" r="42" fill="#f2c14e" opacity=".25"/><ellipse cx="76" cy="170" rx="58" ry="16" fill="none" stroke="#f2c14e" stroke-width="4" transform="rotate(-12 76 170)"/><path d="M60 158 L68 142 L76 154 L84 142 L92 158 Z" fill="#fff3cf"/>';
+  }
+  if(S.decor.goldfarm){
+    var farmInner='<rect x="540" y="120" width="86" height="66" rx="8" fill="#3a2d12" stroke="#f2c14e" stroke-width="3"/>';
+    for(var fy=130;fy<176;fy+=15)farmInner+='<rect x="548" y="'+fy+'" width="70" height="9" rx="2" fill="#8a6a1d"/><circle cx="556" cy="'+(fy+4.5)+'" r="2.6" fill="#ffdf8a"/><circle cx="566" cy="'+(fy+4.5)+'" r="2.6" fill="#43d68a"/>';
+    farmInner+='<text x="583" y="114" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#ffdf8a">GOLD FARM</text>';
+    s+=decorG("goldfarm",farmInner);
+  }
+  if(S.decor.island){
+    s+=decorG("island",'<rect x="18" y="86" width="104" height="58" rx="9" fill="#123a5e" stroke="#54b9ff" stroke-width="3"/><ellipse cx="70" cy="122" rx="36" ry="15" fill="#e8d28a"/><ellipse cx="70" cy="116" rx="26" ry="11" fill="#43d68a"/><path d="M58 112 L64 100 L70 108 L76 100 L82 112 Z" fill="#f2c14e"/><path d="M94 118 q8 -16 18 -18 M112 100 q-10 -4 -16 2 M112 100 q2 -10 10 -12" stroke="#2fae6b" stroke-width="4" fill="none" stroke-linecap="round"/><text x="70" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" font-weight="800" fill="#54b9ff">ISLAND HQ (MODEL)</text>');
+  }
+  if(S.decor.satellite){
+    s+=decorG("satellite",'<g transform="translate(300,6)"><rect x="-46" y="14" width="34" height="18" rx="3" fill="#2b6cb0" stroke="#67e8f9" stroke-width="2"/><rect x="12" y="14" width="34" height="18" rx="3" fill="#2b6cb0" stroke="#67e8f9" stroke-width="2"/><path d="M-14 34 L-8 14 L0 24 L8 14 L14 34 Z" fill="#f2c14e" stroke="#ffdf8a" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="40" r="3.5" fill="#67e8f9" class="star"/></g>');
+  }
   var deskW=116,gap=10,totalW=desks*deskW+(desks-1)*gap,startX=Math.round((640-totalW)/2);
   for(var d=0;d<desks;d++){
     var dx=startX+d*(deskW+gap), cx=dx+58;
@@ -1446,13 +1529,18 @@ function renderOffice(){
 
 function buildChips(){
   var seenLocked=false;
+  refreshGates();
+  var heads=teamHeadcount();
   var genreList=GENRES.filter(function(g){
-    if(S.fans>=g.fans||S.project.genre===g.id)return true;
+    if(genreUnlocked(g)||S.project.genre===g.id)return true;
     if(seenLocked)return false;seenLocked=true;return true;
   });
   $("genres").innerHTML=genreList.map(function(g){
-    var locked=S.fans<g.fans;
-    return '<button type="button" class="chip'+(S.project.genre===g.id?" sel":"")+'" data-genre="'+g.id+'" '+(locked||S.project.started?"disabled":"")+'>'+g.name+(locked?" · "+fmt(g.fans)+" fans to unlock":" · "+trendWord(marketTrend(g.id)))+'</button>';
+    var locked=!genreUnlocked(g);
+    var needs=[];
+    if(S.fans<g.fans)needs.push(fmt(g.fans)+" fans");
+    if(heads<g.emp)needs.push("need "+g.emp+" employee"+(g.emp===1?"":"s")+" (have "+heads+")");
+    return '<button type="button" class="chip'+(S.project.genre===g.id?" sel":"")+'" data-genre="'+g.id+'" '+(locked||S.project.started?"disabled":"")+'>'+g.name+(locked?" · "+needs.join(" · "):" · "+trendWord(marketTrend(g.id)))+'</button>';
   }).join("");
   var seenLockedScope=false;
   var scopeList=SCOPES.map(function(sc,i){return{sc:sc,i:i}}).filter(function(x){
@@ -1461,8 +1549,10 @@ function buildChips(){
   });
   $("scopes").innerHTML=scopeList.map(function(x){
     var locked=!scopeUnlocked(x.i);
-    var rem=locked?scopeRemaining(x.i):0;
-    return '<button type="button" class="chip'+(S.project.scope===x.i?" sel":"")+'" data-scope="'+x.i+'" '+(locked||S.project.started?"disabled":"")+'>'+x.sc.name+(locked?" · ship "+rem+" more "+SCOPES[x.i-1].name:"")+'</button>';
+    var needs=[];
+    if(locked&&scopeRemaining(x.i)>0)needs.push("ship "+scopeRemaining(x.i)+" more "+SCOPES[x.i-1].name);
+    if(locked&&heads<x.sc.emp&&!(x.i===1&&hasCosmic("cosmicBlueprint")))needs.push("need "+x.sc.emp+" employees (have "+heads+")");
+    return '<button type="button" class="chip'+(S.project.scope===x.i?" sel":"")+'" data-scope="'+x.i+'" '+(locked||S.project.started?"disabled":"")+'>'+x.sc.name+(x.i>=6?" · huge sales · 20B code · −10 score":"")+(locked?" · "+needs.join(" · "):"")+'</button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-genre]"),function(b){
     b.onclick=function(){
@@ -1487,14 +1577,14 @@ function buildShops(){
     return '<div class="item"><div><b>'+d.name+'</b><span class="owned" id="ownd-'+d.id+'"></span><p>'+d.desc+'</p></div><button type="button" class="btn buy" id="buyd-'+d.id+'"></button></div>';
   }).join("");
   TEAM.forEach(function(t){$("buy-"+t.id).onclick=function(){
-    var plan=buyPlan(t.base,t.growth,S.team[t.id]);
+    var plan=buyPlan(t.base,t.growth,S.team[t.id],t.cap);
     if(!plan.afford)return;
     S.coins-=plan.cost;S.team[t.id]+=plan.qty;
     toast(plan.qty>1?t.name+" x"+plan.qty+" hired!":t.name+" hired!");
     sfx("buy");render();autosave(true);
   }});
   UPGRADES.forEach(function(u){$("buyu-"+u.id).onclick=function(){
-    var plan=buyPlan(u.base,u.growth,S.upgrades[u.id]);
+    var plan=buyPlan(u.base,u.growth,S.upgrades[u.id],u.cap);
     if(!plan.afford)return;
     S.coins-=plan.cost;S.upgrades[u.id]+=plan.qty;
     toast(u.name+" → Lv "+S.upgrades[u.id]+(plan.qty>1?" (x"+plan.qty+")":""));
@@ -1511,7 +1601,7 @@ var armedPerk=null,armedPerkTimer=null;
 function buildShardShop(){
   $("shardShop").innerHTML=SHARD_PERKS.map(function(pk){
     return '<div class="item"><div><b>'+pk.name+'</b><span class="owned" id="ownp-'+pk.id+'"></span><p>'+pk.desc+'</p></div><button type="button" class="btn buy purpleb" id="buyp-'+pk.id+'"></button></div>';
-  }).join("")+'<div class="item"><div><b>Eternal Crown</b><span class="owned" id="own-eternal"></span><p id="eternalDesc">Repeatable: +12% to everything per level, until Cosmic Rebirth. Cost rises each level — always somewhere to put spare Shards.</p></div><button type="button" class="btn buy purpleb" id="buy-eternal"></button></div>';
+  }).join("")+'<div class="item"><div><b>Eternal Crown</b><span class="owned" id="own-eternal"></span><p id="eternalDesc">+12% to everything per level, max Lv 25, until Cosmic Rebirth. Con: spent Shards stop giving +8% each.</p></div><button type="button" class="btn buy purpleb" id="buy-eternal"></button></div>';
   SHARD_PERKS.forEach(function(pk){$("buyp-"+pk.id).onclick=function(){buyPerk(pk)}});
   $("buy-eternal").onclick=function(){buyEternal()};
 }
@@ -1559,7 +1649,7 @@ function buyCosmicPerk(pk){
   var extra="";
   if(pk.id==="cosmicIntern"){S.team.junior+=1;extra=" A Junior Dev just joined, and one will start every run."}
   if(pk.id==="cosmicBlueprint"){
-    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
     S.scopeCounts[0]=Math.max(S.scopeCounts[0]||0,SCOPES[1].need);
     extra=" Medium games are unlocked.";
   }
@@ -1568,6 +1658,7 @@ function buyCosmicPerk(pk){
   sfx("launch");buildChips();render();autosave(true);
 }
 function buyEternal(){
+  if((S.eternalCrowns||0)>=ETERNAL_CAP){toast("Eternal Crown is maxed at Lv "+ETERNAL_CAP+".");sfx("error");return}
   var cost=eternalCost();
   if(S.shards<cost){toast("Need "+fmt(cost)+" Shards — you have "+fmt(S.shards)+".");sfx("error");return}
   if(!armPerk("eternal",cost))return;
@@ -1663,7 +1754,7 @@ function makeSequel(entry){
   if(S.project.started){toast("Finish “"+S.project.title+"” first, then start the sequel.");return}
   var gid=entry.genreId||(GENRES.filter(function(g){return g.name===entry.genre})[0]||GENRES[0]).id;
   var g=GENRES.filter(function(x){return x.id===gid})[0]||GENRES[0];
-  if(S.fans<g.fans){toast("You need "+fmt(g.fans)+" fans to make "+g.name+" games again.");return}
+  if(!genreUnlocked(g)){toast("You need "+fmt(g.fans)+" fans and "+g.emp+" employees to make "+g.name+" games again (you have "+fmt(Math.floor(S.fans))+" fans, "+teamHeadcount()+" employees).");return}
   var p=freshProject(S.games+1);
   p.title=sequelTitle(entry.title);
   p.genre=gid;
@@ -1832,7 +1923,7 @@ function maybeRival(){
   nextRivalAt=Date.now()+90000+Math.random()*60000;
   rivalRelease(false);
 }
-var BOOTHS=["Folding Table","Small Booth","Corner Booth","Stage Demo","Main Stage","Expo Hall","Crown Pavilion"];
+var BOOTHS=["Folding Table","Small Booth","Corner Booth","Stage Demo","Main Stage","Expo Hall","Crown Pavilion","Orbital Expo","Lunar Showcase","Dyson Grand Stage"];
 function conventionCost(){return Math.ceil(200*Math.pow(3.5,S.office)+Math.sqrt(Math.max(0,S.fans))*8)}
 function conventionReadyIn(){return Math.max(0,Math.ceil(((S.conventionUntil||0)-Date.now())/1000))}
 $("btnConvention").onclick=function(){
@@ -1854,9 +1945,20 @@ $("btnConvention").onclick=function(){
   sfx("market");checkFanTier();checkAwards({});
   render();autosave(true);
 };
+var ENDOW_BASE=500000000,ENDOW_GROWTH=1.35,ENDOW_CAP=30;
+$("btnEndowment").onclick=function(){
+  var plan=buyPlan(ENDOW_BASE,ENDOW_GROWTH,S.endowmentLevel||0,ENDOW_CAP);
+  if(!plan.afford){toast("Not enough coins — the Endowment costs "+fmt(plan.cost)+".");sfx("error");return}
+  S.coins-=plan.cost;
+  S.endowmentLevel=(S.endowmentLevel||0)+plan.qty;
+  addLog("Crown Endowment "+(plan.qty>1?"expanded x"+plan.qty:"now Lv "+S.endowmentLevel)+" (−"+fmt(plan.cost)+" coins). Everything earns +"+(S.endowmentLevel*2)+"% more until prestige.");
+  toast("Crown Endowment Lv "+S.endowmentLevel+" — everything +"+(S.endowmentLevel*2)+"%");
+  sfx("buy");checkAwards({});
+  render();autosave(true);
+};
 $("btnMerch").onclick=function(){
   if(S.fans<MERCH_FANS){toast("Merch unlocks at "+fmt(MERCH_FANS)+" fans — you have "+fmt(Math.floor(S.fans))+".");sfx("error");return}
-  var plan=buyPlan(MERCH_BASE,MERCH_GROWTH,S.merchLevel||0);
+  var plan=buyPlan(MERCH_BASE,MERCH_GROWTH,S.merchLevel||0,MERCH_CAP);
   if(!plan.afford){toast("Not enough coins — merch costs "+fmt(plan.cost)+".");sfx("error");return}
   S.coins-=plan.cost;
   S.merchLevel=(S.merchLevel||0)+plan.qty;
@@ -1882,14 +1984,22 @@ function renderGrow(){
     $("conventionDesc").textContent=BOOTHS[tier]+" booth (bigger office = bigger booth). Demo “"+S.project.title+"” for +"+(10+tier*3)+" hype and fans.";
     cb.textContent="Demo · "+fmt(c)+" coins";cb.disabled=S.coins<c;
   }
-  var plan=buyPlan(MERCH_BASE,MERCH_GROWTH,S.merchLevel||0);
-  $("merchOwned").textContent=S.merchLevel?"Lv "+S.merchLevel:"";
+  var plan=buyPlan(MERCH_BASE,MERCH_GROWTH,S.merchLevel||0,MERCH_CAP);
+  $("merchOwned").textContent="Lv "+(S.merchLevel||0)+"/"+MERCH_CAP+((S.merchLevel||0)>=MERCH_CAP?" MAX":"");
   $("merchDesc").textContent=S.fans<MERCH_FANS
     ?"Shirts, plushies, crown hats. Unlocks at "+fmt(MERCH_FANS)+" fans (you have "+fmt(Math.floor(S.fans))+")."
     :"Earning +"+fmtRate(merchIncome())+" coins/sec. Grows with your fans; resets on prestige.";
   var mb=$("btnMerch");
-  mb.textContent=(S.merchLevel?"Upgrade":"Unlock")+" x"+plan.qty+" · "+fmt(plan.cost);
+  mb.textContent=plan.capped?"MAX":(S.merchLevel?"Upgrade":"Unlock")+" x"+plan.qty+" · "+fmt(plan.cost);
   mb.disabled=S.fans<MERCH_FANS||!plan.afford;
+  var eplan=buyPlan(ENDOW_BASE,ENDOW_GROWTH,S.endowmentLevel||0,ENDOW_CAP);
+  $("endowmentOwned").textContent="Lv "+(S.endowmentLevel||0)+"/"+ENDOW_CAP+((S.endowmentLevel||0)>=ENDOW_CAP?" MAX":"")+(S.endowmentLevel?" · +"+(S.endowmentLevel*2)+"% everything":"");
+  $("endowmentDesc").textContent=S.endowmentLevel
+    ?"Everything earns +"+(S.endowmentLevel*2)+"% more. Max Lv "+ENDOW_CAP+". Con: coins locked in, no refund; prestige wipes it."
+    :"+2% to everything per level, max Lv "+ENDOW_CAP+". Con: coins are locked in — no refund, and prestige wipes it.";
+  var eb=$("btnEndowment");
+  eb.textContent=eplan.capped?"MAX":"Invest x"+eplan.qty+" · "+fmt(eplan.cost);
+  eb.disabled=!eplan.afford;
 }
 var gotyRivalSig="";
 function renderGotyRivals(){
@@ -1909,8 +2019,11 @@ function renderGotyRivals(){
   }).join("")+((S.rivalWins||0)?'<p class="sub" style="margin:10px 0 0">You have outscored rival releases <b>'+S.rivalWins+'</b> time'+(S.rivalWins>1?"s":"")+'.</p>':"");
 }
 
+var lastGateSig="";
 function render(){
   ensureState();
+  var gateSig=S.gateScopes.join("")+"|"+GENRES.map(function(g){return S.gateGenres[g.id]?1:0}).join("")+"|"+teamHeadcount();
+  if(gateSig!==lastGateSig){lastGateSig=gateSig;buildChips()}
   var p=S.project,req=required(),pct=Math.min(100,p.progress/req*100);
   $("setupBlock").hidden=p.started;
   $("buildBlock").hidden=!p.started;
@@ -1919,7 +2032,7 @@ function render(){
   var gross=catalogIncome()+merchIncome(),up=upkeep(),net=gross-up;
   $("stIncome").textContent=(net>=0?"+":"−")+fmtRate(net)+" / sec net"+(up>0?" · −"+fmtRate(up)+" upkeep":"");
   $("upkeepInfo").hidden=up<=0;
-  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b> · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
+  if(up>0)$("upkeepInfo").innerHTML="Payroll <b>"+fmtRate(payroll())+"/sec</b> · Rent <b>"+fmtRate(rent())+"/sec</b>"+(decorUpkeep()>0?" · Decor upkeep <b>"+fmtRate(decorUpkeep())+"/sec</b>":"")+" · Net <b>"+(net>=0?"+":"−")+fmtRate(net)+"/sec</b>"+(net<0?"<br><b>Spending more than your games earn</b> — at 0 coins the team works at half speed.":"");
   $("stFans").textContent=fmt(S.fans);
   $("stFansRate").textContent="+"+fmt(fansRate())+" / sec";
   $("fanTierText").textContent="Fan tier: "+FAN_TIERS[fanTierIndex()].name;
@@ -1935,7 +2048,7 @@ function render(){
   $("startNotice").hidden=p.started;
   if(!p.started){
     var dc=devCost();
-    $("startNotice").innerHTML="Nothing starts until you tap <b>Start Development</b>. Budget: <b>"+fmt(dc)+" coins</b>"+(S.coins<dc?" — you have "+fmt(Math.floor(S.coins))+", so a shoestring start costs −5 quality.":".");
+    $("startNotice").innerHTML="Nothing starts until you tap <b>Start Development</b>. Budget: <b>"+fmt(dc)+" coins</b>"+(S.coins<dc?" — you have "+fmt(Math.floor(S.coins))+", so a shoestring start costs −5 quality.":".")+(p.scope>=6?" <b>Mythic:</b> 20B code to finish and critics expect perfection (−10 score) — huge payoff, real flop risk.":"");
   }
   if(!titleDirty&&document.activeElement!==$("gameTitle"))$("gameTitle").value=p.title;
   if(!studioNameDirty&&document.activeElement!==$("studioName"))$("studioName").value=S.studioName||"";
@@ -1986,20 +2099,20 @@ function render(){
   refreshEventChoices();
   renderGrow();renderGotyRivals();
   TEAM.forEach(function(t){
-    $("own-"+t.id).textContent=S.team[t.id]?"× "+S.team[t.id]:"";
-    var b=$("buy-"+t.id),plan=buyPlan(t.base,t.growth,S.team[t.id]);
-    b.textContent="Hire x"+plan.qty+" · "+fmt(plan.cost);
+    $("own-"+t.id).textContent="× "+S.team[t.id]+"/"+t.cap+(S.team[t.id]>=t.cap?" MAX":"");
+    var b=$("buy-"+t.id),plan=buyPlan(t.base,t.growth,S.team[t.id],t.cap);
+    b.textContent=plan.capped?"MAX":"Hire x"+plan.qty+" · "+fmt(plan.cost);
     b.disabled=!plan.afford;
-    b.title=plan.qty>0?"Hire "+plan.qty+" "+t.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins to hire a "+t.name;
+    b.title=plan.capped?t.name+" is maxed at "+t.cap:plan.qty>0?"Hire "+plan.qty+" "+t.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins to hire a "+t.name;
     b.setAttribute("aria-label",b.title);
     b.closest(".item").classList.toggle("owned-item",S.team[t.id]>0);
   });
   UPGRADES.forEach(function(u){
-    $("ownu-"+u.id).textContent=S.upgrades[u.id]?"Lv "+S.upgrades[u.id]:"";
-    var b=$("buyu-"+u.id),plan=buyPlan(u.base,u.growth,S.upgrades[u.id]);
-    b.textContent="Upgrade x"+plan.qty+" · "+fmt(plan.cost);
+    $("ownu-"+u.id).textContent="Lv "+S.upgrades[u.id]+"/"+u.cap+(S.upgrades[u.id]>=u.cap?" MAX":"");
+    var b=$("buyu-"+u.id),plan=buyPlan(u.base,u.growth,S.upgrades[u.id],u.cap);
+    b.textContent=plan.capped?"MAX":"Upgrade x"+plan.qty+" · "+fmt(plan.cost);
     b.disabled=!plan.afford;
-    b.title=plan.qty>0?"Buy "+plan.qty+" level"+(plan.qty>1?"s":"")+" of "+u.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins for the next "+u.name+" level";
+    b.title=plan.capped?u.name+" is maxed at Lv "+u.cap:plan.qty>0?"Buy "+plan.qty+" level"+(plan.qty>1?"s":"")+" of "+u.name+" for "+fmt(plan.cost)+" coins":"Need "+fmt(plan.cost)+" coins for the next "+u.name+" level";
     b.setAttribute("aria-label",b.title);
     b.closest(".item").classList.toggle("owned-item",S.upgrades[u.id]>0);
   });
@@ -2046,11 +2159,11 @@ function render(){
   (function(){
     var b=$("buy-eternal");if(!b)return;
     var cost=eternalCost(),lvl=S.eternalCrowns||0;
-    $("own-eternal").textContent=lvl?"Lv "+lvl:"";
+    $("own-eternal").textContent="Lv "+lvl+"/"+ETERNAL_CAP+(lvl>=ETERNAL_CAP?" MAX":"");
     var after=(1+Math.max(0,S.shards-cost)*0.08)*perkMult()*(1+ETERNAL_BONUS)*cosmicMult()*cosmicPerkMult();
-    $("eternalDesc").textContent="Repeatable: +12% to everything per level, until Cosmic Rebirth. Cost rises each level — always somewhere to put spare Shards."+(S.shards>=cost?" Buying now: effective boost ×"+fmt(mult())+" → ×"+fmt(after)+".":"");
-    b.textContent=armedPerk==="eternal"?"Tap again · spend "+fmt(cost)+" Shards":"Buy Lv "+(lvl+1)+" · "+fmt(cost)+" Shards";
-    b.disabled=S.shards<cost;
+    $("eternalDesc").textContent="+12% to everything per level, max Lv "+ETERNAL_CAP+", until Cosmic Rebirth. Con: spent Shards stop giving +8% each."+(lvl<ETERNAL_CAP&&S.shards>=cost?" Buying now: effective boost ×"+fmt(mult())+" → ×"+fmt(after)+".":"");
+    b.textContent=lvl>=ETERNAL_CAP?"MAX":armedPerk==="eternal"?"Tap again · spend "+fmt(cost)+" Shards":"Buy Lv "+(lvl+1)+" · "+fmt(cost)+" Shards";
+    b.disabled=lvl>=ETERNAL_CAP||S.shards<cost;
     b.title="Buy Eternal Crown Lv "+(lvl+1)+" for "+fmt(cost)+" Shards (+12% to everything, until Cosmic Rebirth; spent Shards stop giving +8% each)";
     b.setAttribute("aria-label",b.title);
     b.closest(".item").classList.toggle("owned-item",lvl>0);
@@ -2157,9 +2270,9 @@ $("btnLaunch").onclick=function(){
   var reviews=makeReviews(sc);
   S.catalog.unshift({title:p.title,genre:g.name,genreId:g.id,scope:p.scope,score:sc,income:income,fans:fansWon,reviews:reviews,sequelOf:p.sequelOf||"",age:0,updates:0});
   S.games++;S.totalGames++;
-  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+  if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
   S.scopeCounts[p.scope]=(S.scopeCounts[p.scope]||0)+1;
-  var unlockedNext=(p.scope+1<SCOPES.length&&scopeUnlocked(p.scope+1)&&scopeCount(p.scope)===SCOPES[p.scope+1].need)?SCOPES[p.scope+1].name:"";
+  var unlockedNext=(p.scope+1<SCOPES.length&&scopeUnlocked(p.scope+1)&&scopeCount(p.scope)===SCOPES[p.scope+1].need&&teamHeadcount()>=SCOPES[p.scope+1].emp)?SCOPES[p.scope+1].name:"";
   var verdict=sc>=90?"a smash hit":sc>=75?"a hit":sc>=55?"a solid seller":"a cult favorite";
   addLog("Launched “"+p.title+"” — score "+sc+", "+verdict+"! +"+fmt(advance)+" coins advance, +"+fmt(fansWon)+" fans. Critics: “"+reviews[0].quote+"” — "+reviews[0].outlet+(unlockedNext?" New game size unlocked: "+unlockedNext+"!":""));
   gotyTrack(S.catalog[0]);
@@ -2441,7 +2554,7 @@ function maybeMarket(){
     if(!hot||S.trends[g.id]>S.trends[hot.id])hot=g;
   });
   buildChips();
-  if(hot&&S.trends[hot.id]>=1.35&&S.fans>=hot.fans)addLog(hot.name+" games are hot right now — they sell for more.");
+  if(hot&&S.trends[hot.id]>=1.35&&genreUnlocked(hot))addLog(hot.name+" games are hot right now — they sell for more.");
 }
 
 function encodeSave(){
@@ -2455,7 +2568,7 @@ function decodeSave(text){
   if(!obj||typeof obj.coins!=="number"||!obj.project)throw new Error("bad save");
   var base=defaultState();
   function num(v,d){v=+v;return isFinite(v)?Math.max(0,v):(d||0)}
-  ["coins","fans","shards","shardsSpent","eternalCrowns","cosmicShards","cosmicRebirths","prestiges","games","totalGames","runCoins","lifetimeCoins","savedAt","prestigesTotal","cosmicEarnedTotal","awardShards","gotyYear","gotyCount","gotyWins","rivalWins","remasterTotal","dlcTotal","conventionTotal","conventionUntil","merchLevel"].forEach(function(k){if(typeof obj[k]==="number"&&isFinite(obj[k]))base[k]=Math.max(0,obj[k])});
+  ["coins","fans","shards","shardsSpent","eternalCrowns","cosmicShards","cosmicRebirths","prestiges","games","totalGames","runCoins","lifetimeCoins","savedAt","prestigesTotal","cosmicEarnedTotal","awardShards","gotyYear","gotyCount","gotyWins","rivalWins","remasterTotal","dlcTotal","conventionTotal","conventionUntil","merchLevel","endowmentLevel"].forEach(function(k){if(typeof obj[k]==="number"&&isFinite(obj[k]))base[k]=Math.max(0,obj[k])});
   base.eternalCrowns=Math.floor(base.eternalCrowns);
   base.cosmicShards=Math.floor(base.cosmicShards);
   base.cosmicRebirths=Math.floor(base.cosmicRebirths);
@@ -2465,6 +2578,7 @@ function decodeSave(text){
   UPGRADES.forEach(function(u){base.upgrades[u.id]=Math.max(0,+(obj.upgrades&&obj.upgrades[u.id])||0)});
   DECOR.forEach(function(d){base.decor[d.id]=!!(obj.decor&&obj.decor[d.id])});
   base.merchEver=obj.merchEver===true||base.merchLevel>0;
+  base.endowmentLevel=Math.floor(base.endowmentLevel||0);
   base.cosmicLifetimeFix=obj.cosmicLifetimeFix===true;
   base.gotyYear=Math.max(1,Math.floor(base.gotyYear)||1);
   base.gotyCount=Math.min(GOTY_EVERY-1,Math.floor(base.gotyCount)||0);
@@ -2483,16 +2597,25 @@ function decodeSave(text){
   if(Array.isArray(obj.scopeCounts)){
     base.scopeCounts=SCOPES.map(function(sc,i){return Math.floor(num(obj.scopeCounts[i]))});
   }else{
-    base.scopeCounts=[0,0,0,0,0,0];
+    base.scopeCounts=[0,0,0,0,0,0,0];
     if(Array.isArray(obj.catalog))obj.catalog.forEach(function(g){
       var gi=Math.min(SCOPES.length-1,Math.floor(num(g&&g.scope)));
       base.scopeCounts[gi]++;
     });
-    var OLD_UNLOCK=[0,1,3,6,10,16];
+    var OLD_UNLOCK=[0,1,3,6,10,16,Infinity];
     for(var oi=1;oi<SCOPES.length;oi++){
       if(base.games>=OLD_UNLOCK[oi])base.scopeCounts[oi-1]=Math.max(base.scopeCounts[oi-1],SCOPES[oi].need);
     }
   }
+  if(Array.isArray(obj.gateScopes)&&obj.gateScopes.length===SCOPES.length)
+    base.gateScopes=obj.gateScopes.map(function(v){return !!v});
+  else base.gateScopes=SCOPES.map(function(sc,i){return i===0||base.scopeCounts[i-1]>=sc.need});
+  if(obj.gateGenres&&typeof obj.gateGenres==="object"){
+    base.gateGenres={};GENRES.forEach(function(g){base.gateGenres[g.id]=!!obj.gateGenres[g.id]});
+  }else{
+    base.gateGenres={};GENRES.forEach(function(g){base.gateGenres[g.id]=base.fans>=g.fans});
+  }
+  refreshGates(base);
   base.office=Math.min(OFFICES.length-1,Math.floor(num(obj.office)));
   base.fanTier=Math.min(FAN_TIERS.length-1,Math.floor(num(obj.fanTier)));
   if(Array.isArray(obj.awards))base.awards=obj.awards.filter(function(id){return AWARDS.some(function(a){return a.id===id})});
@@ -2592,14 +2715,17 @@ var DEV_ACTIONS={
   coins10k:function(){S.coins+=10000;return "+10K coins (testing)"},
   coins1m:function(){S.coins+=1000000;return "+1M coins (testing)"},
   coins1b:function(){S.coins+=1000000000;return "+1B coins (testing)"},
+  coins100b:function(){S.coins+=100000000000;return "+100B coins (testing)"},
+  coins1t:function(){S.coins+=1000000000000;return "+1T coins (testing)"},
   shards100:function(){S.shards+=100;return "+100 Shards (testing)"},
   shards10k:function(){S.shards+=10000;return "+10K Shards (testing)"},
   shards100k:function(){S.shards+=100000;return "+100K Shards (testing)"},
   cosmic10:function(){S.cosmicShards=(S.cosmicShards||0)+10;return "+10 Cosmic Shards (testing)"},
   fans10k:function(){S.fans+=10000;checkFanTier();return "+10K fans (testing)"},
   sizes:function(){
-    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0];
+    if(!Array.isArray(S.scopeCounts))S.scopeCounts=[0,0,0,0,0,0,0];
     for(var i=0;i<SCOPES.length-1;i++)S.scopeCounts[i]=Math.max(S.scopeCounts[i]||0,SCOPES[i+1].need);
+    S.gateScopes=SCOPES.map(function(){return true});
     return "All game sizes unlocked this run";
   },
   officeMax:function(){S.office=OFFICES.length-1;return "Office set to "+OFFICES[S.office].name},
@@ -2685,7 +2811,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-showmore]"),functi
     var shop=$(b.getAttribute("data-showmore"));
     var open=shop.classList.toggle("expanded");
     b.setAttribute("aria-expanded",open?"true":"false");
-    b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all 10 roles":"Show all upgrades");
+    b.textContent=open?"Show less":(b.getAttribute("data-showmore")==="teamShop"?"Show all "+TEAM.length+" roles":"Show all upgrades");
   };
 });
 
@@ -2749,7 +2875,7 @@ window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
-var BUILD_STAMP="1798849424";
+var BUILD_STAMP="1798849846";
 (function autoUpdate(){
   if(BUILD_STAMP==="dev"||!window.fetch)return;
   var pendingStamp=null,checking=false;
@@ -2817,9 +2943,9 @@ setInterval(function(){
     var auto=autoCode()*dt;
     if(auto>0)addProgress(auto);
     var tf=unpaidTeam()?0.5:1;
-    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+(S.decor.plant?0.05:0)+(S.decor.hologram?0.3:0)+(S.decor.fishtank?0.12:0)+(S.decor.beanbag?0.08:0))*tf*dt);
-    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+(S.decor.neon?0.08:0)+(S.decor.hologram?0.35:0)+(S.decor.dog?0.10:0)+(S.decor.streaming?0.25:0))*tf*dt);
-    S.project.bugs=Math.max(0,S.project.bugs-(S.team.qa*0.25+((S.team.division||0)*1)+((S.team.empire||0)*4))*tf*dt);
+    S.project.quality=Math.min(100,S.project.quality+((S.team.artist*0.35)+(S.team.designer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.plant?0.05:0)+(S.decor.hologram?0.3:0)+(S.decor.fishtank?0.12:0)+(S.decor.beanbag?0.08:0))*tf*dt);
+    addHype(((S.team.marketer*0.5)+(S.team.studio*2)+((S.team.division||0)*6)+((S.team.empire||0)*20)+((S.team.planetary||0)*60)+((S.team.galactic||0)*180)+((S.team.singularity||0)*540)+(S.decor.neon?0.08:0)+(S.decor.island?0.5:0)+(S.decor.hologram?0.35:0)+(S.decor.dog?0.10:0)+(S.decor.streaming?0.25:0))*tf*dt);
+    S.project.bugs=Math.max(0,S.project.bugs-(S.team.qa*0.25+((S.team.division||0)*1)+((S.team.empire||0)*4)+((S.team.planetary||0)*12)+((S.team.galactic||0)*36)+((S.team.singularity||0)*108))*tf*dt);
   }
   maybeMarket();
   maybeEvent();
