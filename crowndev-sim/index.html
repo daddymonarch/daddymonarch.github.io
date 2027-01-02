@@ -4138,7 +4138,7 @@ $("btnLoad").onclick=function(){
     S=loaded;
     var _storedHead=null;try{_storedHead=parseSaveHeader(localStorage.getItem(SAVE_KEY))}catch(e){}
     S.resetEpoch=Math.max(S.resetEpoch||0,_storedHead?_storedHead.resetEpoch:0)+1;
-    staleTabBlocked=false;lastKnownSavedAt=0;
+    staleTabBlocked=false;adoptSaveBaseline(Math.max(S.savedAt||0,_storedHead?_storedHead.savedAt:0),S.resetEpoch);
     var _sb=document.getElementById("staleSaveBanner");if(_sb)_sb.remove();
     var capped=Math.min(awaySec,4*3600);
     var earned=Math.max(0,(totalPassiveIncome()-upkeep())*capped*0.5);
@@ -4157,7 +4157,7 @@ var resetArmed=false;
 $("btnReset").onclick=function(){
   if(!resetArmed){resetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){resetArmed=false;$("btnReset").textContent="Start over"},3500);return}
   resetArmed=false;this.textContent="Start over";
-  var _oldEpoch=S.resetEpoch||0;S=defaultState();S.resetEpoch=_oldEpoch+1;$("saveBox").value="";clearAutosave();staleTabBlocked=false;lastKnownSavedAt=0;studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
+  var _oldEpoch=S.resetEpoch||0;S=defaultState();S.resetEpoch=_oldEpoch+1;$("saveBox").value="";clearAutosave();staleTabBlocked=false;lastKnownSavedAt=0;adoptSaveBaseline(0,S.resetEpoch);studioNameDirty=false;pendingStudioName="";titleDirty=false;autosave(true);
   addLog("Fresh start. Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();switchTab("play");toast("Studio reset");
 };
@@ -4259,7 +4259,7 @@ $("btnDevReset").onclick=function(){
   if(S.devUnlocked!==true)return;
   if(!devResetArmed){devResetArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){devResetArmed=false;$("btnDevReset").textContent="Reset save"},3500);return}
   devResetArmed=false;this.textContent="Reset save";
-  var _oldEpoch2=S.resetEpoch||0;S=defaultState();S.devUnlocked=true;S.resetEpoch=_oldEpoch2+1;staleTabBlocked=false;lastKnownSavedAt=0;
+  var _oldEpoch2=S.resetEpoch||0;S=defaultState();S.devUnlocked=true;S.resetEpoch=_oldEpoch2+1;staleTabBlocked=false;lastKnownSavedAt=0;adoptSaveBaseline(0,S.resetEpoch);
   $("saveBox").value="";clearAutosave();studioNameDirty=false;pendingStudioName="";titleDirty=false;
   addLog("Fresh start (developer reset). Name your studio above to begin.");
   buildChips();renderCatalog();renderReviews();renderAwards();render();autosave(true);
@@ -4312,14 +4312,24 @@ var SAVE_BACKUP_KEY=SAVE_KEY+"-backup";
 var SAVE_CORRUPT_KEY=SAVE_KEY+"-corrupt";
 var autosaveReady=false,autosaveBlocked=false,lastAutosaveAt=0,lastSaveOk=null;
 var lastKnownSavedAt=0,lastKnownEpoch=0,staleTabBlocked=false;
+var tabLoadedAt=Date.now(),saveBaselineReady=false,STALE_MARGIN_MS=2000;
+function adoptSaveBaseline(savedAt,epoch){
+  lastKnownSavedAt=Math.max(lastKnownSavedAt,+savedAt||0);
+  lastKnownEpoch=Math.max(lastKnownEpoch,Math.max(0,Math.floor(+epoch)||0));
+  saveBaselineReady=true;
+}
+function headIsGenuinelyNewer(head){
+  if(!head||!saveBaselineReady)return false;
+  if(head.sessionId&&head.sessionId===TAB_SESSION)return false;
+  var myEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
+  if(head.resetEpoch>Math.max(myEpoch,lastKnownEpoch))return true;
+  if(head.resetEpoch===myEpoch&&head.sessionId&&head.sessionId!==TAB_SESSION
+     &&head.savedAt>lastKnownSavedAt+STALE_MARGIN_MS&&head.savedAt>tabLoadedAt)return true;
+  return false;
+}
 function storedSaveIsNewer(){
   try{
-    var head=parseSaveHeader(localStorage.getItem(SAVE_KEY));
-    if(!head)return false;
-    var myEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
-    if(head.resetEpoch>myEpoch)return true;
-    if(head.resetEpoch===myEpoch&&head.sessionId&&head.sessionId!==TAB_SESSION&&head.savedAt>lastKnownSavedAt)return true;
-    return false;
+    return headIsGenuinelyNewer(parseSaveHeader(localStorage.getItem(SAVE_KEY)));
   }catch(e){return false}
 }
 function showStaleSaveBanner(){
@@ -4335,8 +4345,7 @@ function showStaleSaveBanner(){
       var code=localStorage.getItem(SAVE_KEY);
       if(!validSaveCode(code)){toast("That newer save couldn't be read — your current game is untouched.");return}
       S=decodeSave(code);
-      lastKnownSavedAt=S.savedAt||Date.now();
-      lastKnownEpoch=S.resetEpoch||0;
+      adoptSaveBaseline(S.savedAt||Date.now(),S.resetEpoch||0);
       staleTabBlocked=false;autosaveBlocked=false;
       studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;
       b.remove();
@@ -4350,10 +4359,7 @@ function showStaleSaveBanner(){
 }
 window.addEventListener("storage",function(e){
   if(e.key!==SAVE_KEY||!e.newValue)return;
-  var head=parseSaveHeader(e.newValue);
-  if(!head||head.sessionId===TAB_SESSION)return;
-  var myEpoch=Math.max(0,Math.floor(+S.resetEpoch)||0);
-  if(head.resetEpoch>myEpoch||(head.resetEpoch===myEpoch&&head.savedAt>lastKnownSavedAt))showStaleSaveBanner();
+  if(headIsGenuinelyNewer(parseSaveHeader(e.newValue)))showStaleSaveBanner();
 });
 function saveClock(){return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
 function setSaveStatus(ok,msg){
@@ -4384,7 +4390,7 @@ function autosave(force){
     if(autosaveBlocked){
       localStorage.setItem(SAVE_BACKUP_KEY,code);
       if(localStorage.getItem(SAVE_BACKUP_KEY)!==code)throw new Error("backup readback mismatch");
-      lastKnownSavedAt=S.savedAt;lastKnownEpoch=S.resetEpoch||0;
+      adoptSaveBaseline(S.savedAt,S.resetEpoch||0);
       lastSaveOk=false;
       setSaveStatus(false,"⚠ Your old save couldn't be read, so it's preserved untouched and new progress is saving to the backup slot. Copy a save code (More tab) to be safe.");
       return false;
@@ -4392,7 +4398,7 @@ function autosave(force){
     localStorage.setItem(SAVE_KEY,code);
     if(localStorage.getItem(SAVE_KEY)!==code)throw new Error("readback mismatch");
     if(!prev){try{localStorage.setItem(SAVE_BACKUP_KEY,code)}catch(e){}}
-    lastKnownSavedAt=S.savedAt;lastKnownEpoch=S.resetEpoch||0;
+    adoptSaveBaseline(S.savedAt,S.resetEpoch||0);
     lastSaveOk=true;
     setSaveStatus(true,"● Saved "+saveClock()+" · autosaves in this browser");
     return true;
@@ -4415,7 +4421,7 @@ window.addEventListener("beforeunload",function(){autosave(true)});
 window.addEventListener("pagehide",function(){autosave(true)});
 document.addEventListener("visibilitychange",function(){if(document.hidden)autosave(true)});
 
-var BUILD_STAMP="1798851079";
+var BUILD_STAMP="1798851297";
 (function autoUpdate(){
   if(BUILD_STAMP==="dev"||!window.fetch)return;
   var pendingStamp=null,checking=false;
@@ -4534,11 +4540,16 @@ var restored=restored||false;
     primary=localStorage.getItem(SAVE_KEY);
     backup=localStorage.getItem(SAVE_BACKUP_KEY);
   }catch(e){
+    adoptSaveBaseline(0,S.resetEpoch||0);
     autosaveReady=true;
     setSaveStatus(false,"⚠ Save failed — this browser is blocking storage. Copy your save code (More tab) so you don't lose progress.");
     return;
   }
-  if(restored){autosaveReady=true;autosave(true);return}
+  if(restored){
+    var _rh=parseSaveHeader(primary);
+    adoptSaveBaseline(Math.max(S.savedAt||0,_rh?_rh.savedAt:0),Math.max(S.resetEpoch||0,_rh?_rh.resetEpoch:0));
+    autosaveReady=true;autosave(true);return;
+  }
   var chosen=null,fromBackup=false;
   if(validSaveCode(primary))chosen=primary;
   else if(validSaveCode(backup)){chosen=backup;fromBackup=true}
@@ -4547,7 +4558,9 @@ var restored=restored||false;
       var loadedSave=decodeSave(chosen);
       var awaySec=Math.max(0,(Date.now()-(loadedSave.savedAt||Date.now()))/1000);
       S=loadedSave;
-      lastKnownSavedAt=S.savedAt||0;lastKnownEpoch=S.resetEpoch||0;
+      adoptSaveBaseline(S.savedAt||0,S.resetEpoch||0);
+      var _ph=parseSaveHeader(primary);
+      if(_ph)adoptSaveBaseline(_ph.savedAt,_ph.resetEpoch);
       studioNameDirty=false;pendingStudioName=S.studioName||"";titleDirty=false;
       var cappedAway=Math.min(awaySec,4*3600);
       var offlineEarned=Math.max(0,(totalPassiveIncome()-upkeep())*cappedAway*0.5);
@@ -4570,6 +4583,10 @@ var restored=restored||false;
     autosaveBlocked=true;
     addLog("A saved game was found that this browser couldn't read. It has been preserved untouched, and new progress will save to the backup slot. If you have a save code, load it in the More tab.");
     toast("Old save couldn't be read — preserved, not overwritten");
+  }
+  if(!saveBaselineReady){
+    var _nh=parseSaveHeader(primary);
+    adoptSaveBaseline(_nh?_nh.savedAt:0,Math.max(S.resetEpoch||0,_nh?_nh.resetEpoch:0));
   }
   autosaveReady=true;
   render();
