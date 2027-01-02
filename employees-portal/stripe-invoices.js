@@ -25,3 +25,50 @@ export async function createStripeDraft(env,inv,phase,templateKey){const info=re
 
 // Send an existing draft. Caller enforces confirmation / James approval.
 export async function sendStripeInvoice(env,stripeInvoiceId){const info=requireStripe(env);const invoice=await stripeApi(env,'POST','/v1/invoices/'+encodeURIComponent(stripeInvoiceId)+'/send',{});return{mode:info.mode,invoice};}
+
+// Admin POST handler for /admin/invoices/stripe-create and stripe-send.
+// go(path,message,isError) and money(cents) are supplied by worker.js.
+export async function handleStripeRoute(env,path,form,now,go,money){
+ const id=Number(form.get('id')),phase=String(form.get('phase')||'');
+ try{
+  if(path==='/admin/invoices/stripe-create'){
+   const inv=await env.DB.prepare('SELECT * FROM invoices WHERE id=?').bind(id).first();
+   if(!inv)throw new Error('Invoice not found.');
+   const mode=stripeMode(env).mode;
+   const existing=await env.DB.prepare('SELECT * FROM stripe_invoices WHERE portal_invoice_id=? AND phase=? AND mode=?').bind(id,phase,mode).first();
+   if(existing)throw new Error('A Stripe '+mode+' '+phase+' invoice already exists ('+existing.stripe_invoice_id+', '+existing.status+'). Not creating a duplicate.');
+   const r=await createStripeDraft(env,inv,phase,String(form.get('template')||'standard_40_60'));
+   await env.DB.prepare('INSERT INTO stripe_invoices(portal_invoice_id,phase,mode,stripe_customer_id,stripe_invoice_id,hosted_url,status,amount_cents,created_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,phase,r.mode,r.customerId,r.invoice.id,r.invoice.hosted_invoice_url||null,r.invoice.status||'draft',r.amount,now).run();
+   return go('/admin/invoices','Stripe '+r.mode+' DRAFT created for '+phase+' ('+money(r.amount)+'). Review below, then send when ready. No charge made.');
+  }
+  if(path==='/admin/invoices/stripe-send'){
+   if(form.get('confirm')!=='yes')throw new Error('Tick the confirmation box to send.');
+   const info=stripeMode(env);
+   if(info.mode==='live'&&form.get('james_approved')!=='yes')throw new Error('Live send blocked: James must approve this send.');
+   const rec=await env.DB.prepare('SELECT * FROM stripe_invoices WHERE portal_invoice_id=? AND phase=? AND mode=?').bind(id,phase,info.mode).first();
+   if(!rec)throw new Error('No Stripe '+info.mode+' draft found for this phase. Create the draft first (check the key mode matches).');
+   if(rec.sent_at)throw new Error('This Stripe invoice was already sent.');
+   const r=await sendStripeInvoice(env,rec.stripe_invoice_id);
+   await env.DB.prepare('UPDATE stripe_invoices SET status=?,hosted_url=?,sent_at=? WHERE portal_invoice_id=? AND phase=? AND mode=?').bind(r.invoice.status||'open',r.invoice.hosted_invoice_url||rec.hosted_url,now,id,phase,info.mode).run();
+   await env.DB.prepare('UPDATE invoices SET status=?,updated_at=? WHERE id=?').bind(phase==='upfront'?'sent':'balance_due',now,id).run();
+   return go('/admin/invoices','Stripe '+info.mode+' '+phase+' invoice sent.');
+  }
+  return go('/admin/invoices','Unknown Stripe action.',true);
+ }catch(e){return go('/admin/invoices','Stripe failed: '+e.message,true);}
+}
+
+// Admin panel HTML. esc(), money() and csrfField(token) come from worker.js.
+export async function stripeCardHtml(env,token,esc,money,csrfField){
+ const info=stripeMode(env);
+ const recs=(await env.DB.prepare('SELECT * FROM stripe_invoices ORDER BY created_at DESC').all()).results;
+ const invs=(await env.DB.prepare('SELECT * FROM invoices ORDER BY id DESC LIMIT 50').all()).results;
+ const phaseBtn=(inv,ph,amt)=>{const rec=recs.find(r=>r.portal_invoice_id===inv.id&&r.phase===ph&&r.mode===info.mode);let h='<div><strong>'+ph+'</strong> '+money(amt)+' ';
+  if(rec){h+='<span class="muted">'+esc(rec.mode)+' '+esc(rec.status)+' '+esc(rec.stripe_invoice_id)+'</span> '+(rec.hosted_url?'<a href="'+esc(rec.hosted_url)+'" target="_blank" rel="noopener">hosted invoice</a> ':'');
+   if(!rec.sent_at)h+='<form method="post" action="/admin/invoices/stripe-send" style="display:inline">'+csrfField(token)+'<input type="hidden" name="id" value="'+inv.id+'"><input type="hidden" name="phase" value="'+ph+'"><label><input type="checkbox" name="confirm" value="yes" required> confirm send</label>'+(info.mode==='live'?'<label><input type="checkbox" name="james_approved" value="yes" required> James approved live send</label>':'')+'<button>Send via Stripe</button></form>';
+   else h+='<span class="muted">sent</span>';
+  }else{h+='<form method="post" action="/admin/invoices/stripe-create" style="display:inline">'+csrfField(token)+'<input type="hidden" name="id" value="'+inv.id+'"><input type="hidden" name="phase" value="'+ph+'"><input type="hidden" name="template" value="standard_40_60"><button>Create Stripe draft</button></form>';}
+  return h+'</div>';};
+ const row=inv=>{const a=phaseAmounts(inv);return '<div style="border-top:1px solid #ddd;padding:8px 0"><strong>#'+inv.id+' '+esc(inv.client_name||'')+'</strong> '+esc(inv.project||'')+' <span class="muted">'+esc(inv.client_email||'no email')+' total '+money(a.total)+' ('+a.pct+'/'+(100-a.pct)+')</span>'+phaseBtn(inv,'upfront',a.upfront)+phaseBtn(inv,'balance',a.balance)+'</div>';};
+ const head=info.mode==='unconfigured'?'<p><strong>Not configured.</strong> James: add a Stripe test secret/restricted key as the Cloudflare Worker secret STRIPE_SECRET_KEY (never in this repo or browser), then reload. Drafts are created first; sending is separate. Live keys stay blocked until James sets STRIPE_LIVE_ENABLED=true.</p>':info.mode==='invalid'?'<p><strong>Invalid Stripe key format.</strong> James should replace the STRIPE_SECRET_KEY secret in Cloudflare.</p>':'<p>Mode: <strong>'+esc(info.mode)+'</strong>'+(info.mode==='live'?(info.liveEnabled?' (live enabled by James)':' (live BLOCKED until James sets STRIPE_LIVE_ENABLED=true)'):' (test mode, no real charges)')+'. Create a draft, review it, then send.</p>';
+ return '<div class="card"><h2>Stripe invoicing (40/60 template)</h2>'+head+(invs.length?invs.map(row).join(''):'<p class="muted">No portal invoices yet.</p>')+'</div>';
+}
